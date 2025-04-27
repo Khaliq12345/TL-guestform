@@ -19,8 +19,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { InitialFormData } from '@/services/travel-form';
 import { useForm } from 'react-hook-form';
 import { initialFormSchema } from '@/lib/form-schemas';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { CalendarIcon } from 'lucide-react';
+import { zodResolver } from '@hookform/resolvers/zod'; // Import zodResolver
 
 interface InitialFormProps {
   onSubmit: (data: InitialFormData) => void;
@@ -106,6 +106,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, handleInitialSubmit
                       placeholder="1"
                       min="1"
                       {...field}
+                      value={String(field.value)}
                       onChange={(e) => {
                         const value = parseInt(e.target.value);
                         field.onChange(value);
@@ -128,6 +129,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, handleInitialSubmit
                       placeholder="0"
                       min="0"
                       {...field}
+                      value={String(field.value)}
                       onChange={(e) => {
                         const value = parseInt(e.target.value);
                         field.onChange(value);
@@ -228,4 +230,3 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, handleInitialSubmit
 };
 
 export default InitialForm;
-

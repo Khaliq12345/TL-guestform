@@ -12,7 +12,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-  FormDescription,
+  FormDescription, // Correct import
 } from '@/components/ui/form';
 import { cn } from '@/lib/utils';
 import { useForm } from 'react-hook-form';
