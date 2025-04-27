@@ -93,7 +93,7 @@ interface TravelFormProps {
 
 const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
   const { nombreVoyageurs, prenom, nom, referenceVoyage, dateArrivee, dateDepart, nombreEnfants } = initialFormData;
-  const [showInsuranceDetails, setShowInsuranceDetails] = useState(Array(nombreVoyageurs).fill(false));
+  const [showInsuranceDetailsArray, setShowInsuranceDetailsArray] = useState(Array(nombreVoyageurs).fill(false));
   const [formData, setFormData] = useState<TravelFormValues>({
     travelers: Array(nombreVoyageurs).fill({
       prenom: '',
@@ -201,7 +201,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
   const [showAddress, setShowAddress] = useState(Array(nombreVoyageurs).fill(false));
   const [showPassport, setShowPassport] = useState(Array(nombreVoyageurs).fill(false));
   const [showInsurance, setShowInsurance] = useState(Array(nombreVoyageurs).fill(false));
-  const [showEmergencyContact, setShowEmergencyContact] = useState(false);
+  
   const [showTerms, setShowTerms] = useState(false);
 
   const toggleSectionVisibility = (section: string, index: number) => {
@@ -217,15 +217,9 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
         setShowPassport(newShowPassport);
         break;
       case 'insurance':
-           const newShowInsurance = [...showInsurance];
-           newShowInsurance[index] = !newShowInsurance[index];
-           setShowInsurance(newShowInsurance);
-        const newShowInsuranceDetails = [...showInsuranceDetails];
-        newShowInsuranceDetails[index] = false;
-        setShowInsuranceDetails(newShowInsuranceDetails);
-        break;
-      case 'emergencyContact':
-        setShowEmergencyContact(!showEmergencyContact);
+        const newShowInsurance = [...showInsurance];
+        newShowInsurance[index] = !newShowInsurance[index];
+        setShowInsurance(newShowInsurance);
         break;
       case 'terms':
         setShowTerms(!showTerms);
@@ -299,82 +293,73 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
           <form onSubmit={form.handleSubmit(handleSubmit)} className="grid gap-4">
 
             
-              <Card className="mb-4">
-                <CardHeader>
-                  <CardTitle>Emergency Contact Information</CardTitle>
-                  <CardDescription>
-                    Enter details for the emergency contact.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="grid gap-4">
-                  <FormField
-                    control={form.control}
-                    name="urgence.prenom"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Emergency Contact First Name</FormLabel>
-                        <FormControl>
-                          <Input placeholder="First Name" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="urgence.nom"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Emergency Contact Last Name</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Last Name" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="urgence.email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Emergency Contact Email</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Email" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="urgence.telephone"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Emergency Contact Phone</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Phone Number" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </CardContent>
-              </Card>
+             <Card className="mb-4">
+              <CardHeader>
+                <CardTitle>Emergency Contact Information</CardTitle>
+                <CardDescription>
+                  Enter emergency contact details.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="grid gap-4">
+                
+                  
+                    <FormField
+                      control={form.control}
+                      name="urgence.prenom"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Emergency Contact First Name</FormLabel>
+                          <FormControl>
+                            <Input placeholder="First Name" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="urgence.nom"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Emergency Contact Last Name</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Last Name" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="urgence.email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Emergency Contact Email</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Email" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="urgence.telephone"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Emergency Contact Phone</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Phone Number" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  
+                
+              </CardContent>
+            </Card>
             
-            <FormField
-              control={form.control}
-              name="iamNom"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Full Name Signature</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Full Name" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
             {Array.from({ length: nombreVoyageurs }).map((_, index) => (
               <Card key={index} className="mb-4">
                 <CardHeader>
@@ -751,26 +736,27 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                       </CardContent>
                     </Card>
                   )}
-                  <Button type="button" onClick={() => toggleSectionVisibility('insurance',index)}>
-                    {showInsurance[index] ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
-                    {showInsurance[index] ? 'Hide Insurance' : 'Show Insurance'}
-                     {nombreVoyageurs > 1 && (
-                       <Button variant="secondary" size="sm" onClick={() => copyInsuranceToAll(index)}>
-                         <Copy className="mr-2 h-4 w-4" />
-                         Copy Insurance from Traveler 1
-                       </Button>
-                     )}
-                  </Button>
-                  {showInsurance[index] && (
-                    <Card className="mb-4">
-                      <CardHeader>
-                        <CardTitle>Insurance Information</CardTitle>
-                        <CardDescription>
-                          Select insurance options for traveler {index + 1}.
-                        </CardDescription>
 
-                      </CardHeader>
-                      <CardContent className="grid gap-4">
+                    <Button type="button" onClick={() => toggleSectionVisibility('insurance', index)}>
+                      {showInsurance[index] ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
+                      {showInsurance[index] ? 'Hide Insurance' : 'Show Insurance'}
+                      {nombreVoyageurs > 1 && (
+                        <Button variant="secondary" size="sm" onClick={() => copyInsuranceToAll(index)}>
+                          <Copy className="mr-2 h-4 w-4" />
+                          Copy Insurance from Traveler 1
+                        </Button>
+                      )}
+                    </Button>
+                    {showInsurance[index] && (
+                      <Card className="mb-4">
+                        <CardHeader>
+                          <CardTitle>Insurance Information</CardTitle>
+                          <CardDescription>
+                            Select insurance options for traveler {index + 1}.
+                          </CardDescription>
+
+                        </CardHeader>
+                        <CardContent className="grid gap-4">
                           <FormField
                             control={form.control}
                             name={`travelers.${index}.assurance.shantiAnnulation` as const}
@@ -846,9 +832,9 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                                   <Checkbox
                                     checked={field.value}
                                     onCheckedChange={(checked) => {
-                                       const newShowInsuranceDetails = [...showInsuranceDetails];
+                                      const newShowInsuranceDetails = [...showInsuranceDetailsArray];
                                       newShowInsuranceDetails[index] = checked;
-                                      setShowInsuranceDetails(newShowInsuranceDetails);
+                                      setShowInsuranceDetailsArray(newShowInsuranceDetails);
                                       field.onChange(checked);
                                     }}
                                   />
@@ -856,7 +842,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                               </FormItem>
                             )}
                           />
-                          {showInsuranceDetails[index] && (
+                          {showInsuranceDetailsArray[index] && (
                             <>
                               <FormField
                                 control={form.control}
@@ -899,76 +885,80 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                               />
                             </>
                           )}
-                      </CardContent>
-                    </Card>
-                  )}
+                        </CardContent>
+                      </Card>
+                    )}
                 </CardContent>
               </Card>
             ))}
             
-              <Card className="mb-4">
-                <CardHeader>
-                  <CardTitle>Emergency Contact Information</CardTitle>
-                  <CardDescription>
-                    Enter details for the emergency contact.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="grid gap-4">
-                  <FormField
-                    control={form.control}
-                    name="urgence.prenom"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Emergency Contact First Name</FormLabel>
-                        <FormControl>
-                          <Input placeholder="First Name" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="urgence.nom"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Emergency Contact Last Name</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Last Name" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="urgence.email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Emergency Contact Email</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Email" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="urgence.telephone"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Emergency Contact Phone</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Phone Number" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </CardContent>
-              </Card>
-            
+             <Card className="mb-4">
+              <CardHeader>
+                <CardTitle>Emergency Contact Information</CardTitle>
+                <CardDescription>
+                  Enter emergency contact details.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="grid gap-4">
+                
+                  
+                    <FormField
+                      control={form.control}
+                      name="urgence.prenom"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Emergency Contact First Name</FormLabel>
+                          <FormControl>
+                            <Input placeholder="First Name" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="urgence.nom"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Emergency Contact Last Name</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Last Name" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="urgence.email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Emergency Contact Email</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Email" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="urgence.telephone"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Emergency Contact Phone</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Phone Number" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  
+                
+              </CardContent>
+            </Card>
+
             <FormField
               control={form.control}
               name="iamNom"
