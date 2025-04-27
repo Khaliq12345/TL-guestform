@@ -198,19 +198,23 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
     mode: 'onChange',
   });
 
-  const [showAddress, setShowAddress] = useState(false);
-  const [showPassport, setShowPassport] = useState(false);
+  const [showAddress, setShowAddress] = useState(Array(nombreVoyageurs).fill(false));
+  const [showPassport, setShowPassport] = useState(Array(nombreVoyageurs).fill(false));
   const [showInsurance, setShowInsurance] = useState(false);
   const [showEmergencyContact, setShowEmergencyContact] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
 
-  const toggleSectionVisibility = (section: string) => {
+  const toggleSectionVisibility = (section: string, index: number) => {
     switch (section) {
       case 'address':
-        setShowAddress(!showAddress);
+        const newShowAddress = [...showAddress];
+        newShowAddress[index] = !newShowAddress[index];
+        setShowAddress(newShowAddress);
         break;
       case 'passport':
-        setShowPassport(!showPassport);
+        const newShowPassport = [...showPassport];
+        newShowPassport[index] = !newShowPassport[index];
+        setShowPassport(newShowPassport);
         break;
       case 'insurance':
         setShowInsurance(!showInsurance);
@@ -231,18 +235,18 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
     console.log('Form submitted:', values);
   };
 
-  const copyAddressToAll = () => {
+  const copyAddressToAll = (index: number) => {
     const firstTravelerAddress = form.getValues(`travelers.0.adresse`);
-    const updatedTravelers = form.getValues('travelers').map((traveler, index) =>
-      index === 0 ? traveler : { ...traveler, adresse: firstTravelerAddress }
+    const updatedTravelers = form.getValues('travelers').map((traveler, i) =>
+      i === index ? traveler : { ...traveler, adresse: firstTravelerAddress }
     );
     form.setValue('travelers', updatedTravelers);
   };
 
-  const copyPassportToAll = () => {
+  const copyPassportToAll = (index: number) => {
     const firstTravelerPassport = form.getValues(`travelers.0.passeport`);
-    const updatedTravelers = form.getValues('travelers').map((traveler, index) =>
-      index === 0 ? traveler : { ...traveler, passeport: firstTravelerPassport }
+    const updatedTravelers = form.getValues('travelers').map((traveler, i) =>
+      i === index ? traveler : { ...traveler, passeport: firstTravelerPassport }
     );
     form.setValue('travelers', updatedTravelers);
   };
@@ -415,247 +419,240 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                       </FormItem>
                     )}
                   />
+                   <Button type="button" onClick={() => toggleSectionVisibility('address', index)}>
+                    {showAddress[index] ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
+                    {showAddress[index] ? 'Hide Address' : 'Show Address'}
+                  </Button>
+                  {showAddress[index] && (
+                    <Card className="mb-4">
+                      <CardHeader>
+                        <CardTitle>Address Information</CardTitle>
+                        <CardDescription>
+                          Enter address details for traveler {index + 1}.
+                        </CardDescription>
+                        {nombreVoyageurs > 1 && (
+                          <Button variant="secondary" size="sm" onClick={() => copyAddressToAll(index)}>
+                            <Copy className="mr-2 h-4 w-4" />
+                            Copy Address to All
+                          </Button>
+                        )}
+                      </CardHeader>
+                      <CardContent className="grid gap-4">
+
+                        <FormField
+                          control={form.control}
+                          name={`travelers.${index}.adresse.ligne1` as const}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Address Line 1</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Address Line 1" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name={`travelers.${index}.adresse.ligne2` as const}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Address Line 2</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Address Line 2" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name={`travelers.${index}.adresse.codePostal` as const}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Postal Code</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Postal Code" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name={`travelers.${index}.adresse.ville` as const}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>City</FormLabel>
+                              <FormControl>
+                                <Input placeholder="City" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name={`travelers.${index}.adresse.pays` as const}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Country</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Country" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  <Button type="button" onClick={() => toggleSectionVisibility('passport', index)}>
+                    {showPassport[index] ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
+                    {showPassport[index] ? 'Hide Passport' : 'Show Passport'}
+                  </Button>
+                  {showPassport[index] && (
+                    <Card className="mb-4">
+                      <CardHeader>
+                        <CardTitle>Passport Information</CardTitle>
+                        <CardDescription>
+                          Enter passport details for traveler {index + 1}.
+                        </CardDescription>
+                        {nombreVoyageurs > 1 && (
+                          <Button variant="secondary" size="sm" onClick={() => copyPassportToAll(index)}>
+                            <Copy className="mr-2 h-4 w-4" />
+                            Copy Passport to All
+                          </Button>
+                        )}
+                      </CardHeader>
+                      <CardContent className="grid gap-4">
+
+                        <FormField
+                          control={form.control}
+                          name={`travelers.${index}.passeport.numero` as const}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Passport Number</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Passport Number" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name={`travelers.${index}.passeport.pays` as const}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Issuing Country</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Issuing Country" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name={`travelers.${index}.passeport.dateDelivrance` as const}
+                          render={({ field }) => (
+                            <FormItem className="flex flex-col">
+                              <FormLabel>Issue Date</FormLabel>
+                              <Popover>
+                                <PopoverTrigger asChild>
+                                  <FormControl>
+                                    <Button
+                                      variant={'outline'}
+                                      className={cn(
+                                        'w-[240px] pl-3 text-left font-normal',
+                                        !field.value && 'text-muted-foreground'
+                                      )}
+                                    >
+                                      {field.value ? (
+                                        format(field.value, 'PPP')
+                                      ) : (
+                                        <span>Pick a date</span>
+                                      )}
+                                      <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                    </Button>
+                                  </FormControl>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0" align="start">
+                                  <Calendar
+                                    mode="single"
+                                    selected={field.value}
+                                    onSelect={field.onChange}
+                                    disabled={false}
+                                    initialFocus
+                                  />
+                                </PopoverContent>
+                              </Popover>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name={`travelers.${index}.passeport.dateExpiration` as const}
+                          render={({ field }) => (
+                            <FormItem className="flex flex-col">
+                              <FormLabel>Expiration Date</FormLabel>
+                              <Popover>
+                                <PopoverTrigger asChild>
+                                  <FormControl>
+                                    <Button
+                                      variant={'outline'}
+                                      className={cn(
+                                        'w-[240px] pl-3 text-left font-normal',
+                                        !field.value && 'text-muted-foreground'
+                                      )}
+                                    >
+                                      {field.value ? (
+                                        format(field.value, 'PPP')
+                                      ) : (
+                                        <span>Pick a date</span>
+                                      )}
+                                      <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                    </Button>
+                                  </FormControl>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0" align="start">
+                                  <Calendar
+                                    mode="single"
+                                    selected={field.value}
+                                    onSelect={field.onChange}
+                                    disabled={false}
+                                    initialFocus
+                                  />
+                                </PopoverContent>
+                              </Popover>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name={`travelers.${index}.passeport.visa` as const}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Visa Number</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Visa Number" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </CardContent>
+                    </Card>
+                  )}
                 </CardContent>
               </Card>
             ))}
 
-            <Button type="button" onClick={() => toggleSectionVisibility('address')}>
-              {showAddress ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
-              {showAddress ? 'Hide Address' : 'Show Address'}
-            </Button>
-            {showAddress && (
-              <Card className="mb-4">
-                <CardHeader>
-                  <CardTitle>Address Information</CardTitle>
-                  <CardDescription>
-                    Enter address details for the first traveler.
-                  </CardDescription>
-                  {nombreVoyageurs > 1 && (
-                    <Button variant="secondary" size="sm" onClick={copyAddressToAll}>
-                      <Copy className="mr-2 h-4 w-4" />
-                      Copy Address to All
-                    </Button>
-                  )}
-                </CardHeader>
-                <CardContent className="grid gap-4">
-                  {Array.from({ length: 1 }).map((_, index) => (
-                    <React.Fragment key={index}>
-                      <FormField
-                        control={form.control}
-                        name={`travelers.0.adresse.ligne1` as const}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Address Line 1</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Address Line 1" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name={`travelers.0.adresse.ligne2` as const}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Address Line 2</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Address Line 2" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name={`travelers.0.adresse.codePostal` as const}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Postal Code</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Postal Code" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name={`travelers.0.adresse.ville` as const}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>City</FormLabel>
-                            <FormControl>
-                              <Input placeholder="City" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name={`travelers.0.adresse.pays` as const}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Country</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Country" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </React.Fragment>
-                  ))}
-                </CardContent>
-              </Card>
-            )}
-
-            <Button type="button" onClick={() => toggleSectionVisibility('passport')}>
-              {showPassport ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
-              {showPassport ? 'Hide Passport' : 'Show Passport'}
-            </Button>
-            {showPassport && (
-              <Card className="mb-4">
-                <CardHeader>
-                  <CardTitle>Passport Information</CardTitle>
-                  <CardDescription>
-                    Enter passport details for the first traveler.
-                  </CardDescription>
-                  {nombreVoyageurs > 1 && (
-                    <Button variant="secondary" size="sm" onClick={copyPassportToAll}>
-                      <Copy className="mr-2 h-4 w-4" />
-                      Copy Passport to All
-                    </Button>
-                  )}
-                </CardHeader>
-                <CardContent className="grid gap-4">
-                  {Array.from({ length: 1 }).map((_, index) => (
-                    <React.Fragment key={index}>
-                      <FormField
-                        control={form.control}
-                        name={`travelers.0.passeport.numero` as const}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Passport Number</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Passport Number" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name={`travelers.0.passeport.pays` as const}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Issuing Country</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Issuing Country" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name={`travelers.0.passeport.dateDelivrance` as const}
-                        render={({ field }) => (
-                          <FormItem className="flex flex-col">
-                            <FormLabel>Issue Date</FormLabel>
-                            <Popover>
-                              <PopoverTrigger asChild>
-                                <FormControl>
-                                  <Button
-                                    variant={'outline'}
-                                    className={cn(
-                                      'w-[240px] pl-3 text-left font-normal',
-                                      !field.value && 'text-muted-foreground'
-                                    )}
-                                  >
-                                    {field.value ? (
-                                      format(field.value, 'PPP')
-                                    ) : (
-                                      <span>Pick a date</span>
-                                    )}
-                                     <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                  </Button>
-                                </FormControl>
-                              </PopoverTrigger>
-                              <PopoverContent className="w-auto p-0" align="start">
-                                <Calendar
-                                  mode="single"
-                                  selected={field.value}
-                                  onSelect={field.onChange}
-                                  disabled={false}
-                                  initialFocus
-                                />
-                              </PopoverContent>
-                            </Popover>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name={`travelers.0.passeport.dateExpiration` as const}
-                        render={({ field }) => (
-                          <FormItem className="flex flex-col">
-                            <FormLabel>Expiration Date</FormLabel>
-                            <Popover>
-                              <PopoverTrigger asChild>
-                                <FormControl>
-                                  <Button
-                                    variant={'outline'}
-                                    className={cn(
-                                      'w-[240px] pl-3 text-left font-normal',
-                                      !field.value && 'text-muted-foreground'
-                                    )}
-                                  >
-                                    {field.value ? (
-                                      format(field.value, 'PPP')
-                                    ) : (
-                                      <span>Pick a date</span>
-                                    )}
-                                     <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                  </Button>
-                                </FormControl>
-                              </PopoverTrigger>
-                              <PopoverContent className="w-auto p-0" align="start">
-                                <Calendar
-                                  mode="single"
-                                  selected={field.value}
-                                  onSelect={field.onChange}
-                                  disabled={false}
-                                  initialFocus
-                                />
-                              </PopoverContent>
-                            </Popover>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name={`travelers.0.passeport.visa` as const}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Visa Number</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Visa Number" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </React.Fragment>
-                  ))}
-                </CardContent>
-              </Card>
-            )}
-
-            <Button type="button" onClick={() => toggleSectionVisibility('insurance')}>
+            <Button type="button" onClick={() => toggleSectionVisibility('insurance',0)}>
               {showInsurance ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
               {showInsurance ? 'Hide Insurance' : 'Show Insurance'}
             </Button>
@@ -822,7 +819,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
               )}
             />
 
-            <Button type="button" onClick={() => toggleSectionVisibility('emergencyContact')}>
+            <Button type="button" onClick={() => toggleSectionVisibility('emergencyContact',0)}>
               {showEmergencyContact ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
               {showEmergencyContact ? 'Hide Emergency Contact' : 'Show Emergency Contact'}
             </Button>
@@ -891,7 +888,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
               </Card>
             )}
 
-            <Button type="button" onClick={() => toggleSectionVisibility('terms')}>
+            <Button type="button" onClick={() => toggleSectionVisibility('terms',0)}>
               {showTerms ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
               {showTerms ? 'Hide Terms' : 'Show Terms'}
             </Button>
