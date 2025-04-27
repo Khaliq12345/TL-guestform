@@ -298,11 +298,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="grid gap-4">
 
-            <Button type="button" onClick={() => toggleSectionVisibility('emergencyContact',0)}>
-              {showEmergencyContact ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
-              {showEmergencyContact ? 'Hide Emergency Contact' : 'Show Emergency Contact'}
-            </Button>
-            {showEmergencyContact && (
+            
               <Card className="mb-4">
                 <CardHeader>
                   <CardTitle>Emergency Contact Information</CardTitle>
@@ -365,7 +361,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                   />
                 </CardContent>
               </Card>
-            )}
+            
             <FormField
               control={form.control}
               name="iamNom"
@@ -909,11 +905,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                 </CardContent>
               </Card>
             ))}
-            <Button type="button" onClick={() => toggleSectionVisibility('emergencyContact',0)}>
-              {showEmergencyContact ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
-              {showEmergencyContact ? 'Hide Emergency Contact' : 'Show Emergency Contact'}
-            </Button>
-            {showEmergencyContact && (
+            
               <Card className="mb-4">
                 <CardHeader>
                   <CardTitle>Emergency Contact Information</CardTitle>
@@ -976,7 +968,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                   />
                 </CardContent>
               </Card>
-            )}
+            
             <FormField
               control={form.control}
               name="iamNom"
