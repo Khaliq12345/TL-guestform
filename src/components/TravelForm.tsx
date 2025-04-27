@@ -200,7 +200,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
 
   const [showAddress, setShowAddress] = useState(Array(nombreVoyageurs).fill(false));
   const [showPassport, setShowPassport] = useState(Array(nombreVoyageurs).fill(false));
-  const [showInsurance, setShowInsurance] = useState(Array(nombreVoyageurs).fill(false));
+  const [showInsurance, setShowInsurance] = useState(false);
   const [showEmergencyContact, setShowEmergencyContact] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
 
@@ -236,12 +236,12 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
   };
 
   const copyAddressToAll = (index: number) => {
-    const firstTravelerAddress = form.getValues(`travelers.${index}.adresse`);
+     const firstTravelerAddress = form.getValues(`travelers.${0}.adresse`);
     form.setValue(`travelers.${index}.adresse`, firstTravelerAddress);
   };
 
   const copyPassportToAll = (index: number) => {
-    const firstTravelerPassport = form.getValues(`travelers.${index}.passeport`);
+    const firstTravelerPassport = form.getValues(`travelers.${0}.passeport`);
      form.setValue(`travelers.${index}.passeport`, firstTravelerPassport);
   };
 
@@ -266,20 +266,34 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
-        <div>
-        Votre commande
-        {prenom} {nom}
-        Référence de voyage: {referenceVoyage}
-        Nombre de voyageurs: {nombreVoyageurs}
-        Dont : {nombreEnfants} enfants
-        Date d'arrivée prévue: {dateArrivee ? format(dateArrivee, 'dd/MM/yyyy') : ''}
-        Date de départ prévue: {dateDepart ? format(dateDepart, 'dd/MM/yyyy') : ''}
-
-        RECAPITULATIF DES PRESTATIONS :
-
-        Prix total du voyage
-        8 412,00€
-        </div>
+         <Card className="mb-4">
+          <CardHeader>
+            <CardTitle>Votre commande</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div>
+              {prenom} {nom}
+              <br />
+              Référence de voyage: {referenceVoyage}
+              <br />
+              Nombre de voyageurs: {nombreVoyageurs}
+              <br />
+              Dont : {nombreEnfants} enfants
+              <br />
+              Date d'arrivée prévue: {dateArrivee ? format(dateArrivee, 'dd/MM/yyyy') : ''}
+              <br />
+              Date de départ prévue: {dateDepart ? format(dateDepart, 'dd/MM/yyyy') : ''}
+              <br />
+              <br />
+              RECAPITULATIF DES PRESTATIONS :
+              <br />
+              <br />
+              Prix total du voyage
+              <br />
+              8 412,00€
+            </div>
+          </CardContent>
+        </Card>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="grid gap-4">
             {Array.from({ length: nombreVoyageurs }).map((_, index) => (
@@ -430,6 +444,12 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                    <Button type="button" onClick={() => toggleSectionVisibility('address', index)}>
                     {showAddress[index] ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
                     {showAddress[index] ? 'Hide Address' : 'Show Address'}
+                     {nombreVoyageurs > 1 && (
+                       <Button variant="secondary" size="sm" onClick={() => copyAddressToAll(index)}>
+                         <Copy className="mr-2 h-4 w-4" />
+                         Copy Address from Traveler 1
+                       </Button>
+                     )}
                   </Button>
                   {showAddress[index] && (
                     <Card className="mb-4">
@@ -438,12 +458,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                         <CardDescription>
                           Enter address details for traveler {index + 1}.
                         </CardDescription>
-                        {nombreVoyageurs > 1 && (
-                          <Button variant="secondary" size="sm" onClick={() => copyAddressToAll(index)}>
-                            <Copy className="mr-2 h-4 w-4" />
-                            Copy Address to Traveler {index + 1}
-                          </Button>
-                        )}
+
                       </CardHeader>
                       <CardContent className="grid gap-4">
 
@@ -519,6 +534,12 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                   <Button type="button" onClick={() => toggleSectionVisibility('passport', index)}>
                     {showPassport[index] ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
                     {showPassport[index] ? 'Hide Passport' : 'Show Passport'}
+                    {nombreVoyageurs > 1 && (
+                      <Button variant="secondary" size="sm" onClick={() => copyPassportToAll(index)}>
+                        <Copy className="mr-2 h-4 w-4" />
+                        Copy Passport from Traveler 1
+                      </Button>
+                    )}
                   </Button>
                   {showPassport[index] && (
                     <Card className="mb-4">
@@ -527,12 +548,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                         <CardDescription>
                           Enter passport details for traveler {index + 1}.
                         </CardDescription>
-                        {nombreVoyageurs > 1 && (
-                          <Button variant="secondary" size="sm" onClick={() => copyPassportToAll(index)}>
-                            <Copy className="mr-2 h-4 w-4" />
-                            Copy Passport to Traveler {index + 1}
-                          </Button>
-                        )}
+
                       </CardHeader>
                       <CardContent className="grid gap-4">
 
@@ -663,6 +679,12 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
             <Button type="button" onClick={() => toggleSectionVisibility('insurance',0)}>
               {showInsurance ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
               {showInsurance ? 'Hide Insurance' : 'Show Insurance'}
+               {nombreVoyageurs > 1 && (
+                 <Button variant="secondary" size="sm" onClick={copyInsuranceToAll}>
+                   <Copy className="mr-2 h-4 w-4" />
+                   Copy Insurance from Traveler 1
+                 </Button>
+               )}
             </Button>
             {showInsurance && (
               <Card className="mb-4">
@@ -671,12 +693,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                   <CardDescription>
                     Select insurance options for the first traveler.
                   </CardDescription>
-                  {nombreVoyageurs > 1 && (
-                    <Button variant="secondary" size="sm" onClick={copyInsuranceToAll}>
-                      <Copy className="mr-2 h-4 w-4" />
-                      Copy Insurance to All
-                    </Button>
-                  )}
+
                 </CardHeader>
                 <CardContent className="grid gap-4">
                   {Array.from({ length: 1 }).map((_, index) => (
