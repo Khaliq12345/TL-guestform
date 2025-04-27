@@ -201,7 +201,6 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
   const [showAddress, setShowAddress] = useState(Array(nombreVoyageurs).fill(false));
   const [showPassport, setShowPassport] = useState(Array(nombreVoyageurs).fill(false));
   const [showInsurance, setShowInsurance] = useState(Array(nombreVoyageurs).fill(false));
-  
   const [showTerms, setShowTerms] = useState(false);
 
   const toggleSectionVisibility = (section: string, index: number) => {
@@ -291,14 +290,10 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
         </Card>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="grid gap-4">
-
-            
-             <Card className="mb-4">
+              <Card className="mb-4">
               <CardHeader>
                 <CardTitle>Emergency Contact Information</CardTitle>
-                <CardDescription>
-                  Enter emergency contact details.
-                </CardDescription>
+                
               </CardHeader>
               <CardContent className="grid gap-4">
                 
@@ -359,7 +354,6 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                 
               </CardContent>
             </Card>
-            
             {Array.from({ length: nombreVoyageurs }).map((_, index) => (
               <Card key={index} className="mb-4">
                 <CardHeader>
@@ -832,9 +826,9 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                                   <Checkbox
                                     checked={field.value}
                                     onCheckedChange={(checked) => {
-                                      const newShowInsuranceDetails = [...showInsuranceDetailsArray];
-                                      newShowInsuranceDetails[index] = checked;
-                                      setShowInsuranceDetailsArray(newShowInsuranceDetails);
+                                      const newShowInsuranceDetailsArray = [...showInsuranceDetailsArray];
+                                      newShowInsuranceDetailsArray[index] = checked;
+                                      setShowInsuranceDetailsArray(newShowInsuranceDetailsArray);
                                       field.onChange(checked);
                                     }}
                                   />
@@ -885,6 +879,19 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                               />
                             </>
                           )}
+                          <FormField
+                            control={form.control}
+                            name={`travelers.${index}.remarques` as const}
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Remarks and Special Requests (meals, comfort, allergies, ..)</FormLabel>
+                                <FormControl>
+                                  <Textarea placeholder="Remarks and Special Requests" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
                         </CardContent>
                       </Card>
                     )}
@@ -892,72 +899,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
               </Card>
             ))}
             
-             <Card className="mb-4">
-              <CardHeader>
-                <CardTitle>Emergency Contact Information</CardTitle>
-                <CardDescription>
-                  Enter emergency contact details.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="grid gap-4">
-                
-                  
-                    <FormField
-                      control={form.control}
-                      name="urgence.prenom"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Emergency Contact First Name</FormLabel>
-                          <FormControl>
-                            <Input placeholder="First Name" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="urgence.nom"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Emergency Contact Last Name</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Last Name" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="urgence.email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Emergency Contact Email</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Email" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="urgence.telephone"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Emergency Contact Phone</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Phone Number" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  
-                
-              </CardContent>
-            </Card>
+            
 
             <FormField
               control={form.control}
