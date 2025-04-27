@@ -297,6 +297,88 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
         </Card>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="grid gap-4">
+
+            <Button type="button" onClick={() => toggleSectionVisibility('emergencyContact',0)}>
+              {showEmergencyContact ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
+              {showEmergencyContact ? 'Hide Emergency Contact' : 'Show Emergency Contact'}
+            </Button>
+            {showEmergencyContact && (
+              <Card className="mb-4">
+                <CardHeader>
+                  <CardTitle>Emergency Contact Information</CardTitle>
+                  <CardDescription>
+                    Enter details for the emergency contact.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="grid gap-4">
+                  <FormField
+                    control={form.control}
+                    name="urgence.prenom"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Emergency Contact First Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="First Name" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="urgence.nom"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Emergency Contact Last Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Last Name" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="urgence.email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Emergency Contact Email</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Email" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="urgence.telephone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Emergency Contact Phone</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Phone Number" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </CardContent>
+              </Card>
+            )}
+            <FormField
+              control={form.control}
+              name="iamNom"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Full Name Signature</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Full Name" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             {Array.from({ length: nombreVoyageurs }).map((_, index) => (
               <Card key={index} className="mb-4">
                 <CardHeader>
@@ -827,21 +909,6 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                 </CardContent>
               </Card>
             ))}
-
-            <FormField
-              control={form.control}
-              name="iamNom"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Full Name Signature</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Full Name" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
             <Button type="button" onClick={() => toggleSectionVisibility('emergencyContact',0)}>
               {showEmergencyContact ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
               {showEmergencyContact ? 'Hide Emergency Contact' : 'Show Emergency Contact'}
@@ -910,6 +977,19 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                 </CardContent>
               </Card>
             )}
+            <FormField
+              control={form.control}
+              name="iamNom"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Full Name Signature</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Full Name" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <Button type="button" onClick={() => toggleSectionVisibility('terms',0)}>
               {showTerms ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
