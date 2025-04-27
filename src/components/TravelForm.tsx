@@ -93,7 +93,7 @@ interface TravelFormProps {
 
 const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
   const { nombreVoyageurs, prenom, nom, referenceVoyage, dateArrivee, dateDepart, nombreEnfants } = initialFormData;
-  const [showInsuranceDetails, setShowInsuranceDetails] = useState(false);
+  const [showInsuranceDetails, setShowInsuranceDetails] = useState(Array(nombreVoyageurs).fill(false));
   const [formData, setFormData] = useState<TravelFormValues>({
     travelers: Array(nombreVoyageurs).fill({
       prenom: '',
@@ -200,7 +200,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
 
   const [showAddress, setShowAddress] = useState(Array(nombreVoyageurs).fill(false));
   const [showPassport, setShowPassport] = useState(Array(nombreVoyageurs).fill(false));
-  const [showInsurance, setShowInsurance] = useState(false);
+  const [showInsurance, setShowInsurance] = useState(Array(nombreVoyageurs).fill(false));
   const [showEmergencyContact, setShowEmergencyContact] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
 
@@ -217,8 +217,12 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
         setShowPassport(newShowPassport);
         break;
       case 'insurance':
-        setShowInsurance(!showInsurance);
-        setShowInsuranceDetails(false);
+           const newShowInsurance = [...showInsurance];
+           newShowInsurance[index] = !newShowInsurance[index];
+           setShowInsurance(newShowInsurance);
+        const newShowInsuranceDetails = [...showInsuranceDetails];
+        newShowInsuranceDetails[index] = false;
+        setShowInsuranceDetails(newShowInsuranceDetails);
         break;
       case 'emergencyContact':
         setShowEmergencyContact(!showEmergencyContact);
@@ -245,13 +249,10 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
      form.setValue(`travelers.${index}.passeport`, firstTravelerPassport);
   };
 
-  const copyInsuranceToAll = () => {
-    const firstTravelerInsurance = form.getValues(`travelers.0.assurance`);
-    const updatedTravelers = form.getValues('travelers').map((traveler, index) =>
-      index === 0 ? traveler : { ...traveler, assurance: firstTravelerInsurance }
-    );
-    form.setValue('travelers', updatedTravelers);
-  };
+  const copyInsuranceToAll = (index: number) => {
+     const firstTravelerInsurance = form.getValues(`travelers.${0}.assurance`);
+      form.setValue(`travelers.${index}.assurance`, firstTravelerInsurance);
+   };
 
   React.useEffect(() => {
     form.setValue('iamNom', `${prenom} ${nom}`);
@@ -672,163 +673,160 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                       </CardContent>
                     </Card>
                   )}
+                  <Button type="button" onClick={() => toggleSectionVisibility('insurance',index)}>
+                    {showInsurance[index] ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
+                    {showInsurance[index] ? 'Hide Insurance' : 'Show Insurance'}
+                     {nombreVoyageurs > 1 && (
+                       <Button variant="secondary" size="sm" onClick={() => copyInsuranceToAll(index)}>
+                         <Copy className="mr-2 h-4 w-4" />
+                         Copy Insurance from Traveler 1
+                       </Button>
+                     )}
+                  </Button>
+                  {showInsurance[index] && (
+                    <Card className="mb-4">
+                      <CardHeader>
+                        <CardTitle>Insurance Information</CardTitle>
+                        <CardDescription>
+                          Select insurance options for traveler {index + 1}.
+                        </CardDescription>
+
+                      </CardHeader>
+                      <CardContent className="grid gap-4">
+                          <FormField
+                            control={form.control}
+                            name={`travelers.${index}.assurance.shantiAnnulation` as const}
+                            render={({ field }) => (
+                              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                                <div className="space-y-0.5">
+                                  <FormLabel className="text-sm">Cancellation Insurance</FormLabel>
+                                  <FormDescription>
+                                    Cover your expenses in case of cancellation.
+                                  </FormDescription>
+                                </div>
+                                <FormControl>
+                                  <Checkbox
+                                    checked={field.value}
+                                    onCheckedChange={field.onChange}
+                                  />
+                                </FormControl>
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name={`travelers.${index}.assurance.shantiComplementaire` as const}
+                            render={({ field }) => (
+                              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                                <div className="space-y-0.5">
+                                  <FormLabel className="text-sm">Complementary Insurance</FormLabel>
+                                  <FormDescription>
+                                    Additional coverage for your trip.
+                                  </FormDescription>
+                                </div>
+                                <FormControl>
+                                  <Checkbox
+                                    checked={field.value}
+                                    onCheckedChange={field.onChange}
+                                  />
+                                </FormControl>
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name={`travelers.${index}.assurance.shantiMultirisque` as const}
+                            render={({ field }) => (
+                              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                                <div className="space-y-0.5">
+                                  <FormLabel className="text-sm">Multi-risk Insurance</FormLabel>
+                                  <FormDescription>
+                                    Comprehensive coverage for various risks.
+                                  </FormDescription>
+                                </div>
+                                <FormControl>
+                                  <Checkbox
+                                    checked={field.value}
+                                    onCheckedChange={field.onChange}
+                                  />
+                                </FormControl>
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name={`travelers.${index}.assurance.refused` as const}
+                            render={({ field }) => (
+                              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                                <div className="space-y-0.5">
+                                  <FormLabel className="text-sm">Insurance Refusal</FormLabel>
+                                  <FormDescription>
+                                    Select if you refuse the insurance options.
+                                  </FormDescription>
+                                </div>
+                                <FormControl>
+                                  <Checkbox
+                                    checked={field.value}
+                                    onCheckedChange={(checked) => {
+                                       const newShowInsuranceDetails = [...showInsuranceDetails];
+                                      newShowInsuranceDetails[index] = checked;
+                                      setShowInsuranceDetails(newShowInsuranceDetails);
+                                      field.onChange(checked);
+                                    }}
+                                  />
+                                </FormControl>
+                              </FormItem>
+                            )}
+                          />
+                          {showInsuranceDetails[index] && (
+                            <>
+                              <FormField
+                                control={form.control}
+                                name={`travelers.${index}.assurance.autre.compagnie` as const}
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel>Alternative Insurance Company</FormLabel>
+                                    <FormControl>
+                                      <Input placeholder="Insurance Company" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+                              <FormField
+                                control={form.control}
+                                name={`travelers.${index}.assurance.autre.contrat` as const}
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel>Alternative Insurance Contract</FormLabel>
+                                    <FormControl>
+                                      <Input placeholder="Insurance Contract" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+                              <FormField
+                                control={form.control}
+                                name={`travelers.${index}.assurance.autre.telephone` as const}
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel>Alternative Insurance Phone</FormLabel>
+                                    <FormControl>
+                                      <Input placeholder="Insurance Phone" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+                            </>
+                          )}
+                      </CardContent>
+                    </Card>
+                  )}
                 </CardContent>
               </Card>
             ))}
-
-            <Button type="button" onClick={() => toggleSectionVisibility('insurance',0)}>
-              {showInsurance ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
-              {showInsurance ? 'Hide Insurance' : 'Show Insurance'}
-               {nombreVoyageurs > 1 && (
-                 <Button variant="secondary" size="sm" onClick={copyInsuranceToAll}>
-                   <Copy className="mr-2 h-4 w-4" />
-                   Copy Insurance from Traveler 1
-                 </Button>
-               )}
-            </Button>
-            {showInsurance && (
-              <Card className="mb-4">
-                <CardHeader>
-                  <CardTitle>Insurance Information</CardTitle>
-                  <CardDescription>
-                    Select insurance options for the first traveler.
-                  </CardDescription>
-
-                </CardHeader>
-                <CardContent className="grid gap-4">
-                  {Array.from({ length: 1 }).map((_, index) => (
-                    <React.Fragment key={index}>
-                      <FormField
-                        control={form.control}
-                        name={`travelers.0.assurance.shantiAnnulation` as const}
-                        render={({ field }) => (
-                          <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
-                            <div className="space-y-0.5">
-                              <FormLabel className="text-sm">Cancellation Insurance</FormLabel>
-                              <FormDescription>
-                                Cover your expenses in case of cancellation.
-                              </FormDescription>
-                            </div>
-                            <FormControl>
-                              <Checkbox
-                                checked={field.value}
-                                onCheckedChange={field.onChange}
-                              />
-                            </FormControl>
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name={`travelers.0.assurance.shantiComplementaire` as const}
-                        render={({ field }) => (
-                          <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
-                            <div className="space-y-0.5">
-                              <FormLabel className="text-sm">Complementary Insurance</FormLabel>
-                              <FormDescription>
-                                Additional coverage for your trip.
-                              </FormDescription>
-                            </div>
-                            <FormControl>
-                              <Checkbox
-                                checked={field.value}
-                                onCheckedChange={field.onChange}
-                              />
-                            </FormControl>
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name={`travelers.0.assurance.shantiMultirisque` as const}
-                        render={({ field }) => (
-                          <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
-                            <div className="space-y-0.5">
-                              <FormLabel className="text-sm">Multi-risk Insurance</FormLabel>
-                              <FormDescription>
-                                Comprehensive coverage for various risks.
-                              </FormDescription>
-                            </div>
-                            <FormControl>
-                              <Checkbox
-                                checked={field.value}
-                                onCheckedChange={field.onChange}
-                              />
-                            </FormControl>
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name={`travelers.0.assurance.refused` as const}
-                        render={({ field }) => (
-                          <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
-                            <div className="space-y-0.5">
-                              <FormLabel className="text-sm">Insurance Refusal</FormLabel>
-                              <FormDescription>
-                                Select if you refuse the insurance options.
-                              </FormDescription>
-                            </div>
-                            <FormControl>
-                              <Checkbox
-                                checked={field.value}
-                                onCheckedChange={(checked) => {
-                                  field.onChange(checked);
-                                  setShowInsuranceDetails(checked);
-                                }}
-                              />
-                            </FormControl>
-                          </FormItem>
-                        )}
-                      />
-                      {showInsuranceDetails && (
-                        <>
-                          <FormField
-                            control={form.control}
-                            name={`travelers.0.assurance.autre.compagnie` as const}
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Alternative Insurance Company</FormLabel>
-                                <FormControl>
-                                  <Input placeholder="Insurance Company" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                          <FormField
-                            control={form.control}
-                            name={`travelers.0.assurance.autre.contrat` as const}
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Alternative Insurance Contract</FormLabel>
-                                <FormControl>
-                                  <Input placeholder="Insurance Contract" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                          <FormField
-                            control={form.control}
-                            name={`travelers.0.assurance.autre.telephone` as const}
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Alternative Insurance Phone</FormLabel>
-                                <FormControl>
-                                  <Input placeholder="Insurance Phone" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </>
-                      )}
-                    </React.Fragment>
-                  ))}
-                </CardContent>
-              </Card>
-            )}
 
             <FormField
               control={form.control}
