@@ -62,8 +62,8 @@ const travelerSchema = z.object({
       contrat: z.string().optional(),
       telephone: z.string().optional(),
     }).optional(),
+    remarques: z.string().optional(), // Add remarks field
   }),
-  remarques: z.string().optional(),
   gdprConsent: z.boolean().default(false),
 });
 
@@ -133,6 +133,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
             contrat: '',
             telephone: '',
           },
+          remarques: '', // Initialize remarks
         },
         remarques: '',
         gdprConsent: false,
@@ -265,130 +266,6 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
         </Card>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="grid gap-4">
-             <Card className="mb-4">
-              <CardHeader>
-                <CardTitle>Emergency Contact Information</CardTitle>
-              </CardHeader>
-              <CardContent className="grid gap-4">
-                <FormField
-                  control={form.control}
-                  name="urgence.prenom"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Emergency Contact First Name</FormLabel>
-                      <FormControl>
-                        <Input placeholder="First Name" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="urgence.nom"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Emergency Contact Last Name</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Last Name" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="urgence.email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Emergency Contact Email</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Email" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="urgence.telephone"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Emergency Contact Phone</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Phone Number" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </CardContent>
-            </Card>
-            <FormField
-              control={form.control}
-              name="iamNom"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Full Name Signature</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Full Name" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-                  <Card className="mb-4">
-                <CardHeader>
-                  <CardTitle>Terms and Conditions</CardTitle>
-                  <CardDescription>
-                    Please accept the terms and conditions.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="grid gap-4">
-                  <FormField
-                    control={form.control}
-                    name="conditions.cgvAcceptees"
-                    render={({ field }) => (
-                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
-                        <div className="space-y-0.5">
-                          <FormLabel className="text-sm">Accept Terms and Conditions</FormLabel>
-                          <FormDescription>
-                            I agree to the terms and conditions.
-                          </FormDescription>
-                        </div>
-                        <FormControl>
-                          <Checkbox
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="conditions.contratAccepte"
-                    render={({ field }) => (
-                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
-                        <div className="space-y-0.5">
-                          <FormLabel className="text-sm">Accept Contract</FormLabel>
-                          <FormDescription>
-                            I agree to the terms of the contract.
-                          </FormDescription>
-                        </div>
-                        <FormControl>
-                          <Checkbox
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </CardContent>
-              </Card>
             {Array.from({ length: nombreVoyageurs }).map((_, index) => (
               <Card key={index} className="mb-4">
                 <CardHeader>
@@ -914,7 +791,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                               />
                                <FormField
                             control={form.control}
-                            name={`travelers.${index}.remarques` as const}
+                            name={`travelers.${index}.assurance.remarques` as const}
                             render={({ field }) => (
                               <FormItem>
                                 <FormLabel>Remarks and Special Requests (meals, comfort, allergies, ..)</FormLabel>
@@ -933,6 +810,130 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                 </CardContent>
               </Card>
             ))}
+             <Card className="mb-4">
+              <CardHeader>
+                <CardTitle>Emergency Contact Information</CardTitle>
+              </CardHeader>
+              <CardContent className="grid gap-4">
+                <FormField
+                  control={form.control}
+                  name="urgence.prenom"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Emergency Contact First Name</FormLabel>
+                      <FormControl>
+                        <Input placeholder="First Name" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="urgence.nom"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Emergency Contact Last Name</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Last Name" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="urgence.email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Emergency Contact Email</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Email" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="urgence.telephone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Emergency Contact Phone</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Phone Number" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </CardContent>
+            </Card>
+            <FormField
+              control={form.control}
+              name="iamNom"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Full Name Signature</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Full Name" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+                  <Card className="mb-4">
+                <CardHeader>
+                  <CardTitle>Terms and Conditions</CardTitle>
+                  <CardDescription>
+                    Please accept the terms and conditions.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="grid gap-4">
+                  <FormField
+                    control={form.control}
+                    name="conditions.cgvAcceptees"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                        <div className="space-y-0.5">
+                          <FormLabel className="text-sm">Accept Terms and Conditions</FormLabel>
+                          <FormDescription>
+                            I agree to the terms and conditions.
+                          </FormDescription>
+                        </div>
+                        <FormControl>
+                          <Checkbox
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="conditions.contratAccepte"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                        <div className="space-y-0.5">
+                          <FormLabel className="text-sm">Accept Contract</FormLabel>
+                          <FormDescription>
+                            I agree to the terms of the contract.
+                          </FormDescription>
+                        </div>
+                        <FormControl>
+                          <Checkbox
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </CardContent>
+              </Card>
             <div className="flex justify-between">
               <Button variant="secondary" onClick={handleGoBack}>
                 Go Back
