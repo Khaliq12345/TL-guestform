@@ -90,9 +90,10 @@ type TravelFormValues = z.infer<typeof travelFormSchema>;
 
 interface TravelFormProps {
   initialFormData: InitialFormData;
+  onGoBack: () => void;
 }
 
-const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
+const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) => {
   const { nombreVoyageurs, prenom, nom, referenceVoyage, dateArrivee, dateDepart, nombreEnfants } = initialFormData;
   const [showInsuranceDetailsArray, setShowInsuranceDetailsArray] = useState(Array(nombreVoyageurs).fill(false));
   const router = useRouter();
@@ -206,8 +207,12 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
     form.setValue('iamNom', `${prenom} ${nom}`);
   }, [prenom, nom, form.setValue]);
 
-  const handleGoBack = () => {
-    router.push('/');
+  const handleCancel = () => {
+    onGoBack();
+    toast({
+      title: 'Form Cancelled',
+      description: 'You have cancelled the travel form.',
+    });
   };
 
   const handleReset = () => {
@@ -217,15 +222,6 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
         description: "All fields have been cleared.",
       });
   };
-
-  const handleCancel = () => {
-    router.push('/');
-    toast({
-      title: 'Form Cancelled',
-      description: 'You have cancelled the travel form.',
-    });
-  };
-
 
   return (
     <Card className="w-[90%] md:w-[900px]">
@@ -935,7 +931,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                 </CardContent>
               </Card>
             <div className="flex justify-between">
-              <Button variant="secondary" onClick={handleGoBack}>
+               <Button variant="secondary" onClick={onGoBack}>
                 Go Back
               </Button>
               <div>

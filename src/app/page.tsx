@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -12,7 +11,7 @@ import { initialFormSchema } from '@/lib/form-schemas';
 export default function Home() {
   const [initialFormData, setInitialFormData] = useState<InitialFormData | null>(null);
 
-  const { handleSubmit: handleInitialSubmit } = useForm({
+  const { reset } = useForm({
     resolver: zodResolver(initialFormSchema),
   });
 
@@ -20,13 +19,18 @@ export default function Home() {
     setInitialFormData(data);
   };
 
+  const handleGoBack = () => {
+    setInitialFormData(null);
+    reset();
+  };
+
   return (
     <div className="flex flex-col items-center justify-center min-h-screen py-2">
       <h1 className="text-2xl font-bold text-primary mb-4">VoyageInfo</h1>
       {!initialFormData ? (
-        <InitialForm onSubmit={onSubmitInitialForm} handleInitialSubmit={handleInitialSubmit} />
+        <InitialForm onSubmit={onSubmitInitialForm} />
       ) : (
-        <TravelForm initialFormData={initialFormData} />
+        <TravelForm initialFormData={initialFormData} onGoBack={handleGoBack} />
       )}
     </div>
   );
