@@ -13,7 +13,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-  FormDescription, // Correct import
+  FormDescription,
 } from '@/components/ui/form';
 import { cn } from '@/lib/utils';
 import { useForm } from 'react-hook-form';
@@ -27,7 +27,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Eye, EyeOff, Copy, User, Phone, Mail, MapPin, CalendarIcon } from 'lucide-react';
-
+import { useRouter } from 'next/navigation';
+import { useToast } from '@/hooks/use-toast';
 
 const travelerSchema = z.object({
   prenom: z.string().min(2, { message: 'First name must be at least 2 characters.' }),
@@ -94,55 +95,8 @@ interface TravelFormProps {
 const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
   const { nombreVoyageurs, prenom, nom, referenceVoyage, dateArrivee, dateDepart, nombreEnfants } = initialFormData;
   const [showInsuranceDetailsArray, setShowInsuranceDetailsArray] = useState(Array(nombreVoyageurs).fill(false));
-  const [formData, setFormData] = useState<TravelFormValues>({
-    travelers: Array(nombreVoyageurs).fill({
-      prenom: '',
-      nom: '',
-      civIdx: '1',
-      dateNaissance: new Date(),
-      estEnfant: 'adult',
-      email: '',
-      tel: '',
-      adresse: {
-        ligne1: '',
-        ligne2: '',
-        codePostal: '',
-        ville: '',
-        pays: '',
-      },
-      passeport: {
-        numero: '',
-        pays: '',
-        dateDelivrance: new Date(),
-        dateExpiration: new Date(),
-        visa: '',
-      },
-      assurance: {
-        shantiAnnulation: false,
-        shantiComplementaire: false,
-        shantiMultirisque: false,
-        refused: false,
-        autre: {
-          compagnie: '',
-          contrat: '',
-          telephone: '',
-        },
-      },
-      remarques: '',
-      gdprConsent: false,
-    }),
-    urgence: {
-      prenom: '',
-      nom: '',
-      email: '',
-      telephone: '',
-    },
-    conditions: {
-      cgvAcceptees: false,
-      contratAccepte: false,
-    },
-    iamNom: '',
-  });
+  const router = useRouter();
+  const { toast } = useToast();
 
   const form = useForm<TravelFormValues>({
     resolver: zodResolver(travelFormSchema),
@@ -230,6 +184,10 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
 
   const handleSubmit = (values: TravelFormValues) => {
     console.log('Form submitted:', values);
+    toast({
+      title: 'Form Submitted',
+      description: 'Your travel information has been submitted.',
+    });
   };
 
   const copyAddressToAll = (index: number) => {
@@ -250,6 +208,27 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
   React.useEffect(() => {
     form.setValue('iamNom', `${prenom} ${nom}`);
   }, [prenom, nom, form.setValue]);
+
+  const handleGoBack = () => {
+    router.push('/');
+  };
+
+  const handleReset = () => {
+    form.reset();
+     toast({
+        title: "Form Reset",
+        description: "All fields have been cleared.",
+      });
+  };
+
+  const handleCancel = () => {
+    router.push('/');
+    toast({
+      title: 'Form Cancelled',
+      description: 'You have cancelled the travel form.',
+    });
+  };
+
 
   return (
     <Card className="w-[90%] md:w-[900px]">
@@ -834,14 +813,11 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                 </CardContent>
               </Card>
             ))}
-                   <Card className="mb-4">
+            <Card className="mb-4">
               <CardHeader>
                 <CardTitle>Emergency Contact Information</CardTitle>
-
               </CardHeader>
               <CardContent className="grid gap-4">
-
-
                 <FormField
                   control={form.control}
                   name="urgence.prenom"
@@ -894,12 +870,8 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                     </FormItem>
                   )}
                 />
-
-
               </CardContent>
             </Card>
-
-
             <FormField
               control={form.control}
               name="iamNom"
@@ -972,7 +944,20 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                 </CardContent>
               </Card>
             )}
-            <Button type="submit">Submit</Button>
+            <div className="flex justify-between">
+              <Button variant="secondary" onClick={handleGoBack}>
+                Go Back
+              </Button>
+              <div>
+                <Button variant="destructive" onClick={handleCancel}>
+                  Cancel
+                </Button>
+                <Button type="reset" variant="outline" onClick={handleReset}>
+                  Reset
+                </Button>
+                <Button type="submit">Submit</Button>
+              </div>
+            </div>
           </form>
         </Form>
       </CardContent>
