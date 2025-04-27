@@ -92,7 +92,7 @@ interface TravelFormProps {
 }
 
 const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
-  const { nombreVoyageurs, prenom, nom } = initialFormData;
+  const { nombreVoyageurs, prenom, nom, referenceVoyage, dateArrivee, dateDepart, nombreEnfants } = initialFormData;
   const [showInsuranceDetails, setShowInsuranceDetails] = useState(false);
   const [formData, setFormData] = useState<TravelFormValues>({
     travelers: Array(nombreVoyageurs).fill({
@@ -200,7 +200,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
 
   const [showAddress, setShowAddress] = useState(Array(nombreVoyageurs).fill(false));
   const [showPassport, setShowPassport] = useState(Array(nombreVoyageurs).fill(false));
-  const [showInsurance, setShowInsurance] = useState(false);
+  const [showInsurance, setShowInsurance] = useState(Array(nombreVoyageurs).fill(false));
   const [showEmergencyContact, setShowEmergencyContact] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
 
@@ -236,19 +236,13 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
   };
 
   const copyAddressToAll = (index: number) => {
-    const firstTravelerAddress = form.getValues(`travelers.0.adresse`);
-    const updatedTravelers = form.getValues('travelers').map((traveler, i) =>
-      i === index ? traveler : { ...traveler, adresse: firstTravelerAddress }
-    );
-    form.setValue('travelers', updatedTravelers);
+    const firstTravelerAddress = form.getValues(`travelers.${index}.adresse`);
+    form.setValue(`travelers.${index}.adresse`, firstTravelerAddress);
   };
 
   const copyPassportToAll = (index: number) => {
-    const firstTravelerPassport = form.getValues(`travelers.0.passeport`);
-    const updatedTravelers = form.getValues('travelers').map((traveler, i) =>
-      i === index ? traveler : { ...traveler, passeport: firstTravelerPassport }
-    );
-    form.setValue('travelers', updatedTravelers);
+    const firstTravelerPassport = form.getValues(`travelers.${index}.passeport`);
+     form.setValue(`travelers.${index}.passeport`, firstTravelerPassport);
   };
 
   const copyInsuranceToAll = () => {
@@ -272,6 +266,20 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
+        <div>
+        Votre commande
+        {prenom} {nom}
+        Référence de voyage: {referenceVoyage}
+        Nombre de voyageurs: {nombreVoyageurs}
+        Dont : {nombreEnfants} enfants
+        Date d'arrivée prévue: {dateArrivee ? format(dateArrivee, 'dd/MM/yyyy') : ''}
+        Date de départ prévue: {dateDepart ? format(dateDepart, 'dd/MM/yyyy') : ''}
+
+        RECAPITULATIF DES PRESTATIONS :
+
+        Prix total du voyage
+        8 412,00€
+        </div>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="grid gap-4">
             {Array.from({ length: nombreVoyageurs }).map((_, index) => (
@@ -433,7 +441,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                         {nombreVoyageurs > 1 && (
                           <Button variant="secondary" size="sm" onClick={() => copyAddressToAll(index)}>
                             <Copy className="mr-2 h-4 w-4" />
-                            Copy Address to All
+                            Copy Address to Traveler {index + 1}
                           </Button>
                         )}
                       </CardHeader>
@@ -522,7 +530,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                         {nombreVoyageurs > 1 && (
                           <Button variant="secondary" size="sm" onClick={() => copyPassportToAll(index)}>
                             <Copy className="mr-2 h-4 w-4" />
-                            Copy Passport to All
+                            Copy Passport to Traveler {index + 1}
                           </Button>
                         )}
                       </CardHeader>
