@@ -23,9 +23,9 @@ export interface Traveler {
   id: number;
   prenom: string;
   nom: string;
-  civIdx: number;
+  civIdx: string;
   dateNaissance: string;
-  estEnfant: boolean;
+  estEnfant: string;
   email: string;
   tel: string;
   adresse: Address;
@@ -123,3 +123,4 @@ export async function submitTravelForm(data: TravelFormData): Promise<any> {
     message: 'Travel form submitted successfully!',
   });
 }
+
