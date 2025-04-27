@@ -155,7 +155,6 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
   const [showAddress, setShowAddress] = useState(Array(nombreVoyageurs).fill(false));
   const [showPassport, setShowPassport] = useState(Array(nombreVoyageurs).fill(false));
   const [showInsurance, setShowInsurance] = useState(Array(nombreVoyageurs).fill(false));
-  const [showTerms, setShowTerms] = useState(false);
 
   const toggleSectionVisibility = (section: string, index: number) => {
     switch (section) {
@@ -173,9 +172,6 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
         const newShowInsurance = [...showInsurance];
         newShowInsurance[index] = !newShowInsurance[index];
         setShowInsurance(newShowInsurance);
-        break;
-      case 'terms':
-        setShowTerms(!showTerms);
         break;
       default:
         break;
@@ -269,6 +265,130 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
         </Card>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="grid gap-4">
+             <Card className="mb-4">
+              <CardHeader>
+                <CardTitle>Emergency Contact Information</CardTitle>
+              </CardHeader>
+              <CardContent className="grid gap-4">
+                <FormField
+                  control={form.control}
+                  name="urgence.prenom"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Emergency Contact First Name</FormLabel>
+                      <FormControl>
+                        <Input placeholder="First Name" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="urgence.nom"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Emergency Contact Last Name</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Last Name" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="urgence.email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Emergency Contact Email</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Email" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="urgence.telephone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Emergency Contact Phone</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Phone Number" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </CardContent>
+            </Card>
+            <FormField
+              control={form.control}
+              name="iamNom"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Full Name Signature</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Full Name" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+                  <Card className="mb-4">
+                <CardHeader>
+                  <CardTitle>Terms and Conditions</CardTitle>
+                  <CardDescription>
+                    Please accept the terms and conditions.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="grid gap-4">
+                  <FormField
+                    control={form.control}
+                    name="conditions.cgvAcceptees"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                        <div className="space-y-0.5">
+                          <FormLabel className="text-sm">Accept Terms and Conditions</FormLabel>
+                          <FormDescription>
+                            I agree to the terms and conditions.
+                          </FormDescription>
+                        </div>
+                        <FormControl>
+                          <Checkbox
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="conditions.contratAccepte"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                        <div className="space-y-0.5">
+                          <FormLabel className="text-sm">Accept Contract</FormLabel>
+                          <FormDescription>
+                            I agree to the terms of the contract.
+                          </FormDescription>
+                        </div>
+                        <FormControl>
+                          <Checkbox
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </CardContent>
+              </Card>
             {Array.from({ length: nombreVoyageurs }).map((_, index) => (
               <Card key={index} className="mb-4">
                 <CardHeader>
@@ -813,137 +933,6 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData }) => {
                 </CardContent>
               </Card>
             ))}
-            <Card className="mb-4">
-              <CardHeader>
-                <CardTitle>Emergency Contact Information</CardTitle>
-              </CardHeader>
-              <CardContent className="grid gap-4">
-                <FormField
-                  control={form.control}
-                  name="urgence.prenom"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Emergency Contact First Name</FormLabel>
-                      <FormControl>
-                        <Input placeholder="First Name" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="urgence.nom"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Emergency Contact Last Name</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Last Name" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="urgence.email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Emergency Contact Email</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Email" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="urgence.telephone"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Emergency Contact Phone</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Phone Number" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </CardContent>
-            </Card>
-            <FormField
-              control={form.control}
-              name="iamNom"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Full Name Signature</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Full Name" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <Button type="button" onClick={() => toggleSectionVisibility('terms',0)}>
-              {showTerms ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
-              {showTerms ? 'Hide Terms' : 'Show Terms'}
-            </Button>
-            {showTerms && (
-              <Card className="mb-4">
-                <CardHeader>
-                  <CardTitle>Terms and Conditions</CardTitle>
-                  <CardDescription>
-                    Please accept the terms and conditions.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="grid gap-4">
-                  <FormField
-                    control={form.control}
-                    name="conditions.cgvAcceptees"
-                    render={({ field }) => (
-                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
-                        <div className="space-y-0.5">
-                          <FormLabel className="text-sm">Accept Terms and Conditions</FormLabel>
-                          <FormDescription>
-                            I agree to the terms and conditions.
-                          </FormDescription>
-                        </div>
-                        <FormControl>
-                          <Checkbox
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="conditions.contratAccepte"
-                    render={({ field }) => (
-                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
-                        <div className="space-y-0.5">
-                          <FormLabel className="text-sm">Accept Contract</FormLabel>
-                          <FormDescription>
-                            I agree to the terms of the contract.
-                          </FormDescription>
-                        </div>
-                        <FormControl>
-                          <Checkbox
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </CardContent>
-              </Card>
-            )}
             <div className="flex justify-between">
               <Button variant="secondary" onClick={handleGoBack}>
                 Go Back
