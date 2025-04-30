@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -219,17 +220,18 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
       <CardContent className="grid gap-6">
         {/* Order Summary Card */}
         <Card className="mb-4 bg-secondary rounded-md shadow">
-          <CardHeader>
-            <CardTitle>Récapitulatif de Votre Commande</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-1 text-sm p-4 pt-0">
-            <div><strong>Réservataire principal:</strong> {prenom} {nom}</div>
-            <div><strong>Référence de réservation:</strong> {referenceVoyage}</div>
-            <div><strong>Voyageurs:</strong> {nombreVoyageurs} (dont {nombreEnfants || 0} enfants)</div>
-            <div><strong>Arrivée:</strong> {dateArrivee ? format(dateArrivee, 'PPP', { locale: fr }) : 'N/A'}</div>
-            <div><strong>Départ:</strong> {dateDepart ? format(dateDepart, 'PPP', { locale: fr }) : 'N/A'}</div>
-          </CardContent>
-        </Card>
+           <CardHeader>
+             <CardTitle>Votre commande</CardTitle>
+           </CardHeader>
+           <CardContent className="space-y-1 text-sm p-4 pt-0">
+             <p><strong>Réservataire principal:</strong> {prenom} {nom}</p>
+             <p><strong>Référence de réservation:</strong> {referenceVoyage}</p>
+             <p><strong>Nombre de voyageurs:</strong> {nombreVoyageurs}</p>
+             <p><strong>Dont :</strong> {nombreEnfants || 0} enfants</p>
+             <p><strong>Date d'arrivée prévue:</strong> {dateArrivee ? format(dateArrivee, 'dd/MM/yyyy', { locale: fr }) : 'N/A'}</p>
+             <p><strong>Date de départ prévue:</strong> {dateDepart ? format(dateDepart, 'dd/MM/yyyy', { locale: fr }) : 'N/A'}</p>
+           </CardContent>
+         </Card>
 
         <FormProvider {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="grid gap-6">
@@ -241,31 +243,30 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
             {/* Emergency Contact Section */}
             <EmergencyContactSection form={form} />
 
-            {/* Signature Field */}
+             {/* Signature Section */}
              <Card className="mb-6 border border-border shadow-md rounded-lg">
                <CardHeader className="bg-muted/50 p-4 rounded-t-lg">
                  <CardTitle className="text-lg font-semibold">Signature</CardTitle>
-                  <CardDescription>
-                    Veuillez signer en tapant votre nom complet.
-                 </CardDescription>
                </CardHeader>
-               <CardContent className="p-6">
-                  <FormField
-                    control={form.control}
-                    name="iamNom"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Signature (Nom complet)</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Entrez votre nom complet comme signature" {...field} className="border-input focus:border-primary ring-offset-background focus:ring-primary" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </CardContent>
+               <CardContent className="p-6 space-y-4">
+                 <p className="text-sm text-muted-foreground">
+                   Je, soussigné(e) agissant pour moi-même ainsi que pour le compte des autres personnes inscrites ici, certifie avoir pris connaissance des descriptifs détaillés du voyage, des droits du voyageur, des conditions de vente ci-jointes et en particulier des conditions d’annulation/résolution. Je les accepte tous sans réserve et je reconnais également avoir reçu toutes les informations nécessaires pour effectuer le choix de la/des destination(s), notamment celles relatives aux formalités administratives et sanitaires, et celles afférentes à la sécurité du ou des pays. Enfin, j’ai eu accès aux conditions contractuelles des assurances proposées auxquelles j’avais le choix de souscrire ou non.
+                 </p>
+                 <FormField
+                   control={form.control}
+                   name="iamNom"
+                   render={({ field }) => (
+                     <FormItem>
+                       <FormLabel>Prénom Nom*</FormLabel>
+                       <FormControl>
+                         <Input placeholder="Entrez votre nom complet comme signature" {...field} className="border-input focus:border-primary ring-offset-background focus:ring-primary" />
+                       </FormControl>
+                       <FormMessage />
+                     </FormItem>
+                   )}
+                 />
+               </CardContent>
              </Card>
-
 
             {/* Terms and Conditions Section - Always Displayed */}
             <TermsAndConditionsSection form={form} />
@@ -295,3 +296,4 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
 };
 
 export default TravelForm;
+
