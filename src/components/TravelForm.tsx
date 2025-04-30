@@ -14,6 +14,7 @@ import EmergencyContactSection from './EmergencyContactSection';
 import TermsAndConditionsSection from './TermsAndConditionsSection';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from './ui/form';
 import { Input } from './ui/input';
+import { submitTravelForm } from '@/services/travel-form';
 
 interface TravelFormProps {
   initialFormData: InitialFormData;
@@ -29,7 +30,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
     nom: '',
     civIdx: '1', // Default to Mr.
     dateNaissance: new Date(new Date().setFullYear(new Date().getFullYear() - 30)), // Default to 30 years ago
-    estEnfant: 'adult',
+    estEnfant: 'adult', // Default to adult
     email: '',
     tel: '',
     adresse: {
@@ -61,13 +62,23 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
     gdprConsent: false,
   };
 
-  // Create default traveler array, setting first traveler's name
+  // Calculate number of adults
+  const numAdults = nombreVoyageurs - nombreEnfants;
+
+  // Create default traveler array, setting first traveler's name and preselecting age category
   const defaultTravelers = Array.from({ length: nombreVoyageurs }, (_, index) => {
+    const isAdult = index < numAdults;
+    const travelerData = {
+      ...defaultTraveler,
+      estEnfant: isAdult ? 'adult' : 'child', // Preselect based on calculation
+    };
     if (index === 0) {
-      return { ...defaultTraveler, prenom: prenom || '', nom: nom || '' };
+      // First traveler is always an adult (lead booker) and gets pre-filled names
+      return { ...travelerData, prenom: prenom || '', nom: nom || '', estEnfant: 'adult' };
     }
-    return { ...defaultTraveler };
+    return travelerData;
   });
+
 
   const form = useForm<TravelFormValues>({
     resolver: zodResolver(travelFormSchema),
@@ -91,67 +102,98 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
   React.useEffect(() => {
     // Pre-fill signature with the first traveler's name from initial data
     form.setValue('iamNom', `${initialFormData.prenom || ''} ${initialFormData.nom || ''}`);
-    // Pre-fill first traveler's name if not already set by defaultValues logic
-     if (form.getValues('travelers.0.prenom') === '' && initialFormData.prenom) {
-       form.setValue('travelers.0.prenom', initialFormData.prenom);
-     }
-     if (form.getValues('travelers.0.nom') === '' && initialFormData.nom) {
-        form.setValue('travelers.0.nom', initialFormData.nom);
-      }
 
   }, [initialFormData.prenom, initialFormData.nom, form]); // Depend on initial data props
 
-  const handleSubmit = (values: TravelFormValues) => {
+  const handleSubmit = async (values: TravelFormValues) => {
     console.log('Form submitted:', values);
     // Combine initialFormData with the rest of the form values if needed for submission
     const submissionData = {
-        ...initialFormData, // Spread the initial data received from props
-        ...values, // Spread the data collected in this form
-         // Convert dates back to ISO strings for API if necessary
-         dateArrivee: initialFormData.dateArrivee ? format(initialFormData.dateArrivee, 'yyyy-MM-dd') : undefined,
-         dateDepart: initialFormData.dateDepart ? format(initialFormData.dateDepart, 'yyyy-MM-dd') : undefined,
-          travelers: values.travelers.map(traveler => ({
-           ...traveler,
-           dateNaissance: format(traveler.dateNaissance, 'yyyy-MM-dd'),
-           passeport: {
-             ...traveler.passeport,
-             dateDelivrance: format(traveler.passeport.dateDelivrance, 'yyyy-MM-dd'),
-             dateExpiration: format(traveler.passeport.dateExpiration, 'yyyy-MM-dd'),
-           }
-         }))
-      };
+      ...initialFormData, // Spread the initial data received from props
+      ...values, // Spread the data collected in this form
+      // Convert dates back to ISO strings for API if necessary
+      dateArrivee: initialFormData.dateArrivee ? format(initialFormData.dateArrivee, 'yyyy-MM-dd') : undefined,
+      dateDepart: initialFormData.dateDepart ? format(initialFormData.dateDepart, 'yyyy-MM-dd') : undefined,
+      travelers: values.travelers.map(traveler => ({
+        ...traveler,
+        dateNaissance: format(traveler.dateNaissance, 'yyyy-MM-dd'),
+        passeport: {
+          ...traveler.passeport,
+          dateDelivrance: format(traveler.passeport.dateDelivrance, 'yyyy-MM-dd'),
+          dateExpiration: format(traveler.passeport.dateExpiration, 'yyyy-MM-dd'),
+        }
+      }))
+    };
     console.log('Complete submission data:', submissionData);
-    toast({
-      title: 'Form Submitted',
-      description: 'Your travel information has been submitted.',
-      variant: 'default',
-    });
-    // Here you would typically send `submissionData` to your API
-    // submitTravelForm(submissionData);
+
+    try {
+        const result = await submitTravelForm(submissionData);
+        console.log("API Result:", result);
+        toast({
+            title: 'Form Submitted',
+            description: result.message || 'Your travel information has been submitted successfully.',
+            variant: 'default',
+        });
+        // Optionally redirect or clear form here after successful submission
+        // e.g., router.push('/thank-you');
+    } catch (error: any) {
+        console.error("Submission Error:", error);
+        toast({
+            title: 'Submission Failed',
+            description: error.message || 'There was an error submitting your form. Please try again.',
+            variant: 'destructive',
+        });
+    }
   };
 
-   const handleCancel = () => {
-     onGoBack(); // Use the provided handler
-     toast({
-       title: 'Form Cancelled',
-       description: 'You have cancelled the travel form.',
-       variant: 'destructive'
-     });
-   };
+  const handleCancel = () => {
+    onGoBack(); // Use the provided handler to go back to the initial form/page
+    toast({
+      title: 'Form Cancelled',
+      description: 'You have cancelled the travel form.',
+      variant: 'destructive'
+    });
+  };
 
-   const handleReset = () => {
-     form.reset(); // Reset the form to default values
-     // Re-apply the initial signature name after reset
-     form.setValue('iamNom', `${initialFormData.prenom || ''} ${initialFormData.nom || ''}`);
-     toast({
-        title: "Form Reset",
-        description: "All fields have been cleared.",
-        variant: 'default'
+  const handleReset = () => {
+    // Reset with recalculated default values including preselected age categories
+     const recalculatedDefaultTravelers = Array.from({ length: nombreVoyageurs }, (_, index) => {
+        const isAdult = index < numAdults;
+        const travelerData = {
+          ...defaultTraveler,
+          estEnfant: isAdult ? 'adult' : 'child',
+        };
+        if (index === 0) {
+          return { ...travelerData, prenom: prenom || '', nom: nom || '', estEnfant: 'adult' };
+        }
+        return travelerData;
       });
-   };
+
+      form.reset({
+        travelers: recalculatedDefaultTravelers,
+         urgence: {
+           prenom: '',
+           nom: '',
+           email: '',
+           telephone: '',
+         },
+         conditions: {
+           cgvAcceptees: false,
+           contratAccepte: false,
+         },
+         iamNom: `${initialFormData.prenom || ''} ${initialFormData.nom || ''}`, // Re-apply signature
+       });
+
+    toast({
+      title: "Form Reset",
+      description: "All fields have been cleared to their defaults.",
+      variant: 'default'
+    });
+  };
+
 
   return (
-    <Card className="w-[90%] md:w-[900px] shadow-xl rounded-lg">
+    <Card className="w-[90%] md:w-[900px] shadow-xl rounded-lg my-6"> {/* Added margin-top */}
       <CardHeader>
         <CardTitle className="text-primary">Complete Travel Form</CardTitle>
         <CardDescription>
@@ -159,7 +201,8 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-6">
-         <Card className="mb-4 bg-secondary rounded-md shadow">
+        {/* Order Summary Card */}
+        <Card className="mb-4 bg-secondary rounded-md shadow">
           <CardHeader>
             <CardTitle>Your Order Summary</CardTitle>
           </CardHeader>
@@ -169,54 +212,64 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
             <div><strong>Travelers:</strong> {nombreVoyageurs} (including {nombreEnfants} children)</div>
             <div><strong>Arrival:</strong> {dateArrivee ? format(dateArrivee, 'PPP') : 'N/A'}</div>
             <div><strong>Departure:</strong> {dateDepart ? format(dateDepart, 'PPP') : 'N/A'}</div>
-            {/* SERVICE SUMMARY and Total Price Removed */}
           </CardContent>
         </Card>
 
         <FormProvider {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="grid gap-6">
-             {/* Traveler Sections */}
-             {Array.from({ length: nombreVoyageurs }).map((_, index) => (
-                <TravelerInfoSection key={index} index={index} form={form} numberOfTravelers={nombreVoyageurs}/>
+            {/* Traveler Sections */}
+            {Array.from({ length: nombreVoyageurs }).map((_, index) => (
+              <TravelerInfoSection key={index} index={index} form={form} numberOfTravelers={nombreVoyageurs} />
             ))}
 
             {/* Emergency Contact Section */}
             <EmergencyContactSection form={form} />
 
-             {/* Signature Field */}
-            <FormField
-              control={form.control}
-              name="iamNom"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Full Name Signature</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Enter your full name as signature" {...field} className="border-input focus:border-primary ring-offset-background focus:ring-primary" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            {/* Signature Field */}
+             <Card className="mb-6 border border-border shadow-md rounded-lg">
+               <CardHeader className="bg-muted/50 p-4 rounded-t-lg">
+                 <CardTitle className="text-lg font-semibold">Signature</CardTitle>
+                  <CardDescription>
+                    Please sign by typing your full name.
+                 </CardDescription>
+               </CardHeader>
+               <CardContent className="p-6">
+                  <FormField
+                    control={form.control}
+                    name="iamNom"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Full Name Signature</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter your full name as signature" {...field} className="border-input focus:border-primary ring-offset-background focus:ring-primary" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </CardContent>
+             </Card>
 
-            {/* Terms and Conditions Section */}
+
+            {/* Terms and Conditions Section - Always Displayed */}
             <TermsAndConditionsSection form={form} />
 
             {/* Action Buttons */}
-            <div className="flex justify-between items-center mt-6 pt-4 border-t border-border">
-               <Button variant="outline" onClick={onGoBack} type="button">
-                 Go Back
-               </Button>
-               <div className="flex gap-2">
-                 <Button variant="destructive" onClick={handleCancel} type="button">
-                   Cancel
-                 </Button>
-                 <Button type="button" variant="ghost" onClick={handleReset}>
-                   Reset Form
-                 </Button>
-                 <Button type="submit" className="bg-accent text-accent-foreground hover:bg-accent/90" disabled={!form.formState.isValid || form.formState.isSubmitting}>
-                   {form.formState.isSubmitting ? 'Submitting...' : 'Submit Information'}
-                 </Button>
-               </div>
+            <div className="flex flex-col sm:flex-row justify-between items-center mt-6 pt-4 border-t border-border gap-4 sm:gap-0">
+              <Button variant="outline" onClick={onGoBack} type="button">
+                Go Back
+              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="destructive" onClick={handleCancel} type="button">
+                  Cancel
+                </Button>
+                <Button type="button" variant="ghost" onClick={handleReset}>
+                  Reset Form
+                </Button>
+                <Button type="submit" className="bg-accent text-accent-foreground hover:bg-accent/90" disabled={!form.formState.isValid || form.formState.isSubmitting}>
+                  {form.formState.isSubmitting ? 'Submitting...' : 'Submit Information'}
+                </Button>
+              </div>
             </div>
           </form>
         </FormProvider>
