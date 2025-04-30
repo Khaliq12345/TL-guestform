@@ -60,7 +60,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               name="prenom"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Prénom</FormLabel>
+                  <FormLabel>Prénom*</FormLabel>
                   <FormControl>
                     <Input placeholder="Prénom" {...field} />
                   </FormControl>
@@ -73,7 +73,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               name="nom"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nom</FormLabel>
+                  <FormLabel>Nom*</FormLabel>
                   <FormControl>
                     <Input placeholder="Nom" {...field} />
                   </FormControl>
@@ -86,7 +86,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               name="referenceVoyage"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Référence de réservation</FormLabel>
+                  <FormLabel>Référence de réservation*</FormLabel>
                   <FormControl>
                     <Input placeholder="REF123" {...field} />
                   </FormControl>
@@ -99,7 +99,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               name="nombreVoyageurs"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nombre de Voyageurs</FormLabel>
+                  <FormLabel>Nombre de Voyageurs*</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
@@ -124,7 +124,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               name="nombreEnfants"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nombre d'Enfants</FormLabel>
+                  <FormLabel>Nombre d'Enfants*</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
@@ -160,7 +160,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                 name="dateArrivee"
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
-                    <FormLabel>Date d'Arrivée</FormLabel>
+                    <FormLabel>Date d'Arrivée*</FormLabel>
                     <Popover>
                       <PopoverTrigger asChild>
                         <FormControl>
@@ -204,7 +204,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                 name="dateDepart"
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
-                    <FormLabel>Date de Départ</FormLabel>
+                    <FormLabel>Date de Départ*</FormLabel>
                     <Popover>
                       <PopoverTrigger asChild>
                         <FormControl>
@@ -265,3 +265,4 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
 };
 
 export default InitialForm;
+

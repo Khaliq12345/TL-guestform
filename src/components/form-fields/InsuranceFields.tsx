@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -242,3 +243,4 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
 };
 
 export default InsuranceFields;
+

@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -25,7 +26,7 @@ const AddressFields: React.FC<AddressFieldsProps> = ({ form, index }) => {
           name={`travelers.${index}.adresse.ligne1`}
           render={({ field }) => (
             <FormItem className="md:col-span-2">
-              <FormLabel>Adresse 1</FormLabel>
+              <FormLabel>Adresse 1*</FormLabel>
               <FormControl>
                 <Input placeholder="Adresse, Boîte postale, nom de l'entreprise, c/o" {...field} />
               </FormControl>
@@ -51,7 +52,7 @@ const AddressFields: React.FC<AddressFieldsProps> = ({ form, index }) => {
           name={`travelers.${index}.adresse.codePostal`}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Code Postal</FormLabel>
+              <FormLabel>Code Postal*</FormLabel>
               <FormControl>
                 <Input placeholder="Code Postal" {...field} />
               </FormControl>
@@ -64,7 +65,7 @@ const AddressFields: React.FC<AddressFieldsProps> = ({ form, index }) => {
           name={`travelers.${index}.adresse.ville`}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Ville</FormLabel>
+              <FormLabel>Ville*</FormLabel>
               <FormControl>
                 <Input placeholder="Ville" {...field} />
               </FormControl>
@@ -77,7 +78,7 @@ const AddressFields: React.FC<AddressFieldsProps> = ({ form, index }) => {
           name={`travelers.${index}.adresse.pays`}
           render={({ field }) => (
             <FormItem className="md:col-span-2">
-              <FormLabel>Pays</FormLabel>
+              <FormLabel>Pays*</FormLabel>
               <FormControl>
                 <Input placeholder="Pays" {...field} />
               </FormControl>
@@ -91,3 +92,4 @@ const AddressFields: React.FC<AddressFieldsProps> = ({ form, index }) => {
 };
 
 export default AddressFields;
+

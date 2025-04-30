@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -40,7 +41,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
           name={`travelers.${index}.passeport.numero`}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Numéro de Passeport</FormLabel>
+              <FormLabel>Numéro de Passeport*</FormLabel>
               <FormControl>
                 <Input placeholder="Numéro de Passeport" {...field} />
               </FormControl>
@@ -53,7 +54,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
           name={`travelers.${index}.passeport.pays`}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Pays Émetteur</FormLabel>
+              <FormLabel>Pays Émetteur*</FormLabel>
               <FormControl>
                 <Input placeholder="Pays Émetteur" {...field} />
               </FormControl>
@@ -66,7 +67,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
           name={`travelers.${index}.passeport.dateDelivrance`}
           render={({ field }) => (
             <FormItem className="flex flex-col">
-              <FormLabel>Date de Délivrance</FormLabel>
+              <FormLabel>Date de Délivrance*</FormLabel>
               <Popover>
                 <PopoverTrigger asChild>
                   <FormControl>
@@ -109,7 +110,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
           name={`travelers.${index}.passeport.dateExpiration`}
           render={({ field }) => (
             <FormItem className="flex flex-col">
-              <FormLabel>Date d'Expiration</FormLabel>
+              <FormLabel>Date d'Expiration*</FormLabel>
               <Popover>
                 <PopoverTrigger asChild>
                   <FormControl>
@@ -174,3 +175,4 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
 };
 
 export default PassportFields;
+

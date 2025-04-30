@@ -17,6 +17,7 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from './ui/f
 import { Input } from './ui/input';
 import { submitTravelForm } from '@/services/travel-form'; // Updated import if needed
 import { generateTravelFormHtml } from '@/lib/html-generator'; // Import HTML generator
+import { useRouter } from 'next/navigation'; // Import useRouter
 
 interface TravelFormProps {
   initialFormData: InitialFormData;
@@ -26,6 +27,7 @@ interface TravelFormProps {
 const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) => {
   const { nombreVoyageurs, prenom, nom, referenceVoyage, dateArrivee, dateDepart, nombreEnfants } = initialFormData;
   const { toast } = useToast();
+  const router = useRouter(); // Initialize router
 
   const defaultTraveler: Omit<TravelerInfo, 'id'> = {
     prenom: '',

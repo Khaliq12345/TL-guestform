@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -33,7 +34,7 @@ const TermsAndConditionsSection: React.FC<TermsAndConditionsSectionProps> = ({ f
                </FormControl>
                <div className="space-y-1 leading-none">
                  <FormLabel id={`terms-label-${field.name}`}>
-                   Je déclare avoir pris connaissance des conditions générales de vente consultables en <a href="/terms" target="_blank" className="underline text-primary hover:text-primary/80">« cliquant ici »</a> et les accepter sans réserve.
+                   Je déclare avoir pris connaissance des conditions générales de vente consultables en <a href="/terms" target="_blank" className="underline text-primary hover:text-primary/80">« cliquant ici »</a> et les accepter sans réserve.*
                  </FormLabel>
                  {/* Description removed */}
                  <FormMessage />
@@ -55,7 +56,7 @@ const TermsAndConditionsSection: React.FC<TermsAndConditionsSectionProps> = ({ f
                </FormControl>
                <div className="space-y-1 leading-none">
                  <FormLabel id={`contract-label-${field.name}`}>
-                   J’accepte le contrat de vente.
+                   J’accepte le contrat de vente.*
                  </FormLabel>
                  {/* Description removed */}
                  <FormMessage />
@@ -69,3 +70,4 @@ const TermsAndConditionsSection: React.FC<TermsAndConditionsSectionProps> = ({ f
 };
 
 export default TermsAndConditionsSection;
+
