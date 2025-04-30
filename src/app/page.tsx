@@ -65,7 +65,7 @@ export default function Home() {
        {/* Shanti Travel Logo */}
        <div className="mb-8">
          <Image
-            src="https://picsum.photos/200/50" // Placeholder image URL
+            src="https://shanti-strapi-uploads.s3.eu-central-1.amazonaws.com/SHANTI_2_1_788f935331.png" // Placeholder image URL
             alt="Shanti Travel Logo"
             width={200}
             height={50}
