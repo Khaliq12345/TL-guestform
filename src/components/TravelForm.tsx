@@ -14,7 +14,8 @@ import EmergencyContactSection from './EmergencyContactSection';
 import TermsAndConditionsSection from './TermsAndConditionsSection';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from './ui/form';
 import { Input } from './ui/input';
-import { submitTravelForm } from '@/services/travel-form';
+import { submitTravelForm } from '@/services/travel-form'; // Updated import if needed
+import { generateTravelFormHtml } from '@/lib/html-generator'; // Import HTML generator
 
 interface TravelFormProps {
   initialFormData: InitialFormData;
@@ -63,17 +64,19 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
   };
 
   // Calculate number of adults
-  const numAdults = nombreVoyageurs - nombreEnfants;
+  const numAdults = nombreVoyageurs - (nombreEnfants || 0); // Ensure nombreEnfants is treated as 0 if undefined/null
 
   // Create default traveler array, setting first traveler's name and preselecting age category
   const defaultTravelers = Array.from({ length: nombreVoyageurs }, (_, index) => {
+    // Determine if the traveler slot should default to child based on counts
+    // Travelers are filled with adults first, then children
     const isAdult = index < numAdults;
     const travelerData = {
       ...defaultTraveler,
       estEnfant: isAdult ? 'adult' : 'child', // Preselect based on calculation
     };
     if (index === 0) {
-      // First traveler is always an adult (lead booker) and gets pre-filled names
+      // First traveler is always the lead booker (adult) and gets pre-filled names
       return { ...travelerData, prenom: prenom || '', nom: nom || '', estEnfant: 'adult' };
     }
     return travelerData;
@@ -107,11 +110,12 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
 
   const handleSubmit = async (values: TravelFormValues) => {
     console.log('Form submitted:', values);
-    // Combine initialFormData with the rest of the form values if needed for submission
+
+    // Combine initialFormData with the rest of the form values for submission
     const submissionData = {
       ...initialFormData, // Spread the initial data received from props
       ...values, // Spread the data collected in this form
-      // Convert dates back to ISO strings for API if necessary
+      // Convert dates back to ISO strings for API/Webhook if necessary
       dateArrivee: initialFormData.dateArrivee ? format(initialFormData.dateArrivee, 'yyyy-MM-dd') : undefined,
       dateDepart: initialFormData.dateDepart ? format(initialFormData.dateDepart, 'yyyy-MM-dd') : undefined,
       travelers: values.travelers.map(traveler => ({
@@ -124,11 +128,21 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
         }
       }))
     };
-    console.log('Complete submission data:', submissionData);
+
+    // Generate HTML for PDF
+    const generatedHtml = generateTravelFormHtml(submissionData);
+    console.log('Generated HTML:', generatedHtml);
+
+    // Prepare payload for webhook
+    const webhookPayload = {
+      formData: submissionData,
+      htmlContent: generatedHtml,
+    };
 
     try {
-        const result = await submitTravelForm(submissionData);
-        console.log("API Result:", result);
+        // Use the updated submitTravelForm which now handles webhook sending
+        const result = await submitTravelForm(webhookPayload);
+        console.log("Webhook Result:", result);
         toast({
             title: 'Form Submitted',
             description: result.message || 'Your travel information has been submitted successfully.',
@@ -193,7 +207,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
 
 
   return (
-    <Card className="w-[90%] md:w-[900px] shadow-xl rounded-lg my-6"> {/* Added margin-top */}
+    <Card className="w-[90%] md:w-[900px] shadow-xl rounded-lg my-6">
       <CardHeader>
         <CardTitle className="text-primary">Complete Travel Form</CardTitle>
         <CardDescription>
@@ -206,10 +220,10 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
           <CardHeader>
             <CardTitle>Your Order Summary</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-1 text-sm p-4 pt-0"> {/* Adjusted padding */}
+          <CardContent className="space-y-1 text-sm p-4 pt-0">
             <div><strong>Lead Booker:</strong> {prenom} {nom}</div>
             <div><strong>Booking Reference:</strong> {referenceVoyage}</div>
-            <div><strong>Travelers:</strong> {nombreVoyageurs} (including {nombreEnfants} children)</div>
+            <div><strong>Travelers:</strong> {nombreVoyageurs} (including {nombreEnfants || 0} children)</div>
             <div><strong>Arrival:</strong> {dateArrivee ? format(dateArrivee, 'PPP') : 'N/A'}</div>
             <div><strong>Departure:</strong> {dateDepart ? format(dateDepart, 'PPP') : 'N/A'}</div>
           </CardContent>
