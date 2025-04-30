@@ -1,6 +1,7 @@
 
 import { format } from 'date-fns';
-import type { TravelFormData, InitialFormData, TravelerInfo } from '@/lib/form-schemas';
+import { fr } from 'date-fns/locale'; // Import French locale
+import type { TravelFormValues, InitialFormData, TravelerInfo } from '@/lib/form-schemas';
 
 // Helper function to safely escape HTML characters
 const escapeHtml = (unsafe: string | number | boolean | undefined | null): string => {
@@ -15,7 +16,7 @@ const escapeHtml = (unsafe: string | number | boolean | undefined | null): strin
 };
 
 // Helper to format boolean values
-const formatBoolean = (value: boolean | undefined): string => (value ? 'Yes' : 'No');
+const formatBoolean = (value: boolean | undefined): string => (value ? 'Oui' : 'Non');
 
 // Helper to format dates, handling potentially invalid dates
 const formatDate = (date: Date | string | undefined, formatStr = 'PPP'): string => {
@@ -24,62 +25,65 @@ const formatDate = (date: Date | string | undefined, formatStr = 'PPP'): string 
      // If it's already a string (like from JSON), parse it first
      const dateObj = typeof date === 'string' ? new Date(date) : date;
      // Check if the date is valid after parsing
-     if (isNaN(dateObj.getTime())) return 'Invalid Date';
-    return format(dateObj, formatStr);
+     if (isNaN(dateObj.getTime())) return 'Date Invalide';
+    return format(dateObj, formatStr, { locale: fr }); // Use French locale
   } catch (e) {
-    console.error("Error formatting date:", e);
-    return 'Invalid Date';
+    console.error("Erreur de formatage de date:", e);
+    return 'Date Invalide';
   }
 };
 
 const generateTravelerHtml = (traveler: TravelerInfo, index: number): string => `
   <div class="traveler-section">
-    <h2>Traveler ${index + 1} ${index === 0 ? '(Lead Booker)' : ''}</h2>
-    <p><strong>Name:</strong> ${escapeHtml(traveler.prenom)} ${escapeHtml(traveler.nom)}</p>
-    <p><strong>Salutation:</strong> ${traveler.civIdx === '1' ? 'Mr.' : 'Mrs.'}</p>
-    <p><strong>Birth Date:</strong> ${formatDate(traveler.dateNaissance)}</p>
-    <p><strong>Age Category:</strong> ${traveler.estEnfant === 'child' ? 'Child' : 'Adult'}</p>
-    <p><strong>Email:</strong> ${escapeHtml(traveler.email)}</p>
-    <p><strong>Phone:</strong> ${escapeHtml(traveler.tel)}</p>
-    <p><strong>GDPR Consent:</strong> ${formatBoolean(traveler.gdprConsent)}</p>
+    <h2>Voyageur ${index + 1} ${index === 0 ? '(Réservataire principal)' : ''}</h2>
+    <p><strong>Nom :</strong> ${escapeHtml(traveler.prenom)} ${escapeHtml(traveler.nom)}</p>
+    <p><strong>Civilité :</strong> ${traveler.civIdx === '1' ? 'M.' : 'Mme.'}</p>
+    <p><strong>Date de Naissance :</strong> ${formatDate(traveler.dateNaissance)}</p>
+    <p><strong>Catégorie d'âge :</strong> ${traveler.estEnfant === 'child' ? 'Enfant' : 'Adulte'}</p>
+    <p><strong>Email :</strong> ${escapeHtml(traveler.email)}</p>
+    <p><strong>Téléphone :</strong> ${escapeHtml(traveler.tel)}</p>
+    <p><strong>Consentement RGPD :</strong> ${formatBoolean(traveler.gdprConsent)}</p>
 
-    <h3>Address</h3>
+    <h3>Adresse</h3>
     <p>${escapeHtml(traveler.adresse.ligne1)}</p>
     ${traveler.adresse.ligne2 ? `<p>${escapeHtml(traveler.adresse.ligne2)}</p>` : ''}
     <p>${escapeHtml(traveler.adresse.codePostal)} ${escapeHtml(traveler.adresse.ville)}</p>
     <p>${escapeHtml(traveler.adresse.pays)}</p>
 
-    <h3>Passport</h3>
-    <p><strong>Number:</strong> ${escapeHtml(traveler.passeport.numero)}</p>
-    <p><strong>Issuing Country:</strong> ${escapeHtml(traveler.passeport.pays)}</p>
-    <p><strong>Issue Date:</strong> ${formatDate(traveler.passeport.dateDelivrance)}</p>
-    <p><strong>Expiration Date:</strong> ${formatDate(traveler.passeport.dateExpiration)}</p>
-    ${traveler.passeport.visa ? `<p><strong>Visa:</strong> ${escapeHtml(traveler.passeport.visa)}</p>` : ''}
+    <h3>Passeport</h3>
+    <p><strong>Numéro :</strong> ${escapeHtml(traveler.passeport.numero)}</p>
+    <p><strong>Pays Émetteur :</strong> ${escapeHtml(traveler.passeport.pays)}</p>
+    <p><strong>Date de Délivrance :</strong> ${formatDate(traveler.passeport.dateDelivrance)}</p>
+    <p><strong>Date d'Expiration :</strong> ${formatDate(traveler.passeport.dateExpiration)}</p>
+    ${traveler.passeport.visa ? `<p><strong>Visa :</strong> ${escapeHtml(traveler.passeport.visa)}</p>` : ''}
 
-    <h3>Insurance</h3>
-    <p><strong>Cancellation:</strong> ${formatBoolean(traveler.assurance.shantiAnnulation)}</p>
-    <p><strong>Complementary:</strong> ${formatBoolean(traveler.assurance.shantiComplementaire)}</p>
-    <p><strong>Multi-risk:</strong> ${formatBoolean(traveler.assurance.shantiMultirisque)}</p>
-    <p><strong>Refused Provided Insurance:</strong> ${formatBoolean(traveler.assurance.refused)}</p>
+    <h3>Assurance</h3>
+    <p><strong>Annulation :</strong> ${formatBoolean(traveler.assurance.shantiAnnulation)}</p>
+    <p><strong>Complémentaire :</strong> ${formatBoolean(traveler.assurance.shantiComplementaire)}</p>
+    <p><strong>Multirisque :</strong> ${formatBoolean(traveler.assurance.shantiMultirisque)}</p>
+    <p><strong>Assurance Proposée Refusée :</strong> ${formatBoolean(traveler.assurance.refused)}</p>
     ${traveler.assurance.refused && traveler.assurance.autre ? `
-      <h4>Alternative Insurance Details</h4>
-      <p><strong>Company:</strong> ${escapeHtml(traveler.assurance.autre.compagnie)}</p>
-      <p><strong>Contract:</strong> ${escapeHtml(traveler.assurance.autre.contrat)}</p>
-      <p><strong>Phone:</strong> ${escapeHtml(traveler.assurance.autre.telephone)}</p>
+      <h4>Détails Assurance Alternative</h4>
+      <p><strong>Compagnie :</strong> ${escapeHtml(traveler.assurance.autre.compagnie)}</p>
+      <p><strong>Contrat :</strong> ${escapeHtml(traveler.assurance.autre.contrat)}</p>
+      <p><strong>Téléphone :</strong> ${escapeHtml(traveler.assurance.autre.telephone)}</p>
     ` : ''}
      ${traveler.assurance.remarques ? `
-        <h4>Remarks and Special Requests</h4>
+        <h4>Remarques et Demandes Particulières</h4>
         <p>${escapeHtml(traveler.assurance.remarques)}</p>
      ` : ''}
   </div>
 `;
+
+// Define the type for combined data
+type CombinedTravelData = TravelFormValues & InitialFormData;
 
 /**
  * Generates an HTML string representation of the travel form data.
  * @param data The combined travel form data.
  * @returns An HTML string suitable for display or PDF generation.
  */
-export function generateTravelFormHtml(data: TravelFormData & InitialFormData): string {
+export function generateTravelFormHtml(data: CombinedTravelData): string {
   // Basic CSS for structure and readability
   const css = `
     body { font-family: sans-serif; line-height: 1.6; padding: 20px; }
@@ -98,47 +102,47 @@ export function generateTravelFormHtml(data: TravelFormData & InitialFormData): 
 
   return `
     <!DOCTYPE html>
-    <html lang="en">
+    <html lang="fr">
     <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>Travel Booking Confirmation</title>
+      <title>Confirmation de Réservation de Voyage</title>
       <style>${css}</style>
     </head>
     <body>
       <div class="container">
-        <h1>Travel Booking Summary</h1>
+        <h1>Récapitulatif de la Réservation</h1>
 
         <div class="section order-summary">
-          <h2>Order Summary</h2>
-          <p><strong>Lead Booker:</strong> ${escapeHtml(data.prenom)} ${escapeHtml(data.nom)}</p>
-          <p><strong>Booking Reference:</strong> ${escapeHtml(data.referenceVoyage)}</p>
-          <p><strong>Total Travelers:</strong> ${escapeHtml(data.nombreVoyageurs)} (including ${escapeHtml(data.nombreEnfants || 0)} children)</p>
-          <p><strong>Arrival Date:</strong> ${formatDate(data.dateArrivee)}</p>
-          <p><strong>Departure Date:</strong> ${formatDate(data.dateDepart)}</p>
+          <h2>Récapitulatif de la Commande</h2>
+          <p><strong>Réservataire principal :</strong> ${escapeHtml(data.prenom)} ${escapeHtml(data.nom)}</p>
+          <p><strong>Référence de réservation :</strong> ${escapeHtml(data.referenceVoyage)}</p>
+          <p><strong>Nombre total de voyageurs :</strong> ${escapeHtml(data.nombreVoyageurs)} (dont ${escapeHtml(data.nombreEnfants || 0)} enfants)</p>
+          <p><strong>Date d'arrivée :</strong> ${formatDate(data.dateArrivee)}</p>
+          <p><strong>Date de départ :</strong> ${formatDate(data.dateDepart)}</p>
         </div>
 
         <div class="section travelers">
-          <h1>Traveler Details</h1>
+          <h1>Détails des Voyageurs</h1>
           ${data.travelers.map((traveler, index) => generateTravelerHtml(traveler, index)).join('')}
         </div>
 
         <div class="section emergency-contact">
-          <h2>Emergency Contact</h2>
-          <p><strong>Name:</strong> ${escapeHtml(data.urgence.prenom)} ${escapeHtml(data.urgence.nom)}</p>
-          <p><strong>Email:</strong> ${escapeHtml(data.urgence.email)}</p>
-          <p><strong>Phone:</strong> ${escapeHtml(data.urgence.telephone)}</p>
+          <h2>Contact d'Urgence</h2>
+          <p><strong>Nom :</strong> ${escapeHtml(data.urgence.prenom)} ${escapeHtml(data.urgence.nom)}</p>
+          <p><strong>Email :</strong> ${escapeHtml(data.urgence.email)}</p>
+          <p><strong>Téléphone :</strong> ${escapeHtml(data.urgence.telephone)}</p>
         </div>
 
         <div class="section terms">
-          <h2>Terms and Conditions Acceptance</h2>
-          <p><strong>General Terms Accepted:</strong> ${formatBoolean(data.conditions.cgvAcceptees)}</p>
-          <p><strong>Contract Accepted:</strong> ${formatBoolean(data.conditions.contratAccepte)}</p>
+          <h2>Acceptation des Termes et Conditions</h2>
+          <p><strong>Conditions Générales Acceptées :</strong> ${formatBoolean(data.conditions.cgvAcceptees)}</p>
+          <p><strong>Contrat Accepté :</strong> ${formatBoolean(data.conditions.contratAccepte)}</p>
         </div>
 
         <div class="signature">
-          <p><strong>Signed By:</strong> ${escapeHtml(data.iamNom)}</p>
-          <p><strong>Submission Date:</strong> ${formatDate(new Date(), 'PPP p')}</p>
+          <p><strong>Signé Par :</strong> ${escapeHtml(data.iamNom)}</p>
+          <p><strong>Date de Soumission :</strong> ${formatDate(new Date(), 'PPP p')}</p>
         </div>
 
       </div>

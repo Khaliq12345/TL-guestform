@@ -22,7 +22,7 @@ function TravelDetailsContent() {
         try {
           data[key] = parseISO(value); // Decode ISO strings back to Dates
         } catch (e) {
-           console.error(`Error parsing date for key ${key}:`, value, e);
+           console.error(`Erreur lors de l'analyse de la date pour la clé ${key}:`, value, e);
            data[key] = null; // Handle potential parsing errors
         }
       } else if (key === 'nombreVoyageurs' || key === 'nombreEnfants') {
@@ -38,8 +38,8 @@ function TravelDetailsContent() {
       setInitialFormData(result.data as InitialFormData);
       setError(null);
     } else {
-      console.error('URL parameter validation failed:', result.error.flatten());
-      setError('Invalid or missing travel information in URL. Please start again.');
+      console.error('Échec de la validation des paramètres URL:', result.error.flatten());
+      setError('Informations de voyage invalides ou manquantes dans l\'URL. Veuillez recommencer.');
       setInitialFormData(null);
       // Optionally redirect or show a more prominent error
       // router.push('/');
@@ -55,7 +55,7 @@ function TravelDetailsContent() {
         <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-secondary">
             <Alert variant="destructive" className="w-[90%] md:w-[600px]">
               <AlertCircle className="h-4 w-4" />
-              <AlertTitle>Error</AlertTitle>
+              <AlertTitle>Erreur</AlertTitle>
               <AlertDescription>{error}</AlertDescription>
             </Alert>
          </div>
@@ -66,7 +66,7 @@ function TravelDetailsContent() {
     // Optional: Show a loading state while parsing params
     return (
          <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-secondary">
-             <p>Loading travel details...</p>
+             <p>Chargement des détails du voyage...</p>
          </div>
     );
   }
@@ -81,7 +81,7 @@ function TravelDetailsContent() {
 
 export default function TravelDetailsPage() {
     return (
-        <Suspense fallback={<div className="flex justify-center items-center h-screen">Loading...</div>}>
+        <Suspense fallback={<div className="flex justify-center items-center h-screen">Chargement...</div>}>
              <TravelDetailsContent />
         </Suspense>
     );

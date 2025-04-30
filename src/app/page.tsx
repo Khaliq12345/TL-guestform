@@ -37,16 +37,16 @@ export default function Home() {
       navigator.clipboard.writeText(generatedUrl)
         .then(() => {
           toast({
-            title: "Copied!",
-            description: "URL copied to clipboard.",
+            title: "Copié !",
+            description: "URL copiée dans le presse-papiers.",
             variant: "default",
           });
         })
         .catch(err => {
-          console.error('Failed to copy URL: ', err);
+          console.error('Échec de la copie de l\'URL: ', err);
            toast({
-              title: "Error",
-              description: "Failed to copy URL.",
+              title: "Erreur",
+              description: "Échec de la copie de l'URL.",
               variant: "destructive",
            });
         });
@@ -67,24 +67,24 @@ export default function Home() {
       ) : (
         <Card className="w-[90%] md:w-[600px] shadow-lg rounded-lg">
            <CardHeader>
-             <CardTitle>Generated Travel Link</CardTitle>
-             <CardDescription>Use this link to access the full travel form, or copy it to share/save.</CardDescription>
+             <CardTitle>Lien de voyage généré</CardTitle>
+             <CardDescription>Utilisez ce lien pour accéder au formulaire complet, ou copiez-le pour partager/enregistrer.</CardDescription>
            </CardHeader>
            <CardContent className="grid gap-4">
               <div className="space-y-2">
-                <Label htmlFor="generated-url">Generated URL</Label>
+                <Label htmlFor="generated-url">URL Générée</Label>
                 <div className="flex gap-2">
                    <Input id="generated-url" type="text" value={generatedUrl} readOnly className="flex-grow" />
-                   <Button variant="outline" size="icon" onClick={copyToClipboard} aria-label="Copy URL">
+                   <Button variant="outline" size="icon" onClick={copyToClipboard} aria-label="Copier l'URL">
                      <Copy className="h-4 w-4" />
                    </Button>
                  </div>
               </div>
                <Button onClick={proceedToDetails} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
-                 Proceed to Details Form
+                 Accéder au formulaire détaillé
                </Button>
                <Button variant="outline" onClick={() => setGeneratedUrl(null)} className="w-full">
-                 Go Back
+                 Retour
                </Button>
            </CardContent>
          </Card>

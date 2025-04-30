@@ -21,8 +21,8 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
   return (
     <Card className="border-border shadow-sm rounded-md">
        <CardHeader className="bg-muted/30 p-3 rounded-t-md">
-         <CardTitle className="text-base font-medium">Insurance Options</CardTitle>
-         <CardDescription>Select insurance or provide alternative details if refused.</CardDescription>
+         <CardTitle className="text-base font-medium">Options d'Assurance</CardTitle>
+         <CardDescription>Sélectionnez une assurance ou fournissez des détails alternatifs si refusée.</CardDescription>
        </CardHeader>
       <CardContent className="p-4 grid gap-4">
         <FormField
@@ -31,9 +31,9 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
           render={({ field }) => (
             <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm bg-background">
               <div className="space-y-0.5">
-                <FormLabel className="text-sm">Cancellation Insurance</FormLabel>
+                <FormLabel className="text-sm">Assurance Annulation</FormLabel>
                 <FormDescription>
-                  Cover expenses in case of cancellation.
+                  Couvre les frais en cas d'annulation.
                 </FormDescription>
               </div>
               <FormControl>
@@ -58,9 +58,9 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
           render={({ field }) => (
              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm bg-background">
                <div className="space-y-0.5">
-                 <FormLabel className="text-sm">Complementary Insurance</FormLabel>
+                 <FormLabel className="text-sm">Assurance Complémentaire</FormLabel>
                  <FormDescription>
-                   Additional coverage for your trip.
+                   Couverture additionnelle pour votre voyage.
                  </FormDescription>
                </div>
               <FormControl>
@@ -84,9 +84,9 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
           render={({ field }) => (
              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm bg-background">
                <div className="space-y-0.5">
-                 <FormLabel className="text-sm">Multi-risk Insurance</FormLabel>
+                 <FormLabel className="text-sm">Assurance Multirisque</FormLabel>
                  <FormDescription>
-                   Comprehensive coverage for various risks.
+                   Couverture complète pour divers risques.
                  </FormDescription>
                </div>
               <FormControl>
@@ -110,9 +110,9 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
           render={({ field }) => (
             <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm bg-background">
               <div className="space-y-0.5">
-                <FormLabel className="text-sm">Refuse Provided Insurance</FormLabel>
+                <FormLabel className="text-sm">Refuser l'Assurance Proposée</FormLabel>
                 <FormDescription>
-                  Select if you have alternative insurance.
+                  Sélectionnez si vous avez une assurance alternative.
                 </FormDescription>
               </div>
               <FormControl>
@@ -138,15 +138,15 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
         {/* Conditional Section for Alternative Insurance */}
         {isRefused && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t pt-4 mt-4 border-dashed border-destructive/50">
-             <p className="md:col-span-2 text-sm text-destructive font-medium">Please provide your alternative insurance details:</p>
+             <p className="md:col-span-2 text-sm text-destructive font-medium">Veuillez fournir les détails de votre assurance alternative :</p>
             <FormField
               control={form.control}
               name={`travelers.${index}.assurance.autre.compagnie`}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Alternative Insurance Company</FormLabel>
+                  <FormLabel>Compagnie d'Assurance Alternative</FormLabel>
                   <FormControl>
-                    <Input placeholder="Insurance Company Name" {...field} />
+                    <Input placeholder="Nom de la compagnie d'assurance" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -157,9 +157,9 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
               name={`travelers.${index}.assurance.autre.contrat`}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Alternative Insurance Contract No.</FormLabel>
+                  <FormLabel>N° de Contrat Assurance Alternative</FormLabel>
                   <FormControl>
-                    <Input placeholder="Policy or Contract Number" {...field} />
+                    <Input placeholder="Numéro de police ou de contrat" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -170,9 +170,9 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
               name={`travelers.${index}.assurance.autre.telephone`}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Alternative Insurance Phone</FormLabel>
+                  <FormLabel>Téléphone Assurance Alternative</FormLabel>
                   <FormControl>
-                    <Input type="tel" placeholder="Contact Phone Number" {...field} />
+                    <Input type="tel" placeholder="Numéro de téléphone de contact" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -187,13 +187,13 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
              name={`travelers.${index}.assurance.remarques`} // Adjusted name to be under assurance for grouping
              render={({ field }) => (
                <FormItem className="mt-4">
-                 <FormLabel>Remarks and Special Requests</FormLabel>
+                 <FormLabel>Remarques et Demandes Particulières</FormLabel>
                   <FormDescription>
-                      (e.g., meals, comfort, allergies, medical conditions)
+                      (ex: repas, confort, allergies, conditions médicales)
                   </FormDescription>
                  <FormControl>
                    <Textarea
-                     placeholder="Enter any special requests or remarks here..."
+                     placeholder="Entrez ici toute demande spéciale ou remarque..."
                      {...field}
                      rows={3}
                      className="resize-y"

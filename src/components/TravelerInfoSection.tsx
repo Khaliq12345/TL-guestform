@@ -50,9 +50,9 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
   return (
     <Card key={index} className="mb-6 border border-border shadow-md rounded-lg">
       <CardHeader className="bg-muted/50 p-4 rounded-t-lg">
-        <CardTitle className="text-lg font-semibold">Traveler {index + 1}</CardTitle>
+        <CardTitle className="text-lg font-semibold">Voyageur {index + 1}</CardTitle>
         <CardDescription>
-          Enter details for traveler {index + 1}. {index === 0 ? '(Lead Booker)' : ''}
+          Entrez les détails pour le voyageur {index + 1}. {index === 0 ? '(Réservataire principal)' : ''}
         </CardDescription>
       </CardHeader>
       <CardContent className="p-6 grid gap-6">
@@ -64,12 +64,12 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
            <div className="flex justify-between items-center">
             <Button type="button" variant="ghost" size="sm" onClick={() => toggleSectionVisibility('address')} className="flex items-center gap-2 text-primary hover:text-primary/80">
               {showAddress ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              {showAddress ? 'Hide Address' : 'Show Address'}
+              {showAddress ? 'Masquer l\'adresse' : 'Afficher l\'adresse'}
             </Button>
              {index > 0 && numberOfTravelers > 1 && (
                <Button type="button" variant="secondary" size="sm" onClick={() => copyData('address')} className="flex items-center gap-2">
                  <Copy className="h-4 w-4" />
-                 Copy Address from Traveler 1
+                 Copier l'adresse du Voyageur 1
                </Button>
              )}
            </div>
@@ -81,12 +81,12 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
            <div className="flex justify-between items-center">
              <Button type="button" variant="ghost" size="sm" onClick={() => toggleSectionVisibility('passport')} className="flex items-center gap-2 text-primary hover:text-primary/80">
                {showPassport ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-               {showPassport ? 'Hide Passport' : 'Show Passport'}
+               {showPassport ? 'Masquer le Passeport' : 'Afficher le Passeport'}
              </Button>
              {index > 0 && numberOfTravelers > 1 && (
                 <Button type="button" variant="secondary" size="sm" onClick={() => copyData('passport')} className="flex items-center gap-2">
                   <Copy className="h-4 w-4" />
-                  Copy Passport from Traveler 1
+                  Copier le Passeport du Voyageur 1
                 </Button>
               )}
            </div>
@@ -98,12 +98,12 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
            <div className="flex justify-between items-center">
             <Button type="button" variant="ghost" size="sm" onClick={() => toggleSectionVisibility('insurance')} className="flex items-center gap-2 text-primary hover:text-primary/80">
               {showInsurance ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              {showInsurance ? 'Hide Insurance' : 'Show Insurance'}
+              {showInsurance ? 'Masquer l\'Assurance' : 'Afficher l\'Assurance'}
             </Button>
              {index > 0 && numberOfTravelers > 1 && (
                <Button type="button" variant="secondary" size="sm" onClick={() => copyData('insurance')} className="flex items-center gap-2">
                  <Copy className="h-4 w-4" />
-                 Copy Insurance from Traveler 1
+                 Copier l'Assurance du Voyageur 1
                </Button>
              )}
            </div>

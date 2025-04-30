@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/form';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
+import { fr } from 'date-fns/locale'; // Import French locale for date formatting
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { InitialFormData, initialFormSchema } from '@/lib/form-schemas'; // Import InitialFormData type
 import { useForm } from 'react-hook-form';
@@ -48,8 +49,8 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
   return (
     <Card className="w-[90%] md:w-[600px] shadow-lg rounded-lg">
       <CardHeader>
-        <CardTitle>Voyage Information</CardTitle>
-        <CardDescription>Enter basic travel details to proceed.</CardDescription>
+        <CardTitle>Informations de Voyage</CardTitle>
+        <CardDescription>Entrez les détails de base du voyage pour continuer.</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
         <Form {...form}>
@@ -59,9 +60,9 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               name="prenom"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>First Name</FormLabel>
+                  <FormLabel>Prénom</FormLabel>
                   <FormControl>
-                    <Input placeholder="First Name" {...field} />
+                    <Input placeholder="Prénom" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -72,9 +73,9 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               name="nom"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Last Name</FormLabel>
+                  <FormLabel>Nom</FormLabel>
                   <FormControl>
-                    <Input placeholder="Last Name" {...field} />
+                    <Input placeholder="Nom" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -85,7 +86,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               name="referenceVoyage"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Booking Reference</FormLabel>
+                  <FormLabel>Référence de réservation</FormLabel>
                   <FormControl>
                     <Input placeholder="REF123" {...field} />
                   </FormControl>
@@ -98,7 +99,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               name="nombreVoyageurs"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Number of Travelers</FormLabel>
+                  <FormLabel>Nombre de Voyageurs</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
@@ -123,7 +124,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               name="nombreEnfants"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Number of Children</FormLabel>
+                  <FormLabel>Nombre d'Enfants</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
@@ -159,7 +160,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                 name="dateArrivee"
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
-                    <FormLabel>Arrival Date</FormLabel>
+                    <FormLabel>Date d'Arrivée</FormLabel>
                     <Popover>
                       <PopoverTrigger asChild>
                         <FormControl>
@@ -171,9 +172,9 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                             )}
                           >
                             {field.value ? (
-                              format(field.value, 'PPP')
+                              format(field.value, 'PPP', { locale: fr })
                             ) : (
-                              <span>Pick a date</span>
+                              <span>Choisir une date</span>
                             )}
                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                           </Button>
@@ -190,6 +191,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                           }}
                           disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))} // Disable past dates
                           initialFocus
+                          locale={fr} // Use French locale for calendar
                         />
                       </PopoverContent>
                     </Popover>
@@ -202,7 +204,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                 name="dateDepart"
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
-                    <FormLabel>Departure Date</FormLabel>
+                    <FormLabel>Date de Départ</FormLabel>
                     <Popover>
                       <PopoverTrigger asChild>
                         <FormControl>
@@ -214,9 +216,9 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                             )}
                           >
                             {field.value ? (
-                              format(field.value, 'PPP')
+                              format(field.value, 'PPP', { locale: fr })
                             ) : (
-                              <span>Pick a date</span>
+                              <span>Choisir une date</span>
                             )}
                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                           </Button>
@@ -244,6 +246,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                              }
                           }
                           initialFocus
+                          locale={fr} // Use French locale for calendar
                         />
                       </PopoverContent>
                     </Popover>
@@ -253,7 +256,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               />
             </div>
 
-            <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90">Next</Button>
+            <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90">Suivant</Button>
           </form>
         </Form>
       </CardContent>

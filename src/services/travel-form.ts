@@ -1,14 +1,13 @@
 
-import type { InitialFormData as InitialFormDataType } from '@/lib/form-schemas';
-import type { TravelFormValues } from '@/lib/form-schemas';
+import type { InitialFormData as InitialFormDataType, FullTravelFormData } from '@/lib/form-schemas';
 
-// Re-exporting the type from form-schemas for potential external use if needed
+// Re-exporting the types for potential external use if needed
 export type InitialFormData = InitialFormDataType;
-export type TravelFormData = TravelFormValues;
+export type TravelFormData = FullTravelFormData; // Use the combined type
 
 // Define the structure of the payload sent to the webhook
 interface WebhookPayload {
-  formData: TravelFormData & InitialFormData;
+  formData: TravelFormData; // Use the combined type here
   htmlContent: string;
 }
 
@@ -22,15 +21,15 @@ async function sendToWebhook(payload: WebhookPayload): Promise<any> {
   const webhookUrl = process.env.NEXT_PUBLIC_WEBHOOK_URL || 'YOUR_WEBHOOK_URL_HERE'; // Replace or use env var
 
   if (webhookUrl === 'YOUR_WEBHOOK_URL_HERE') {
-     console.warn('Webhook URL is not configured. Please set NEXT_PUBLIC_WEBHOOK_URL environment variable or replace the placeholder.');
+     console.warn('URL du Webhook non configurée. Veuillez définir la variable d\'environnement NEXT_PUBLIC_WEBHOOK_URL ou remplacer le placeholder.');
      // Simulate success if no URL is provided for testing purposes
      return Promise.resolve({
          success: true,
-         message: 'Webhook submission skipped (URL not configured).',
+         message: 'Soumission au Webhook ignorée (URL non configurée).',
      });
   }
 
-  console.log(`Sending data to webhook: ${webhookUrl}`);
+  console.log(`Envoi des données au webhook : ${webhookUrl}`);
 
   try {
     const response = await fetch(webhookUrl, {
@@ -43,26 +42,26 @@ async function sendToWebhook(payload: WebhookPayload): Promise<any> {
 
     if (!response.ok) {
       // Attempt to read the error response body for more details
-       let errorBody = 'Could not read error response body.';
+       let errorBody = 'Impossible de lire le corps de la réponse d\'erreur.';
        try {
          errorBody = await response.text();
        } catch (e) {
-         console.error('Error reading error response body:', e);
+         console.error('Erreur lors de la lecture du corps de la réponse d\'erreur :', e);
        }
-      throw new Error(`Webhook error: ${response.status} ${response.statusText}. Body: ${errorBody}`);
+      throw new Error(`Erreur Webhook : ${response.status} ${response.statusText}. Corps : ${errorBody}`);
     }
 
     // Assuming the webhook returns JSON on success
     const result = await response.json();
-    console.log('Webhook Response:', result);
+    console.log('Réponse du Webhook :', result);
     return result; // Return the successful webhook response
 
   } catch (error) {
-    console.error('Failed to send data to webhook:', error);
+    console.error('Échec de l\'envoi des données au webhook :', error);
     // Return an error structure or re-throw the error
     return Promise.reject({
       success: false,
-      message: 'Failed to send data to webhook. Please try again later.',
+      message: 'Échec de l\'envoi des données au webhook. Veuillez réessayer plus tard.',
       error: error instanceof Error ? error.message : String(error),
     });
   }
@@ -75,7 +74,7 @@ async function sendToWebhook(payload: WebhookPayload): Promise<any> {
  * @returns A promise that resolves with the webhook response.
  */
 export async function submitTravelForm(payload: WebhookPayload): Promise<any> {
-  console.log('Submitting complete travel form data via webhook...');
+  console.log('Soumission des données complètes du formulaire de voyage via webhook...');
 
   // Simulate network delay if needed for testing
   // await new Promise(resolve => setTimeout(resolve, 1500));

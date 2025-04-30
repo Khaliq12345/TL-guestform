@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'VoyageInfo', // Updated title
-  description: 'Multi-step travel booking form', // Updated description
+  title: 'VoyageInfo', // Title remains the same
+  description: 'Formulaire de réservation de voyage en plusieurs étapes', // Translated description
 };
 
 export default function RootLayout({
@@ -24,7 +24,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="fr"> {/* Set language to French */}
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         {children}
         <Toaster /> {/* Add Toaster here */}

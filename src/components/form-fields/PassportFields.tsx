@@ -14,6 +14,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
+import { fr } from 'date-fns/locale'; // Import French locale
 import { CalendarIcon } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -30,8 +31,8 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
   return (
     <Card className="border-border shadow-sm rounded-md">
        <CardHeader className="bg-muted/30 p-3 rounded-t-md">
-         <CardTitle className="text-base font-medium">Passport Information</CardTitle>
-         {/* <CardDescription>Enter passport details for traveler {index + 1}.</CardDescription> */}
+         <CardTitle className="text-base font-medium">Informations du Passeport</CardTitle>
+         {/* <CardDescription>Entrez les détails du passeport pour le voyageur {index + 1}.</CardDescription> */}
        </CardHeader>
       <CardContent className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
         <FormField
@@ -39,9 +40,9 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
           name={`travelers.${index}.passeport.numero`}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Passport Number</FormLabel>
+              <FormLabel>Numéro de Passeport</FormLabel>
               <FormControl>
-                <Input placeholder="Passport Number" {...field} />
+                <Input placeholder="Numéro de Passeport" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -52,9 +53,9 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
           name={`travelers.${index}.passeport.pays`}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Issuing Country</FormLabel>
+              <FormLabel>Pays Émetteur</FormLabel>
               <FormControl>
-                <Input placeholder="Issuing Country" {...field} />
+                <Input placeholder="Pays Émetteur" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -65,7 +66,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
           name={`travelers.${index}.passeport.dateDelivrance`}
           render={({ field }) => (
             <FormItem className="flex flex-col">
-              <FormLabel>Issue Date</FormLabel>
+              <FormLabel>Date de Délivrance</FormLabel>
               <Popover>
                 <PopoverTrigger asChild>
                   <FormControl>
@@ -77,9 +78,9 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
                       )}
                     >
                       {field.value ? (
-                        format(field.value, 'PPP')
+                        format(field.value, 'PPP', { locale: fr })
                       ) : (
-                        <span>Pick an issue date</span>
+                        <span>Choisir une date de délivrance</span>
                       )}
                       <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                     </Button>
@@ -95,6 +96,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
                     toYear={new Date().getFullYear()}
                     disabled={(date) => date > new Date()} // Cannot be issued in the future
                     initialFocus
+                    locale={fr} // Use French locale for calendar
                   />
                 </PopoverContent>
               </Popover>
@@ -107,7 +109,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
           name={`travelers.${index}.passeport.dateExpiration`}
           render={({ field }) => (
             <FormItem className="flex flex-col">
-              <FormLabel>Expiration Date</FormLabel>
+              <FormLabel>Date d'Expiration</FormLabel>
               <Popover>
                 <PopoverTrigger asChild>
                   <FormControl>
@@ -120,9 +122,9 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
                       disabled={!issueDate} // Disable if issue date is not set
                     >
                       {field.value ? (
-                        format(field.value, 'PPP')
+                        format(field.value, 'PPP', { locale: fr })
                       ) : (
-                        <span>Pick an expiration date</span>
+                        <span>Choisir une date d'expiration</span>
                       )}
                       <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                     </Button>
@@ -134,7 +136,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
                       selected={field.value}
                        onSelect={(date) => {
                          if (issueDate && date && date <= issueDate) {
-                            form.setError(`travelers.${index}.passeport.dateExpiration`, { type: 'manual', message: 'Expiration must be after issue date.' });
+                            form.setError(`travelers.${index}.passeport.dateExpiration`, { type: 'manual', message: 'L\'expiration doit être après la date de délivrance.' });
                           } else {
                              field.onChange(date);
                              form.clearErrors(`travelers.${index}.passeport.dateExpiration`);
@@ -145,6 +147,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
                        toYear={new Date().getFullYear() + 15} // Allow expiration up to 15 years in future
                        disabled={(date) => issueDate ? date <= issueDate : date <= new Date()} // Must expire after issue date (or today if no issue date)
                        initialFocus
+                       locale={fr} // Use French locale for calendar
                    />
                 </PopoverContent>
               </Popover>
@@ -157,9 +160,9 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
           name={`travelers.${index}.passeport.visa`}
           render={({ field }) => (
             <FormItem className="md:col-span-2">
-              <FormLabel>Visa Number (Optional)</FormLabel>
+              <FormLabel>Numéro de Visa (Optionnel)</FormLabel>
               <FormControl>
-                <Input placeholder="Visa Number (if applicable)" {...field} />
+                <Input placeholder="Numéro de Visa (si applicable)" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

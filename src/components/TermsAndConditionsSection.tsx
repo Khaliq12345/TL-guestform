@@ -15,9 +15,9 @@ const TermsAndConditionsSection: React.FC<TermsAndConditionsSectionProps> = ({ f
   return (
     <Card className="mb-6 border border-border shadow-md rounded-lg">
       <CardHeader className="bg-muted/50 p-4 rounded-t-lg">
-        <CardTitle className="text-lg font-semibold">Terms and Conditions</CardTitle>
+        <CardTitle className="text-lg font-semibold">Termes et Conditions</CardTitle>
         <CardDescription>
-          Please review and accept the terms to complete your booking.
+          Veuillez lire et accepter les termes pour finaliser votre réservation.
         </CardDescription>
       </CardHeader>
       <CardContent className="p-6 grid gap-4">
@@ -35,10 +35,10 @@ const TermsAndConditionsSection: React.FC<TermsAndConditionsSectionProps> = ({ f
                </FormControl>
                <div className="space-y-1 leading-none">
                  <FormLabel id={`terms-label-${field.name}`}>
-                   Accept General Terms and Conditions (CGV)
+                   Accepter les Conditions Générales de Vente (CGV)
                  </FormLabel>
                  <FormDescription>
-                   By checking this box, you confirm you have read and agree to the <a href="/terms" target="_blank" className="underline text-primary hover:text-primary/80">General Terms and Conditions</a>.
+                   En cochant cette case, vous confirmez avoir lu et accepté les <a href="/terms" target="_blank" className="underline text-primary hover:text-primary/80">Conditions Générales de Vente</a>.
                  </FormDescription>
                  <FormMessage />
                </div>
@@ -59,10 +59,10 @@ const TermsAndConditionsSection: React.FC<TermsAndConditionsSectionProps> = ({ f
                </FormControl>
                <div className="space-y-1 leading-none">
                  <FormLabel id={`contract-label-${field.name}`}>
-                   Accept Travel Contract
+                   Accepter le Contrat de Voyage
                  </FormLabel>
                  <FormDescription>
-                   By checking this box, you confirm you have read and agree to the terms of the <a href="/contract" target="_blank" className="underline text-primary hover:text-primary/80">Travel Contract</a>.
+                   En cochant cette case, vous confirmez avoir lu et accepté les termes du <a href="/contract" target="_blank" className="underline text-primary hover:text-primary/80">Contrat de Voyage</a>.
                  </FormDescription>
                  <FormMessage />
                </div>

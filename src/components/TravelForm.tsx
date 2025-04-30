@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -7,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
+import { fr } from 'date-fns/locale'; // Import French locale
 import { useToast } from '@/hooks/use-toast';
 import { InitialFormData, travelFormSchema, TravelFormValues, TravelerInfo } from '@/lib/form-schemas'; // Import schemas and types
 import TravelerInfoSection from './TravelerInfoSection';
@@ -109,7 +109,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
   }, [initialFormData.prenom, initialFormData.nom, form]); // Depend on initial data props
 
   const handleSubmit = async (values: TravelFormValues) => {
-    console.log('Form submitted:', values);
+    console.log('Formulaire soumis :', values);
 
     // Combine initialFormData with the rest of the form values for submission
     const submissionData = {
@@ -131,7 +131,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
 
     // Generate HTML for PDF
     const generatedHtml = generateTravelFormHtml(submissionData);
-    console.log('Generated HTML:', generatedHtml);
+    console.log('HTML généré :', generatedHtml);
 
     // Prepare payload for webhook
     const webhookPayload = {
@@ -142,19 +142,19 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
     try {
         // Use the updated submitTravelForm which now handles webhook sending
         const result = await submitTravelForm(webhookPayload);
-        console.log("Webhook Result:", result);
+        console.log("Résultat du Webhook:", result);
         toast({
-            title: 'Form Submitted',
-            description: result.message || 'Your travel information has been submitted successfully.',
+            title: 'Formulaire Soumis',
+            description: result.message || 'Vos informations de voyage ont été soumises avec succès.',
             variant: 'default',
         });
         // Optionally redirect or clear form here after successful submission
-        // e.g., router.push('/thank-you');
+        // e.g., router.push('/merci');
     } catch (error: any) {
-        console.error("Submission Error:", error);
+        console.error("Erreur de Soumission:", error);
         toast({
-            title: 'Submission Failed',
-            description: error.message || 'There was an error submitting your form. Please try again.',
+            title: 'Échec de la Soumission',
+            description: error.message || 'Une erreur s\'est produite lors de la soumission de votre formulaire. Veuillez réessayer.',
             variant: 'destructive',
         });
     }
@@ -163,8 +163,8 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
   const handleCancel = () => {
     onGoBack(); // Use the provided handler to go back to the initial form/page
     toast({
-      title: 'Form Cancelled',
-      description: 'You have cancelled the travel form.',
+      title: 'Formulaire Annulé',
+      description: 'Vous avez annulé le formulaire de voyage.',
       variant: 'destructive'
     });
   };
@@ -199,8 +199,8 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
        });
 
     toast({
-      title: "Form Reset",
-      description: "All fields have been cleared to their defaults.",
+      title: "Formulaire Réinitialisé",
+      description: "Tous les champs ont été remis à leurs valeurs par défaut.",
       variant: 'default'
     });
   };
@@ -209,23 +209,23 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
   return (
     <Card className="w-[90%] md:w-[900px] shadow-xl rounded-lg my-6">
       <CardHeader>
-        <CardTitle className="text-primary">Complete Travel Form</CardTitle>
+        <CardTitle className="text-primary">Formulaire de Voyage Complet</CardTitle>
         <CardDescription>
-          Provide detailed information for each traveler.
+          Fournissez des informations détaillées pour chaque voyageur.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-6">
         {/* Order Summary Card */}
         <Card className="mb-4 bg-secondary rounded-md shadow">
           <CardHeader>
-            <CardTitle>Your Order Summary</CardTitle>
+            <CardTitle>Récapitulatif de Votre Commande</CardTitle>
           </CardHeader>
           <CardContent className="space-y-1 text-sm p-4 pt-0">
-            <div><strong>Lead Booker:</strong> {prenom} {nom}</div>
-            <div><strong>Booking Reference:</strong> {referenceVoyage}</div>
-            <div><strong>Travelers:</strong> {nombreVoyageurs} (including {nombreEnfants || 0} children)</div>
-            <div><strong>Arrival:</strong> {dateArrivee ? format(dateArrivee, 'PPP') : 'N/A'}</div>
-            <div><strong>Departure:</strong> {dateDepart ? format(dateDepart, 'PPP') : 'N/A'}</div>
+            <div><strong>Réservataire principal:</strong> {prenom} {nom}</div>
+            <div><strong>Référence de réservation:</strong> {referenceVoyage}</div>
+            <div><strong>Voyageurs:</strong> {nombreVoyageurs} (dont {nombreEnfants || 0} enfants)</div>
+            <div><strong>Arrivée:</strong> {dateArrivee ? format(dateArrivee, 'PPP', { locale: fr }) : 'N/A'}</div>
+            <div><strong>Départ:</strong> {dateDepart ? format(dateDepart, 'PPP', { locale: fr }) : 'N/A'}</div>
           </CardContent>
         </Card>
 
@@ -244,7 +244,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
                <CardHeader className="bg-muted/50 p-4 rounded-t-lg">
                  <CardTitle className="text-lg font-semibold">Signature</CardTitle>
                   <CardDescription>
-                    Please sign by typing your full name.
+                    Veuillez signer en tapant votre nom complet.
                  </CardDescription>
                </CardHeader>
                <CardContent className="p-6">
@@ -253,9 +253,9 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
                     name="iamNom"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Full Name Signature</FormLabel>
+                        <FormLabel>Signature (Nom complet)</FormLabel>
                         <FormControl>
-                          <Input placeholder="Enter your full name as signature" {...field} className="border-input focus:border-primary ring-offset-background focus:ring-primary" />
+                          <Input placeholder="Entrez votre nom complet comme signature" {...field} className="border-input focus:border-primary ring-offset-background focus:ring-primary" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -271,17 +271,17 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
             {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row justify-between items-center mt-6 pt-4 border-t border-border gap-4 sm:gap-0">
               <Button variant="outline" onClick={onGoBack} type="button">
-                Go Back
+                Retour
               </Button>
               <div className="flex flex-wrap gap-2">
                 <Button variant="destructive" onClick={handleCancel} type="button">
-                  Cancel
+                  Annuler
                 </Button>
                 <Button type="button" variant="ghost" onClick={handleReset}>
-                  Reset Form
+                  Réinitialiser
                 </Button>
                 <Button type="submit" className="bg-accent text-accent-foreground hover:bg-accent/90" disabled={!form.formState.isValid || form.formState.isSubmitting}>
-                  {form.formState.isSubmitting ? 'Submitting...' : 'Submit Information'}
+                  {form.formState.isSubmitting ? 'Soumission...' : 'Soumettre les Informations'}
                 </Button>
               </div>
             </div>

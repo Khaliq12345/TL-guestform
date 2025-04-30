@@ -3,40 +3,40 @@ import * as z from 'zod';
 
 export const initialFormSchema = z.object({
   prenom: z.string().min(2, {
-    message: 'First name must be at least 2 characters.',
+    message: 'Le prénom doit contenir au moins 2 caractères.',
   }),
   nom: z.string().min(2, {
-    message: 'Last name must be at least 2 characters.',
+    message: 'Le nom doit contenir au moins 2 caractères.',
   }),
   referenceVoyage: z.string().min(3, {
-    message: 'Reference must be at least 3 characters.',
+    message: 'La référence doit contenir au moins 3 caractères.',
   }),
   // Ensure numbers are parsed correctly, handling potential empty strings or NaN
    nombreVoyageurs: z.preprocess(
      (val) => (val === '' ? undefined : Number(val)),
-     z.number({ invalid_type_error: 'Must be a number' }).int().min(1, {
-       message: 'Number of travelers must be at least 1.',
+     z.number({ invalid_type_error: 'Doit être un nombre' }).int().min(1, {
+       message: 'Le nombre de voyageurs doit être d\'au moins 1.',
      })
    ),
    nombreEnfants: z.preprocess(
      (val) => (val === '' ? undefined : Number(val)),
-     z.number({ invalid_type_error: 'Must be a number' }).int().min(0, {
-       message: 'Number of children must be at least 0.',
+     z.number({ invalid_type_error: 'Doit être un nombre' }).int().min(0, {
+       message: 'Le nombre d\'enfants doit être d\'au moins 0.',
      }).optional().default(0) // Make optional and default to 0 if empty
    ),
   dateArrivee: z.date({
-    required_error: 'Please select an arrival date.',
-    invalid_type_error: "That's not a date!",
+    required_error: 'Veuillez sélectionner une date d\'arrivée.',
+    invalid_type_error: "Ce n'est pas une date !",
   }),
   dateDepart: z.date({
-    required_error: 'Please select a departure date.',
-     invalid_type_error: "That's not a date!",
+    required_error: 'Veuillez sélectionner une date de départ.',
+     invalid_type_error: "Ce n'est pas une date !",
   }),
 }).refine((data) => data.dateDepart >= data.dateArrivee, {
-  message: 'Departure date cannot be earlier than arrival date.',
+  message: 'La date de départ ne peut pas être antérieure à la date d\'arrivée.',
   path: ['dateDepart'], // Set the error path to the dateDepart field
 }).refine((data) => data.nombreEnfants < data.nombreVoyageurs, {
-    message: "Number of children must be less than the total number of travelers.",
+    message: "Le nombre d'enfants doit être inférieur au nombre total de voyageurs.",
     path: ["nombreEnfants"],
 });
 
@@ -47,21 +47,21 @@ export type InitialFormData = z.infer<typeof initialFormSchema>;
 // --- Schemas for TravelForm ---
 
 export const addressSchema = z.object({
-    ligne1: z.string().min(2, { message: 'Address line 1 must be at least 2 characters.' }),
+    ligne1: z.string().min(2, { message: 'L\'adresse ligne 1 doit contenir au moins 2 caractères.' }),
     ligne2: z.string().optional(),
-    codePostal: z.string().min(5, { message: 'Postal code must be at least 5 characters.' }),
-    ville: z.string().min(2, { message: 'City must be at least 2 characters.' }),
-    pays: z.string().min(2, { message: 'Country must be at least 2 characters.' }),
+    codePostal: z.string().min(5, { message: 'Le code postal doit contenir au moins 5 caractères.' }),
+    ville: z.string().min(2, { message: 'La ville doit contenir au moins 2 caractères.' }),
+    pays: z.string().min(2, { message: 'Le pays doit contenir au moins 2 caractères.' }),
 });
 
 export const passportSchema = z.object({
-    numero: z.string().min(5, { message: 'Passport number must be at least 5 characters.' }),
-    pays: z.string().min(2, { message: 'Issuing country must be at least 2 characters.' }),
-    dateDelivrance: z.date({ required_error: 'Please select an issue date.' }),
-    dateExpiration: z.date({ required_error: 'Please select an expiration date.' }),
+    numero: z.string().min(5, { message: 'Le numéro de passeport doit contenir au moins 5 caractères.' }),
+    pays: z.string().min(2, { message: 'Le pays émetteur doit contenir au moins 2 caractères.' }),
+    dateDelivrance: z.date({ required_error: 'Veuillez sélectionner une date de délivrance.' }),
+    dateExpiration: z.date({ required_error: 'Veuillez sélectionner une date d\'expiration.' }),
     visa: z.string().optional(),
 }).refine((data) => data.dateExpiration > data.dateDelivrance, {
-    message: 'Expiration date must be after issue date.',
+    message: 'La date d\'expiration doit être postérieure à la date de délivrance.',
     path: ['dateExpiration'],
 });
 
@@ -78,7 +78,7 @@ export const insuranceSchema = z.object({
     shantiMultirisque: z.boolean().default(false),
     refused: z.boolean().default(false),
     autre: otherInsuranceSchema.optional(),
-    remarques: z.string().optional(),
+    remarques: z.string().optional(), // Added remarks field here
   }).refine(data => {
     // If refused is true, then the other fields in 'autre' become required
     if (data.refused) {
@@ -86,7 +86,7 @@ export const insuranceSchema = z.object({
     }
     return true; // Otherwise, no specific requirement based on 'refused'
   }, {
-    message: "If insurance is refused, please provide alternative insurance details (Company, Contract, Phone).",
+    message: "Si l'assurance est refusée, veuillez fournir les détails de l'assurance alternative (Compagnie, Contrat, Téléphone).",
     // You might want to refine the path based on which field is missing,
     // but a general message might suffice. Targeting 'autre' or a specific subfield.
     path: ["autre.compagnie"], // Example path, adjust as needed
@@ -94,46 +94,40 @@ export const insuranceSchema = z.object({
 
 
 export const travelerSchema = z.object({
-  prenom: z.string().min(2, { message: 'First name must be at least 2 characters.' }),
-  nom: z.string().min(2, { message: 'Last name must be at least 2 characters.' }),
-  civIdx: z.string().refine(value => /^[12]$/.test(value), { message: 'Salutation is required (Mr. or Mrs.).' }), // Ensure it's '1' or '2'
-  dateNaissance: z.date({ required_error: 'Please select a birth date.' }),
+  prenom: z.string().min(2, { message: 'Le prénom doit contenir au moins 2 caractères.' }),
+  nom: z.string().min(2, { message: 'Le nom doit contenir au moins 2 caractères.' }),
+  civIdx: z.string().refine(value => /^[12]$/.test(value), { message: 'La civilité est requise (M. ou Mme.).' }), // Ensure it's '1' or '2'
+  dateNaissance: z.date({ required_error: 'Veuillez sélectionner une date de naissance.' }),
   estEnfant: z.enum(['adult', 'child']), // Use enum for clarity
-  email: z.string().email({ message: 'Invalid email address.' }),
-  tel: z.string().min(10, { message: 'Phone number must be at least 10 characters.' }),
+  email: z.string().email({ message: 'Adresse email invalide.' }),
+  tel: z.string().min(10, { message: 'Le numéro de téléphone doit contenir au moins 10 caractères.' }),
   adresse: addressSchema,
   passeport: passportSchema,
   assurance: insuranceSchema,
-  gdprConsent: z.boolean().default(false).refine(val => val === true, { message: 'GDPR consent is required.' }), // Ensure consent is given
+  gdprConsent: z.boolean().default(false).refine(val => val === true, { message: 'Le consentement RGPD est requis.' }), // Ensure consent is given
 });
 
 export const emergencyContactSchema = z.object({
-  prenom: z.string().min(2, { message: 'First name must be at least 2 characters.' }),
-  nom: z.string().min(2, { message: 'Last name must be at least 2 characters.' }),
-  email: z.string().email({ message: 'Invalid email address.' }),
-  telephone: z.string().min(10, { message: 'Phone number must be at least 10 characters.' }),
+  prenom: z.string().min(2, { message: 'Le prénom doit contenir au moins 2 caractères.' }),
+  nom: z.string().min(2, { message: 'Le nom doit contenir au moins 2 caractères.' }),
+  email: z.string().email({ message: 'Adresse email invalide.' }),
+  telephone: z.string().min(10, { message: 'Le numéro de téléphone doit contenir au moins 10 caractères.' }),
 });
 
 export const termsAndConditionsSchema = z.object({
-  cgvAcceptees: z.boolean().default(false).refine(val => val === true, { message: 'You must accept the Terms and Conditions.' }),
-  contratAccepte: z.boolean().default(false).refine(val => val === true, { message: 'You must accept the Contract.' }),
+  cgvAcceptees: z.boolean().default(false).refine(val => val === true, { message: 'Vous devez accepter les Conditions Générales de Vente.' }),
+  contratAccepte: z.boolean().default(false).refine(val => val === true, { message: 'Vous devez accepter le Contrat de Voyage.' }),
 });
 
 export const travelFormSchema = z.object({
-  // Include initial form data fields if they need to be part of the final submission
-  // prenom: initialFormSchema.shape.prenom,
-  // nom: initialFormSchema.shape.nom,
-  // referenceVoyage: initialFormSchema.shape.referenceVoyage,
-  // nombreVoyageurs: initialFormSchema.shape.nombreVoyageurs,
-  // nombreEnfants: initialFormSchema.shape.nombreEnfants,
-  // dateArrivee: initialFormSchema.shape.dateArrivee,
-  // dateDepart: initialFormSchema.shape.dateDepart,
-
-  travelers: z.array(travelerSchema).min(1, { message: 'At least one traveler is required.' }),
+  travelers: z.array(travelerSchema).min(1, { message: 'Au moins un voyageur est requis.' }),
   urgence: emergencyContactSchema,
   conditions: termsAndConditionsSchema,
-  iamNom: z.string().min(2, { message: 'Full name signature must be at least 2 characters.' }),
+  iamNom: z.string().min(2, { message: 'La signature (nom complet) doit contenir au moins 2 caractères.' }),
 });
+
+// Add Combined type including InitialFormData
+export type FullTravelFormData = z.infer<typeof travelFormSchema> & InitialFormData;
 
 export type TravelFormValues = z.infer<typeof travelFormSchema>;
 export type TravelerInfo = z.infer<typeof travelerSchema>;
@@ -142,3 +136,4 @@ export type PassportInfo = z.infer<typeof passportSchema>;
 export type InsuranceInfo = z.infer<typeof insuranceSchema>;
 export type EmergencyContactInfo = z.infer<typeof emergencyContactSchema>;
 export type TermsAndConditionsInfo = z.infer<typeof termsAndConditionsSchema>;
+
