@@ -3,7 +3,7 @@
 import React from 'react';
 import { UseFormReturn } from 'react-hook-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Checkbox } from '@/components/ui/checkbox';
 import { TravelFormValues } from '@/lib/form-schemas'; // Import the main form values type
 
@@ -15,10 +15,8 @@ const TermsAndConditionsSection: React.FC<TermsAndConditionsSectionProps> = ({ f
   return (
     <Card className="mb-6 border border-border shadow-md rounded-lg">
       <CardHeader className="bg-muted/50 p-4 rounded-t-lg">
-        <CardTitle className="text-lg font-semibold">Termes et Conditions</CardTitle>
-        <CardDescription>
-          Veuillez lire et accepter les termes pour finaliser votre réservation.
-        </CardDescription>
+        <CardTitle className="text-lg font-semibold">Conditions générales de vente</CardTitle>
+        {/* Description removed as per request */}
       </CardHeader>
       <CardContent className="p-6 grid gap-4">
         <FormField
@@ -35,11 +33,9 @@ const TermsAndConditionsSection: React.FC<TermsAndConditionsSectionProps> = ({ f
                </FormControl>
                <div className="space-y-1 leading-none">
                  <FormLabel id={`terms-label-${field.name}`}>
-                   Accepter les Conditions Générales de Vente (CGV)
+                   Je déclare avoir pris connaissance des conditions générales de vente consultables en <a href="/terms" target="_blank" className="underline text-primary hover:text-primary/80">« cliquant ici »</a> et les accepter sans réserve.
                  </FormLabel>
-                 <FormDescription>
-                   En cochant cette case, vous confirmez avoir lu et accepté les <a href="/terms" target="_blank" className="underline text-primary hover:text-primary/80">Conditions Générales de Vente</a>.
-                 </FormDescription>
+                 {/* Description removed */}
                  <FormMessage />
                </div>
              </FormItem>
@@ -59,11 +55,9 @@ const TermsAndConditionsSection: React.FC<TermsAndConditionsSectionProps> = ({ f
                </FormControl>
                <div className="space-y-1 leading-none">
                  <FormLabel id={`contract-label-${field.name}`}>
-                   Accepter le Contrat de Voyage
+                   J’accepte le contrat de vente.
                  </FormLabel>
-                 <FormDescription>
-                   En cochant cette case, vous confirmez avoir lu et accepté les termes du <a href="/contract" target="_blank" className="underline text-primary hover:text-primary/80">Contrat de Voyage</a>.
-                 </FormDescription>
+                 {/* Description removed */}
                  <FormMessage />
                </div>
              </FormItem>
