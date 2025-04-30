@@ -35,8 +35,8 @@ export const initialFormSchema = z.object({
 }).refine((data) => data.dateDepart >= data.dateArrivee, {
   message: 'Departure date cannot be earlier than arrival date.',
   path: ['dateDepart'], // Set the error path to the dateDepart field
-}).refine((data) => data.nombreEnfants <= data.nombreVoyageurs, {
-    message: "Number of children cannot exceed the total number of travelers.",
+}).refine((data) => data.nombreEnfants < data.nombreVoyageurs, {
+    message: "Number of children must be less than the total number of travelers.",
     path: ["nombreEnfants"],
 });
 

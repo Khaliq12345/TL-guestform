@@ -1,4 +1,6 @@
 
+'use client';
+
 import React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -107,6 +109,8 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                       onChange={(e) => {
                         const value = parseInt(e.target.value, 10);
                         field.onChange(isNaN(value) ? '' : value); // Pass number or empty string
+                        // Revalidate children when total travelers changes
+                        form.trigger('nombreEnfants');
                       }}
                     />
                   </FormControl>
@@ -129,16 +133,18 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                       value={field.value} // Keep as number for validation
                       onChange={(e) => {
                         const value = parseInt(e.target.value, 10);
-                         // Ensure number of children does not exceed total travelers
+                         // Ensure number of children is less than total travelers
                         const totalTravelers = form.getValues('nombreVoyageurs');
-                        if (!isNaN(value) && value >= 0 && value <= totalTravelers) {
+                         if (isNaN(value)) {
+                           field.onChange(''); // Handle non-numeric input
+                         } else if (value >= 0 && value < totalTravelers) {
                            field.onChange(value);
-                        } else if (e.target.value === '') {
-                            field.onChange(''); // Allow clearing the field
-                        } else if (!isNaN(value) && value > totalTravelers) {
-                            form.setError('nombreEnfants', { type: 'manual', message: 'Children cannot exceed total travelers.' });
+                           form.clearErrors('nombreEnfants'); // Clear error if valid
+                         } else if (value >= totalTravelers) {
+                             field.onChange(value); // Set the value but let Zod show the error
                          } else {
-                             field.onChange(''); // Handle invalid input like non-numeric
+                           // Handle negative or other invalid cases if needed, though min="0" helps
+                           field.onChange('');
                          }
                       }}
                     />
@@ -177,7 +183,11 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                         <Calendar
                           mode="single"
                           selected={field.value}
-                          onSelect={field.onChange}
+                          onSelect={(date) => {
+                              field.onChange(date);
+                              // Trigger validation for departure date when arrival changes
+                              form.trigger('dateDepart');
+                          }}
                           disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))} // Disable past dates
                           initialFocus
                         />
@@ -219,14 +229,17 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                           onSelect={(date) => {
                              const arrivalDate = form.getValues('dateArrivee');
                              if (arrivalDate && date && date < arrivalDate) {
-                                form.setError('dateDepart', { type: 'manual', message: 'Departure date must be after arrival date.' });
+                                // This case should ideally be prevented by the disabled check,
+                                // but keep the Zod validation as the source of truth.
+                                field.onChange(date); // Set the value but let Zod show the error
                               } else {
                                  field.onChange(date);
-                                 form.clearErrors('dateDepart');
+                                 form.clearErrors('dateDepart'); // Clear error if valid
                               }
                           }}
                           disabled={(date) => {
                                 const arrivalDate = form.getValues('dateArrivee');
+                                // Disable dates strictly before the arrival date
                                 return arrivalDate ? date < arrivalDate : date < new Date(new Date().setHours(0, 0, 0, 0));
                              }
                           }
