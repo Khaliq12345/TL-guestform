@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle } from 'lucide-react';
 import { parseISO } from 'date-fns';
+import Image from 'next/image'; // Import next/image
 
 function TravelDetailsContent() {
   const searchParams = useSearchParams();
@@ -53,6 +54,17 @@ function TravelDetailsContent() {
   if (error) {
      return (
         <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-secondary">
+            {/* Shanti Travel Logo */}
+             <div className="mb-8 mt-6">
+               <Image
+                  src="https://picsum.photos/200/50" // Placeholder image URL
+                  alt="Shanti Travel Logo"
+                  width={200}
+                  height={50}
+                  data-ai-hint="shanti travel logo" // Hint for image generation
+                  priority // Load the logo quickly
+               />
+             </div>
             <Alert variant="destructive" className="w-[90%] md:w-[600px]">
               <AlertCircle className="h-4 w-4" />
               <AlertTitle>Erreur</AlertTitle>
@@ -66,6 +78,17 @@ function TravelDetailsContent() {
     // Optional: Show a loading state while parsing params
     return (
          <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-secondary">
+             {/* Shanti Travel Logo */}
+              <div className="mb-8">
+                <Image
+                   src="https://picsum.photos/200/50" // Placeholder image URL
+                   alt="Shanti Travel Logo"
+                   width={200}
+                   height={50}
+                   data-ai-hint="shanti travel logo" // Hint for image generation
+                   priority // Load the logo quickly
+                />
+              </div>
              <p>Chargement des détails du voyage...</p>
          </div>
     );
@@ -73,6 +96,17 @@ function TravelDetailsContent() {
 
   return (
      <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-secondary">
+        {/* Shanti Travel Logo */}
+         <div className="mb-8 mt-6">
+           <Image
+              src="https://picsum.photos/200/50" // Placeholder image URL
+              alt="Shanti Travel Logo"
+              width={200}
+              height={50}
+              data-ai-hint="shanti travel logo" // Hint for image generation
+              priority // Load the logo quickly
+           />
+         </div>
         <TravelForm initialFormData={initialFormData} onGoBack={handleGoBack} />
     </div>
   );

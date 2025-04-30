@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Copy } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast'; // Import useToast
+import Image from 'next/image'; // Import next/image
 
 export default function Home() {
   const router = useRouter();
@@ -61,6 +62,18 @@ export default function Home() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen py-6 bg-secondary">
+       {/* Shanti Travel Logo */}
+       <div className="mb-8">
+         <Image
+            src="https://picsum.photos/200/50" // Placeholder image URL
+            alt="Shanti Travel Logo"
+            width={200}
+            height={50}
+            data-ai-hint="shanti travel logo" // Hint for image generation
+            priority // Load the logo quickly
+         />
+       </div>
+
       <h1 className="text-2xl font-bold text-primary mb-6">VoyageInfo</h1>
       {!generatedUrl ? (
         <InitialForm onSubmit={onSubmitInitialForm} />
