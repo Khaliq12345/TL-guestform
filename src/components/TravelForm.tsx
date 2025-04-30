@@ -1,12 +1,11 @@
+
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { InitialFormData, travelFormSchema, TravelFormValues, TravelerInfo } from '@/lib/form-schemas'; // Import schemas and types
@@ -73,14 +72,6 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
   const form = useForm<TravelFormValues>({
     resolver: zodResolver(travelFormSchema),
     defaultValues: {
-      // Include initial form data fields if they are part of the final schema
-      // prenom: initialFormData.prenom,
-      // nom: initialFormData.nom,
-      // referenceVoyage: initialFormData.referenceVoyage,
-      // nombreVoyageurs: initialFormData.nombreVoyageurs,
-      // nombreEnfants: initialFormData.nombreEnfants,
-      // dateArrivee: initialFormData.dateArrivee,
-      // dateDepart: initialFormData.dateDepart,
       travelers: defaultTravelers,
       urgence: {
         prenom: '',
@@ -97,7 +88,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
     mode: 'onChange', // Validate on change
   });
 
-  useEffect(() => {
+  React.useEffect(() => {
     // Pre-fill signature with the first traveler's name from initial data
     form.setValue('iamNom', `${initialFormData.prenom || ''} ${initialFormData.nom || ''}`);
     // Pre-fill first traveler's name if not already set by defaultValues logic
@@ -172,21 +163,13 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
           <CardHeader>
             <CardTitle>Your Order Summary</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-1 text-sm">
+          <CardContent className="space-y-1 text-sm p-4 pt-0"> {/* Adjusted padding */}
             <div><strong>Lead Booker:</strong> {prenom} {nom}</div>
             <div><strong>Booking Reference:</strong> {referenceVoyage}</div>
             <div><strong>Travelers:</strong> {nombreVoyageurs} (including {nombreEnfants} children)</div>
             <div><strong>Arrival:</strong> {dateArrivee ? format(dateArrivee, 'PPP') : 'N/A'}</div>
             <div><strong>Departure:</strong> {dateDepart ? format(dateDepart, 'PPP') : 'N/A'}</div>
-            <div className="pt-2">
-              <h4 className="font-semibold">SERVICE SUMMARY:</h4>
-               {/* Add dynamic service details here if available */}
-               <p>Example Service 1</p>
-               <p>Example Service 2</p>
-            </div>
-             <div className="pt-2 font-bold text-lg text-primary">
-               Total Travel Price: €8,412.00 {/* Example Price */}
-             </div>
+            {/* SERVICE SUMMARY and Total Price Removed */}
           </CardContent>
         </Card>
 
