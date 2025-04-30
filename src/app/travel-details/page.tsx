@@ -1,0 +1,88 @@
+'use client';
+
+import React, { Suspense, useEffect, useState } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
+import { InitialFormData, initialFormSchema } from '@/lib/form-schemas';
+import TravelForm from '@/components/TravelForm';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { AlertCircle } from 'lucide-react';
+import { parseISO } from 'date-fns';
+
+function TravelDetailsContent() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const [initialFormData, setInitialFormData] = useState<InitialFormData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const data: Record<string, any> = {};
+    searchParams.forEach((value, key) => {
+      if (key === 'dateArrivee' || key === 'dateDepart') {
+        try {
+          data[key] = parseISO(value); // Decode ISO strings back to Dates
+        } catch (e) {
+           console.error(`Error parsing date for key ${key}:`, value, e);
+           data[key] = null; // Handle potential parsing errors
+        }
+      } else if (key === 'nombreVoyageurs' || key === 'nombreEnfants') {
+        data[key] = parseInt(value, 10);
+      } else {
+        data[key] = value;
+      }
+    });
+
+    const result = initialFormSchema.safeParse(data);
+
+    if (result.success) {
+      setInitialFormData(result.data as InitialFormData);
+      setError(null);
+    } else {
+      console.error('URL parameter validation failed:', result.error.flatten());
+      setError('Invalid or missing travel information in URL. Please start again.');
+      setInitialFormData(null);
+      // Optionally redirect or show a more prominent error
+      // router.push('/');
+    }
+  }, [searchParams, router]);
+
+  const handleGoBack = () => {
+    router.push('/');
+  };
+
+  if (error) {
+     return (
+        <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-secondary">
+            <Alert variant="destructive" className="w-[90%] md:w-[600px]">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Error</AlertTitle>
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+         </div>
+     );
+  }
+
+  if (!initialFormData) {
+    // Optional: Show a loading state while parsing params
+    return (
+         <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-secondary">
+             <p>Loading travel details...</p>
+         </div>
+    );
+  }
+
+  return (
+     <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-secondary">
+        <TravelForm initialFormData={initialFormData} onGoBack={handleGoBack} />
+    </div>
+  );
+}
+
+
+export default function TravelDetailsPage() {
+    return (
+        <Suspense fallback={<div className="flex justify-center items-center h-screen">Loading...</div>}>
+             <TravelDetailsContent />
+        </Suspense>
+    );
+}

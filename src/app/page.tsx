@@ -1,38 +1,31 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { InitialFormData } from '@/services/travel-form';
 import InitialForm from '@/components/InitialForm';
-import TravelForm from '@/components/TravelForm';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
-import { initialFormSchema } from '@/lib/form-schemas';
+import { useRouter } from 'next/navigation';
+import { formatISO } from 'date-fns';
 
 export default function Home() {
-  const [initialFormData, setInitialFormData] = useState<InitialFormData | null>(null);
-
-  const { reset } = useForm({
-    resolver: zodResolver(initialFormSchema),
-  });
+  const router = useRouter();
 
   const onSubmitInitialForm = (data: InitialFormData) => {
-    setInitialFormData(data);
-  };
+    const params = new URLSearchParams();
+    Object.entries(data).forEach(([key, value]) => {
+      if (value instanceof Date) {
+        params.append(key, formatISO(value)); // Encode dates as ISO strings
+      } else if (value !== undefined && value !== null) {
+        params.append(key, String(value));
+      }
+    });
 
-  const handleGoBack = () => {
-    setInitialFormData(null);
-    reset();
+    router.push(`/travel-details?${params.toString()}`);
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen py-2">
+    <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-secondary">
       <h1 className="text-2xl font-bold text-primary mb-4">VoyageInfo</h1>
-      {!initialFormData ? (
-        <InitialForm onSubmit={onSubmitInitialForm} />
-      ) : (
-        <TravelForm initialFormData={initialFormData} onGoBack={handleGoBack} />
-      )}
+      <InitialForm onSubmit={onSubmitInitialForm} />
     </div>
   );
 }
-

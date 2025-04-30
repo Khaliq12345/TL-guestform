@@ -1,126 +1,54 @@
+import type { InitialFormData as InitialFormDataType } from '@/lib/form-schemas';
+import type { TravelFormValues } from '@/lib/form-schemas';
 
-/**
- * Represents the data structure for API submission of the travel form.
- */
-export interface TravelFormData {
-  nom: string;
-  prenom: string;
-  referenceVoyage: string;
-  nombreVoyageurs: number;
-  nombreEnfants: number;
-  dateArrivee: string;
-  dateDepart: string;
-  voyageurs: Traveler[];
-  urgence: EmergencyContact;
-  conditions: TermsAndConditions;
-  iamNom: string;
-}
+// Re-exporting the type from form-schemas for potential external use if needed
+export type InitialFormData = InitialFormDataType;
+export type TravelFormData = TravelFormValues;
 
-/**
- * Represents a traveler's information.
- */
-export interface Traveler {
-  id: number;
-  prenom: string;
-  nom: string;
-  civIdx: string;
-  dateNaissance: string;
-  estEnfant: string;
-  email: string;
-  tel: string;
-  adresse: Address;
-  passeport: Passport;
-  assurance: Insurance;
-  remarques: string;
-  gdprConsent: boolean;
-}
-
-/**
- * Represents an address.
- */
-export interface Address {
-  ligne1: string;
-  ligne2: string;
-  codePostal: string;
-  ville: string;
-  pays: string;
-}
-
-/**
- * Represents passport information.
- */
-export interface Passport {
-  numero: string;
-  pays: string;
-  dateDelivrance: string;
-  dateExpiration: string;
-  visa: string;
-}
-
-/**
- * Represents insurance information.
- */
-export interface Insurance {
-  shantiAnnulation: boolean;
-  shantiComplementaire: boolean;
-  shantiMultirisque: boolean;
-  refused: boolean;
-  autre: OtherInsurance;
-}
-
-/**
- * Represents alternative insurance details.
- */
-export interface OtherInsurance {
-  compagnie: string;
-  contrat: string;
-  telephone: string;
-}
-
-/**
- * Represents emergency contact information.
- */
-export interface EmergencyContact {
-  prenom: string;
-  nom: string;
-  email: string;
-  telephone: string;
-}
-
-/**
- * Represents terms and conditions acceptance.
- */
-export interface TermsAndConditions {
-  cgvAcceptees: boolean;
-  contratAccepte: boolean;
-}
-
-/**
- * Represents basic travel information from the initial form.
- */
-export interface InitialFormData {
-  prenom: string;
-  nom: string;
-  referenceVoyage: string;
-  nombreVoyageurs: number;
-  nombreEnfants: number;
-  dateArrivee?: Date;
-  dateDepart?: Date;
-}
 
 /**
  * Submits the travel form data to an external API.
- * @param data The travel form data to submit.
+ * @param data The combined travel form data to submit.
  * @returns A promise that resolves with the API response.
  */
-export async function submitTravelForm(data: TravelFormData): Promise<any> {
-  // TODO: Implement this by calling an API.
-  console.log('Submitting travel form data:', data);
+export async function submitTravelForm(data: TravelFormData & InitialFormData): Promise<any> { // Combine types if needed
+  // TODO: Implement this by calling an external API.
+  console.log('Submitting complete travel form data:', data);
+
+  // Example API call structure (replace with your actual API endpoint and logic)
+  /*
+  try {
+    const response = await fetch('/api/submit-travel', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      throw new Error(`API error: ${response.statusText}`);
+    }
+
+    const result = await response.json();
+    console.log('API Response:', result);
+    return result; // Return the successful API response
+
+  } catch (error) {
+    console.error('Failed to submit travel form:', error);
+    // Return an error structure or re-throw the error
+    return Promise.reject({
+      success: false,
+      message: 'Failed to submit travel form. Please try again later.',
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+  */
 
   // Stubbed data for testing purposes.
+  await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate network delay
   return Promise.resolve({
     success: true,
-    message: 'Travel form submitted successfully!',
+    message: 'Travel form submitted successfully! (Simulated)',
   });
 }
-

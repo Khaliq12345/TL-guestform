@@ -1,7 +1,6 @@
 
 import React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -16,18 +15,16 @@ import {
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { InitialFormData } from '@/services/travel-form';
+import { InitialFormData, initialFormSchema } from '@/lib/form-schemas'; // Import InitialFormData type
 import { useForm } from 'react-hook-form';
-import { initialFormSchema } from '@/lib/form-schemas';
 import { CalendarIcon } from 'lucide-react';
-import { zodResolver } from '@hookform/resolvers/zod'; // Import zodResolver
+import { zodResolver } from '@hookform/resolvers/zod';
 
 interface InitialFormProps {
   onSubmit: (data: InitialFormData) => void;
-  handleInitialSubmit: ReturnType<typeof useForm>['handleSubmit'];
 }
 
-const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, handleInitialSubmit }) => {
+const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
   const form = useForm<InitialFormData>({
     resolver: zodResolver(initialFormSchema),
     defaultValues: {
@@ -47,7 +44,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, handleInitialSubmit
   };
 
   return (
-    <Card className="w-[90%] md:w-[600px]">
+    <Card className="w-[90%] md:w-[600px] shadow-lg rounded-lg">
       <CardHeader>
         <CardTitle>Voyage Information</CardTitle>
         <CardDescription>Enter basic travel details to proceed.</CardDescription>
@@ -106,10 +103,10 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, handleInitialSubmit
                       placeholder="1"
                       min="1"
                       {...field}
-                      value={String(field.value)}
+                      value={field.value} // Keep as number for validation
                       onChange={(e) => {
-                        const value = parseInt(e.target.value);
-                        field.onChange(value);
+                        const value = parseInt(e.target.value, 10);
+                        field.onChange(isNaN(value) ? '' : value); // Pass number or empty string
                       }}
                     />
                   </FormControl>
@@ -129,10 +126,20 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, handleInitialSubmit
                       placeholder="0"
                       min="0"
                       {...field}
-                      value={String(field.value)}
+                      value={field.value} // Keep as number for validation
                       onChange={(e) => {
-                        const value = parseInt(e.target.value);
-                        field.onChange(value);
+                        const value = parseInt(e.target.value, 10);
+                         // Ensure number of children does not exceed total travelers
+                        const totalTravelers = form.getValues('nombreVoyageurs');
+                        if (!isNaN(value) && value >= 0 && value <= totalTravelers) {
+                           field.onChange(value);
+                        } else if (e.target.value === '') {
+                            field.onChange(''); // Allow clearing the field
+                        } else if (!isNaN(value) && value > totalTravelers) {
+                            form.setError('nombreEnfants', { type: 'manual', message: 'Children cannot exceed total travelers.' });
+                         } else {
+                             field.onChange(''); // Handle invalid input like non-numeric
+                         }
                       }}
                     />
                   </FormControl>
@@ -153,7 +160,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, handleInitialSubmit
                           <Button
                             variant={'outline'}
                             className={cn(
-                              'w-[240px] pl-3 text-left font-normal',
+                              'w-full md:w-[240px] pl-3 text-left font-normal',
                               !field.value && 'text-muted-foreground'
                             )}
                           >
@@ -171,7 +178,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, handleInitialSubmit
                           mode="single"
                           selected={field.value}
                           onSelect={field.onChange}
-                          disabled={false}
+                          disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))} // Disable past dates
                           initialFocus
                         />
                       </PopoverContent>
@@ -192,7 +199,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, handleInitialSubmit
                           <Button
                             variant={'outline'}
                             className={cn(
-                              'w-[240px] pl-3 text-left font-normal',
+                              'w-full md:w-[240px] pl-3 text-left font-normal',
                               !field.value && 'text-muted-foreground'
                             )}
                           >
@@ -209,8 +216,20 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, handleInitialSubmit
                         <Calendar
                           mode="single"
                           selected={field.value}
-                          onSelect={field.onChange}
-                          disabled={false}
+                          onSelect={(date) => {
+                             const arrivalDate = form.getValues('dateArrivee');
+                             if (arrivalDate && date && date < arrivalDate) {
+                                form.setError('dateDepart', { type: 'manual', message: 'Departure date must be after arrival date.' });
+                              } else {
+                                 field.onChange(date);
+                                 form.clearErrors('dateDepart');
+                              }
+                          }}
+                          disabled={(date) => {
+                                const arrivalDate = form.getValues('dateArrivee');
+                                return arrivalDate ? date < arrivalDate : date < new Date(new Date().setHours(0, 0, 0, 0));
+                             }
+                          }
                           initialFocus
                         />
                       </PopoverContent>
@@ -221,7 +240,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, handleInitialSubmit
               />
             </div>
 
-            <Button type="submit">Next</Button>
+            <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90">Next</Button>
           </form>
         </Form>
       </CardContent>
