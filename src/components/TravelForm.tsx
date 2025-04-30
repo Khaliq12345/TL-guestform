@@ -219,7 +219,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
       </CardHeader>
       <CardContent className="grid gap-6">
         {/* Order Summary Card */}
-        <Card className="mb-4 bg-secondary rounded-md shadow">
+         <Card className="mb-4 bg-secondary rounded-md shadow">
            <CardHeader>
              <CardTitle>Votre commande</CardTitle>
            </CardHeader>
@@ -265,6 +265,17 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
                      </FormItem>
                    )}
                  />
+                 <div className="text-sm text-muted-foreground space-y-2 mt-4">
+                     <p><strong>ACCESSIBILITÉ</strong><br/>
+                       Nous sommes conscients des besoins spécifiques des personnes à mobilité réduite. Bien que nos voyages ne soient pas de façon systématique accessibles à tous, nous pouvons offrir des possibilités d'adaptation. Nous vous invitions à nous contacter pour en vérifier les détails auprès de nos experts voyages.
+                     </p>
+                     <p><strong>TRANSPORT AÉRIEN</strong><br/>
+                       Merci de prendre connaissance des restrictions imposées pour le transport aérien (produits interdits…) accessibles sur <a href="https://www.ecologie.gouv.fr/articles-reglementes-ou-interdits-en-avion-et-en-helicoptere" target="_blank" rel="noopener noreferrer" className="underline text-primary hover:text-primary/80">https://www.ecologie.gouv.fr/articles-reglementes-ou-interdits-en-avion-et-en-helicoptere</a>
+                     </p>
+                     <p><strong>FORMALITÉS/SANTÉ</strong><br/>
+                       Veuillez prendre connaissance des informations figurant dans notre proposition de voyage pour les ressortissants français. Pour les autres ressortissants, merci de bien vouloir vous renseigner auprès des autorités compétentes (site du gouvernement, ambassades...)
+                     </p>
+                 </div>
                </CardContent>
              </Card>
 
@@ -296,4 +307,3 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
 };
 
 export default TravelForm;
-
