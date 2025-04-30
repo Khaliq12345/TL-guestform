@@ -1,12 +1,12 @@
 'use client';
 
 import React from 'react';
-import { UseFormReturn, Controller } from 'react-hook-form';
+import { UseFormReturn } from 'react-hook-form';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription as CardDescriptionComponent } from '@/components/ui/card'; // Renamed CardDescription import
 import { TravelFormValues } from '@/lib/form-schemas';
 
 interface InsuranceFieldsProps {
@@ -22,7 +22,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
     <Card className="border-border shadow-sm rounded-md">
        <CardHeader className="bg-muted/30 p-3 rounded-t-md">
          <CardTitle className="text-base font-medium">Options d'Assurance</CardTitle>
-         <CardDescription>Sélectionnez une assurance ou fournissez des détails alternatifs si refusée.</CardDescription>
+         <CardDescriptionComponent>Sélectionnez une assurance ou fournissez des détails alternatifs si refusée.</CardDescriptionComponent>
        </CardHeader>
       <CardContent className="p-4 grid gap-4">
         <FormField
@@ -200,9 +200,41 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
                    />
                  </FormControl>
                  <FormMessage />
+                  {/* Added text below textarea */}
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Nous vous remercions de nous transmettre le plus tôt possible toute demande particulière vous concernant (repas spéciaux, confort particulier…).
+                    Toute demande non formulée au préalable ne pourra faire l'objet d'une réclamation;
+                    Shanti Travel vous reviendra pour vous confirmer la faisabilité de vos souhaits.
+                 </p>
                </FormItem>
              )}
            />
+
+         {/* GDPR Data Deletion Checkbox */}
+          <FormField
+            control={form.control}
+            name={`travelers.${index}.gdprConsent`} // Use the correct field name from schema
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4 bg-background">
+                <FormControl>
+                  <Checkbox
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                    aria-labelledby={`gdpr-delete-label-${index}`}
+                  />
+                </FormControl>
+                <div className="space-y-1 leading-none">
+                  <FormLabel id={`gdpr-delete-label-${index}`}>
+                    Veuillez effacer les données liées à mes documents d'identité après la fin du voyage.*
+                  </FormLabel>
+                  <FormDescription>
+                    Si vous ne souhaitez pas que l'ensemble de vos données personnelles soient conservées par notre entreprise, vous pouvez demander la suppression de celles-ci à tout moment, conformément aux lois en vigueur sur la protection des données.
+                  </FormDescription>
+                  <FormMessage />
+                </div>
+              </FormItem>
+            )}
+          />
 
       </CardContent>
     </Card>

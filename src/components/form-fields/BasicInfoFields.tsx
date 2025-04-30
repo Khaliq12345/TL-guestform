@@ -26,7 +26,7 @@ import { CalendarIcon } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox'; // Added import
+// Removed Checkbox import as it's no longer used here
 import { TravelFormValues } from '@/lib/form-schemas';
 
 interface BasicInfoFieldsProps {
@@ -188,30 +188,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
           </FormItem>
         )}
       />
-       <FormField
-        control={form.control}
-        name={`travelers.${index}.gdprConsent`}
-        render={({ field }) => (
-           <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4 md:col-span-2">
-                <FormControl>
-                  <Checkbox
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                     aria-labelledby={`gdpr-label-${index}`}
-                  />
-                </FormControl>
-                <div className="space-y-1 leading-none">
-                  <FormLabel id={`gdpr-label-${index}`}>
-                    Consentement RGPD
-                  </FormLabel>
-                   <p className="text-sm text-muted-foreground">
-                      Je consens au traitement de mes données personnelles conformément au RGPD.
-                    </p>
-                  <FormMessage />
-                </div>
-              </FormItem>
-        )}
-      />
+       {/* Removed GDPR consent checkbox section from here */}
     </div>
   );
 };

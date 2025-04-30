@@ -61,7 +61,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
       },
       remarques: '',
     },
-    gdprConsent: false,
+    gdprConsent: false, // Added default value
   };
 
   // Calculate number of adults
@@ -307,4 +307,3 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
 };
 
 export default TravelForm;
-

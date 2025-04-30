@@ -104,7 +104,7 @@ export const travelerSchema = z.object({
   adresse: addressSchema,
   passeport: passportSchema,
   assurance: insuranceSchema,
-  gdprConsent: z.boolean().default(false).refine(val => val === true, { message: 'Le consentement RGPD est requis.' }), // Ensure consent is given
+  gdprConsent: z.boolean().default(false).refine(val => val === true, { message: 'Veuillez accepter la suppression des données après le voyage.' }), // Ensure consent is given
 });
 
 export const emergencyContactSchema = z.object({
@@ -136,4 +136,3 @@ export type PassportInfo = z.infer<typeof passportSchema>;
 export type InsuranceInfo = z.infer<typeof insuranceSchema>;
 export type EmergencyContactInfo = z.infer<typeof emergencyContactSchema>;
 export type TermsAndConditionsInfo = z.infer<typeof termsAndConditionsSchema>;
-
