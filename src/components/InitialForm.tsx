@@ -33,7 +33,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
     defaultValues: {
       prenom: '',
       nom: '',
-      referenceVoyage: 'REF123',
+      referenceVoyage: '', // Removed default value 'REF123'
       nombreVoyageurs: 1,
       nombreEnfants: 0,
       dateArrivee: undefined,
@@ -88,7 +88,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                 <FormItem>
                   <FormLabel>Référence de réservation*</FormLabel>
                   <FormControl>
-                    <Input placeholder="REF123" {...field} />
+                    <Input placeholder="Référence" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
