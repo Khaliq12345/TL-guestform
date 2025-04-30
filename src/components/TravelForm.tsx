@@ -211,7 +211,9 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
       <CardHeader>
         <CardTitle className="text-primary">Formulaire de Voyage Complet</CardTitle>
         <CardDescription>
-          Fournissez des informations détaillées pour chaque voyageur.
+          NOMS ET PRENOMS COMPLETS DES VOYAGEURS
+          <br />
+          IMPORTANT : LES INFORMATIONS (NOM, PRÉNOM, NATIONALITÉ, DATE DE NAISSANCE) DOIVENT ÊTRE CELLES FIGURANT SUR LE PASSEPORT UTILISÉ POUR REALISER LE VOYAGE.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-6">
