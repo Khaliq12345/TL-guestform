@@ -144,9 +144,9 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
               name={`travelers.${index}.assurance.autre.compagnie`}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Compagnie d'Assurance Alternative</FormLabel>
+                  <FormLabel>Compagnie*</FormLabel>
                   <FormControl>
-                    <Input placeholder="Nom de la compagnie d'assurance" {...field} />
+                    <Input placeholder="Nom de la compagnie" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -157,9 +157,9 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
               name={`travelers.${index}.assurance.autre.contrat`}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>N° de Contrat Assurance Alternative</FormLabel>
+                  <FormLabel>Numéro de contrat*</FormLabel>
                   <FormControl>
-                    <Input placeholder="Numéro de police ou de contrat" {...field} />
+                    <Input placeholder="Numéro de police" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -170,9 +170,9 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
               name={`travelers.${index}.assurance.autre.telephone`}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Téléphone Assurance Alternative</FormLabel>
+                  <FormLabel>Tel.*</FormLabel>
                   <FormControl>
-                    <Input type="tel" placeholder="Numéro de téléphone de contact" {...field} />
+                    <Input type="tel" placeholder="Numéro de téléphone" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
