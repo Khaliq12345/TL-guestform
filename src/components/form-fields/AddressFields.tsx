@@ -25,7 +25,7 @@ const AddressFields: React.FC<AddressFieldsProps> = ({ form, index }) => {
           name={`travelers.${index}.adresse.ligne1`}
           render={({ field }) => (
             <FormItem className="md:col-span-2">
-              <FormLabel>Adresse Ligne 1</FormLabel>
+              <FormLabel>Adresse 1</FormLabel>
               <FormControl>
                 <Input placeholder="Adresse, Boîte postale, nom de l'entreprise, c/o" {...field} />
               </FormControl>
@@ -38,7 +38,7 @@ const AddressFields: React.FC<AddressFieldsProps> = ({ form, index }) => {
           name={`travelers.${index}.adresse.ligne2`}
           render={({ field }) => (
             <FormItem className="md:col-span-2">
-              <FormLabel>Adresse Ligne 2 (Optionnel)</FormLabel>
+              <FormLabel>Adresse 2 (Optionnel)</FormLabel>
               <FormControl>
                 <Input placeholder="Appartement, suite, unité, bâtiment, étage, etc." {...field} />
               </FormControl>
