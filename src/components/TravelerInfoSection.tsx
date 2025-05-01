@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -9,7 +10,7 @@ import BasicInfoFields from './form-fields/BasicInfoFields';
 import AddressFields from './form-fields/AddressFields';
 import PassportFields from './form-fields/PassportFields';
 import InsuranceFields from './form-fields/InsuranceFields';
-import type { TravelFormValues } from '@/lib/form-schemas'; // Import the main form values type
+import type { TravelFormValues, AddressInfo, PassportInfo, InsuranceInfo } from '@/lib/form-schemas'; // Import the main form values type
 import { useToast } from "@/hooks/use-toast"; // Import useToast
 
 interface TravelerInfoSectionProps {
@@ -41,25 +42,38 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
   const copyData = (section: 'adresse' | 'passeport' | 'assurance') => {
      if (index === 0) return; // Cannot copy from self
 
-     console.log(form.getValues(`travelers`));
      const sourceData = form.getValues(`travelers.0.${section}`);
      const sectionName = section === 'adresse' ? 'l\'adresse' : section === 'passeport' ? 'passeport' : 'l\'assurance';
 
      if (sourceData) {
-        // Deep clone source data to avoid potential reference issues if needed, though often direct assignment works
-        const clonedData = JSON.parse(JSON.stringify(sourceData));
-        form.setValue(`travelers.${index}.${section}`, clonedData, { shouldValidate: true, shouldDirty: true });
-        toast({
-            title: "Données copiées",
-            description: `Les informations de ${sectionName} du Voyageur 1 ont été copiées.`,
-        });
-     } else {
-        toast({
-           title: "Erreur de copie",
-           description: `Impossible de trouver les données source pour ${sectionName}. Assurez-vous que le Voyageur 1 a rempli cette section.`,
-           variant: "destructive",
+         // Deep clone source data to avoid potential reference issues
+         let clonedData = JSON.parse(JSON.stringify(sourceData));
+
+         // If copying passport, ensure dates are Date objects
+         if (section === 'passeport') {
+            const passportData = clonedData as PassportInfo; // Type assertion
+             // Convert string dates back to Date objects if they were stringified
+             if (typeof passportData.dateDelivrance === 'string') {
+                 passportData.dateDelivrance = new Date(passportData.dateDelivrance);
+             }
+             if (typeof passportData.dateExpiration === 'string') {
+                passportData.dateExpiration = new Date(passportData.dateExpiration);
+             }
+             clonedData = passportData; // Update clonedData with corrected types
+         }
+
+         form.setValue(`travelers.${index}.${section}`, clonedData as any, { shouldValidate: true, shouldDirty: true }); // Use 'any' for type safety with conditional conversion
+         toast({
+             title: "Données copiées",
+             description: `Les informations de ${sectionName} du Voyageur 1 ont été copiées pour le Voyageur ${index + 1}.`,
          });
-        console.error(`Source data for travelers.0.${section} not found or is empty.`);
+     } else {
+         toast({
+            title: "Erreur de copie",
+            description: `Impossible de trouver les données source pour ${sectionName}. Assurez-vous que le Voyageur 1 a rempli cette section.`,
+            variant: "destructive",
+          });
+         console.error(`Source data for travelers.0.${section} not found or is empty.`);
      }
    };
 
@@ -132,3 +146,5 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
 };
 
 export default TravelerInfoSection;
+
+    
