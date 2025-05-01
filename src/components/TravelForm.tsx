@@ -1,8 +1,8 @@
 
 'use client';
 
-import React, { useState } from 'react'; // Added useState
-import { useForm, FormProvider } from 'react-hook-form';
+import React, { useState } from 'react';
+import { useForm, FormProvider, FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -124,7 +124,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
 
   }, [initialFormData.prenom, initialFormData.nom, form]); // Depend on initial data props
 
-  const handleSubmit = async (values: TravelFormValues) => {
+  const handleValidSubmit = async (values: TravelFormValues) => {
     console.log('Formulaire soumis (prévisualisation) :', values);
 
     // Combine initialFormData with the rest of the form values for submission
@@ -159,6 +159,47 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
     setPreviewHtml(generatedHtml); // Store the HTML for preview
     setShowPreview(true); // Show the preview screen
   };
+
+  const handleInvalidSubmit = (errors: FieldErrors<TravelFormValues>) => {
+      console.error('Validation Errors:', errors);
+      let messages: string[] = [];
+
+      // Function to recursively extract messages
+      function extractMessages(obj: any, path: string = ''): void {
+          if (!obj) return;
+          if (obj.message && typeof obj.message === 'string') {
+               // Make field names more readable in the path
+               const readablePath = path
+                  .replace(/^travelers\.(\d+)/, `Voyageur ${parseInt('$1', 10) + 1}`)
+                  .replace(/urgence\./, 'Contact Urgence ')
+                  .replace(/conditions\./, 'Conditions ')
+                  .replace(/\./g, ' > '); // Replace dots with arrows
+              messages.push(`${readablePath}: ${obj.message}`);
+          } else {
+              Object.keys(obj).forEach(key => {
+                   // Skip internal react-hook-form properties
+                   if (key === 'ref' || key === 'type') return;
+                   const newPath = path ? `${path}.${key}` : key;
+                   extractMessages(obj[key], newPath);
+              });
+           }
+       }
+
+      extractMessages(errors);
+
+      toast({
+        title: 'Erreurs de Validation',
+        description: (
+           <ul className="list-disc pl-5 mt-2">
+             {messages.slice(0, 5).map((msg, i) => <li key={i}>{msg}</li>)}
+             {messages.length > 5 && <li>Et {messages.length - 5} autres erreurs...</li>}
+           </ul>
+         ),
+        variant: 'destructive',
+        duration: 10000 // Increase duration for longer error messages
+      });
+    };
+
 
   const handleConfirmSubmit = async () => {
      if (!webhookPayload) {
@@ -314,7 +355,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
              </Card>
 
             <FormProvider {...form}>
-              <form onSubmit={form.handleSubmit(handleSubmit)} className="grid gap-6">
+              <form onSubmit={form.handleSubmit(handleValidSubmit, handleInvalidSubmit)} className="grid gap-6">
                 {/* Traveler Sections */}
                 {Array.from({ length: nombreVoyageurs }).map((_, index) => (
                   <TravelerInfoSection key={index} index={index} form={form} numberOfTravelers={nombreVoyageurs} />
@@ -374,7 +415,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
                     <Button type="button" variant="ghost" onClick={handleReset}>
                       Réinitialiser
                     </Button>
-                    <Button type="submit" className="bg-accent text-accent-foreground hover:bg-accent/90" disabled={!form.formState.isValid || form.formState.isSubmitting}>
+                    <Button type="submit" className="bg-accent text-accent-foreground hover:bg-accent/90">
                       {form.formState.isSubmitting ? 'Traitement...' : 'Prévisualiser et Soumettre'}
                     </Button>
                   </div>
@@ -389,5 +430,3 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
 };
 
 export default TravelForm;
-
-    
