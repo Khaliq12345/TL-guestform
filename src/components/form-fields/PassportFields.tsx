@@ -1,8 +1,7 @@
-
 'use client';
 
 import React from 'react';
-import { UseFormReturn } from 'react-hook-form';
+import type { UseFormReturn } from 'react-hook-form';
 import {
   FormControl,
   FormField,
@@ -14,12 +13,12 @@ import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
+import { format, isValid, parseISO } from 'date-fns';
 import { fr } from 'date-fns/locale'; // Import French locale
 import { CalendarIcon } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { TravelFormValues } from '@/lib/form-schemas';
+import type { TravelFormValues } from '@/lib/form-schemas';
 
 interface PassportFieldsProps {
   form: UseFormReturn<TravelFormValues>;
@@ -27,7 +26,29 @@ interface PassportFieldsProps {
 }
 
 const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
-    const issueDate = form.watch(`travelers.${index}.passeport.dateDelivrance`); // Watch issue date
+    // Watch the issue date field
+    const watchedIssueDate = form.watch(`travelers.${index}.passeport.dateDelivrance`);
+
+    // Helper function to get a valid Date object or null
+    const getValidDate = (dateInput: Date | string | undefined | null): Date | null => {
+        if (dateInput instanceof Date && isValid(dateInput)) {
+            return dateInput;
+        }
+        if (typeof dateInput === 'string') {
+            const parsed = parseISO(dateInput); // Use parseISO for strings, assuming ISO format from backend/storage
+            if (isValid(parsed)) {
+                return parsed;
+            }
+            // Fallback for non-ISO strings if necessary, e.g., new Date(dateInput)
+             const directParsed = new Date(dateInput);
+             if (isValid(directParsed)) {
+                 return directParsed;
+             }
+        }
+        return null;
+    };
+
+    const issueDate = getValidDate(watchedIssueDate); // Get a valid Date object or null
 
   return (
     <Card className="border-border shadow-sm rounded-md">
@@ -78,8 +99,8 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
                         !field.value && 'text-muted-foreground'
                       )}
                     >
-                      {field.value ? (
-                        format(field.value, 'PPP', { locale: fr })
+                      {getValidDate(field.value) ? ( // Check if current value is valid date before formatting
+                        format(getValidDate(field.value)!, 'PPP', { locale: fr })
                       ) : (
                         <span>Choisir une date de délivrance</span>
                       )}
@@ -90,8 +111,11 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
                 <PopoverContent className="w-auto p-0" align="start">
                   <Calendar
                     mode="single"
-                    selected={field.value}
-                    onSelect={field.onChange}
+                    selected={getValidDate(field.value) ?? undefined} // Use valid date or undefined
+                    onSelect={(date) => {
+                        field.onChange(date);
+                        form.trigger(`travelers.${index}.passeport.dateExpiration`); // Trigger validation for expiry date
+                    }}
                     captionLayout="dropdown-buttons"
                     fromYear={new Date().getFullYear() - 15} // Allow passports issued up to 15 years ago
                     toYear={new Date().getFullYear()}
@@ -120,10 +144,10 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
                         'w-full pl-3 text-left font-normal',
                         !field.value && 'text-muted-foreground'
                       )}
-                      disabled={!issueDate} // Disable if issue date is not set
+                      disabled={!issueDate} // Disable if issue date is not set or invalid
                     >
-                      {field.value ? (
-                        format(field.value, 'PPP', { locale: fr })
+                      {getValidDate(field.value) ? ( // Check if current value is valid date before formatting
+                        format(getValidDate(field.value)!, 'PPP', { locale: fr })
                       ) : (
                         <span>Choisir une date d'expiration</span>
                       )}
@@ -134,19 +158,23 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
                 <PopoverContent className="w-auto p-0" align="start">
                    <Calendar
                       mode="single"
-                      selected={field.value}
+                      selected={getValidDate(field.value) ?? undefined} // Use valid date or undefined
                        onSelect={(date) => {
+                         // Ensure issueDate is valid before comparing
                          if (issueDate && date && date <= issueDate) {
-                            form.setError(`travelers.${index}.passeport.dateExpiration`, { type: 'manual', message: 'L\'expiration doit être après la date de délivrance.' });
-                          } else {
-                             field.onChange(date);
-                             form.clearErrors(`travelers.${index}.passeport.dateExpiration`);
-                          }
+                           // Set field value but let Zod handle the error display
+                           field.onChange(date);
+                         } else {
+                           field.onChange(date);
+                           form.clearErrors(`travelers.${index}.passeport.dateExpiration`);
+                         }
                        }}
                        captionLayout="dropdown-buttons"
+                       // Use issueDate's year if valid, otherwise current year as fallback start
                        fromYear={issueDate ? issueDate.getFullYear() : new Date().getFullYear()}
                        toYear={new Date().getFullYear() + 15} // Allow expiration up to 15 years in future
-                       disabled={(date) => issueDate ? date <= issueDate : date <= new Date()} // Must expire after issue date (or today if no issue date)
+                       // Disable dates on or before the issueDate (if valid), or today otherwise
+                       disabled={(date) => issueDate ? date <= issueDate : date <= new Date(new Date().setHours(0,0,0,0))}
                        initialFocus
                        locale={fr} // Use French locale for calendar
                    />
@@ -175,4 +203,3 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
 };
 
 export default PassportFields;
-
