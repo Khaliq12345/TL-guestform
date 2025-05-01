@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { UseFormReturn } from 'react-hook-form';
+import type { UseFormReturn } from 'react-hook-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Copy, Eye, EyeOff } from 'lucide-react'; // Import icons
@@ -9,7 +9,8 @@ import BasicInfoFields from './form-fields/BasicInfoFields';
 import AddressFields from './form-fields/AddressFields';
 import PassportFields from './form-fields/PassportFields';
 import InsuranceFields from './form-fields/InsuranceFields';
-import { TravelFormValues, TravelerInfo } from '@/lib/form-schemas'; // Import the main form values type
+import type { TravelFormValues } from '@/lib/form-schemas'; // Import the main form values type
+import { useToast } from "@/hooks/use-toast"; // Import useToast
 
 interface TravelerInfoSectionProps {
   index: number;
@@ -21,7 +22,7 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
   const [showAddress, setShowAddress] = useState(index === 0); // Show first traveler's address by default
   const [showPassport, setShowPassport] = useState(index === 0); // Show first traveler's passport by default
   const [showInsurance, setShowInsurance] = useState(index === 0); // Show first traveler's insurance by default
-
+  const { toast } = useToast(); // Initialize toast
 
   const toggleSectionVisibility = (section: 'address' | 'passport' | 'insurance') => {
     switch (section) {
@@ -41,8 +42,23 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
      if (index === 0) return; // Cannot copy from self
 
      const sourceData = form.getValues(`travelers.0.${section}`);
+     const sectionName = section === 'address' ? 'l\'adresse' : section === 'passport' ? 'passeport' : 'l\'assurance';
+
      if (sourceData) {
-        form.setValue(`travelers.${index}.${section}`, sourceData as any, { shouldValidate: true, shouldDirty: true });
+        // Deep clone source data to avoid potential reference issues if needed, though often direct assignment works
+        const clonedData = JSON.parse(JSON.stringify(sourceData));
+        form.setValue(`travelers.${index}.${section}`, clonedData, { shouldValidate: true, shouldDirty: true });
+        toast({
+            title: "Données copiées",
+            description: `Les informations de ${sectionName} du Voyageur 1 ont été copiées.`,
+        });
+     } else {
+        toast({
+           title: "Erreur de copie",
+           description: `Impossible de trouver les données source pour ${sectionName}. Assurez-vous que le Voyageur 1 a rempli cette section.`,
+           variant: "destructive",
+         });
+        console.error(`Source data for travelers.0.${section} not found or is empty.`);
      }
    };
 
@@ -61,7 +77,7 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
 
         {/* Address Section Toggle & Fields */}
         <div className="space-y-4 border-t pt-4 mt-4">
-           <div className="flex justify-between items-center">
+           <div className="flex justify-between items-center flex-wrap gap-2"> {/* Added flex-wrap and gap */}
             <Button type="button" variant="ghost" size="sm" onClick={() => toggleSectionVisibility('address')} className="flex items-center gap-2 text-primary hover:text-primary/80">
               {showAddress ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               {showAddress ? 'Masquer l\'adresse' : 'Afficher l\'adresse'}
@@ -78,7 +94,7 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
 
         {/* Passport Section Toggle & Fields */}
         <div className="space-y-4 border-t pt-4">
-           <div className="flex justify-between items-center">
+           <div className="flex justify-between items-center flex-wrap gap-2"> {/* Added flex-wrap and gap */}
              <Button type="button" variant="ghost" size="sm" onClick={() => toggleSectionVisibility('passport')} className="flex items-center gap-2 text-primary hover:text-primary/80">
                {showPassport ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                {showPassport ? 'Masquer le Passeport' : 'Afficher le Passeport'}
@@ -95,7 +111,7 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
 
         {/* Insurance Section Toggle & Fields */}
         <div className="space-y-4 border-t pt-4">
-           <div className="flex justify-between items-center">
+           <div className="flex justify-between items-center flex-wrap gap-2"> {/* Added flex-wrap and gap */}
             <Button type="button" variant="ghost" size="sm" onClick={() => toggleSectionVisibility('insurance')} className="flex items-center gap-2 text-primary hover:text-primary/80">
               {showInsurance ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               {showInsurance ? 'Masquer l\'Assurance' : 'Afficher l\'Assurance'}
