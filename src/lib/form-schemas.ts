@@ -49,7 +49,7 @@ export type InitialFormData = z.infer<typeof initialFormSchema>;
 export const addressSchema = z.object({
     ligne1: z.string().min(2, { message: 'L\'adresse ligne 1 doit contenir au moins 2 caractères.' }),
     ligne2: z.string().optional(),
-    codePostal: z.string().min(5, { message: 'Le code postal doit contenir au moins 5 caractères.' }),
+    codePostal: z.string().min(1, { message: 'Le code postal est requis.' }), // Removed length validation, kept required
     ville: z.string().min(2, { message: 'La ville doit contenir au moins 2 caractères.' }),
     pays: z.string().min(2, { message: 'Le pays doit contenir au moins 2 caractères.' }),
 });
@@ -86,10 +86,9 @@ export const insuranceSchema = z.object({
     }
     return true; // Otherwise, no specific requirement based on 'refused'
   }, {
-    message: "Si l'assurance est refusée, veuillez fournir les détails de l'assurance alternative (Compagnie, Contrat, Téléphone).",
-    // You might want to refine the path based on which field is missing,
-    // but a general message might suffice. Targeting 'autre' or a specific subfield.
-    path: ["autre.compagnie"], // Example path, adjust as needed
+    message: "Si l'assurance est refusée, veuillez fournir les détails de l'assurance alternative (Compagnie*, Contrat*, Tel.*).",
+    // Target a more general path or specific fields based on which one is missing
+    path: ["autre.compagnie"], // Example path, can be refined
 });
 
 

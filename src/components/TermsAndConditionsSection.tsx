@@ -34,7 +34,7 @@ const TermsAndConditionsSection: React.FC<TermsAndConditionsSectionProps> = ({ f
                </FormControl>
                <div className="space-y-1 leading-none">
                  <FormLabel id={`terms-label-${field.name}`}>
-                   Je déclare avoir pris connaissance des conditions générales de vente consultables en <a href="/terms" target="_blank" className="underline text-primary hover:text-primary/80">« cliquant ici »</a> et les accepter sans réserve.*
+                   Je déclare avoir pris connaissance des conditions générales de vente consultables en <a href="https://www.shantitravel.com/fr/conditions-generales-de-vente" target="_blank" className="underline text-primary hover:text-primary/80">« cliquant ici »</a> et les accepter sans réserve.*
                  </FormLabel>
                  {/* Description removed */}
                  <FormMessage />

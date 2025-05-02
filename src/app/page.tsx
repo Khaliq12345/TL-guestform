@@ -63,7 +63,7 @@ export default function Home() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen py-6 bg-secondary">
        {/* Shanti Travel Logo */}
-       <div className="mb-8">
+       <div>
          <Image
             src="https://shanti-strapi-uploads.s3.eu-central-1.amazonaws.com/SHANTI_2_1_788f935331.png" // Placeholder image URL
             alt="Shanti Travel Logo"
@@ -74,14 +74,12 @@ export default function Home() {
          />
        </div>
 
-      <h1 className="text-2xl font-bold text-primary mb-6">VoyageInfo</h1>
       {!generatedUrl ? (
         <InitialForm onSubmit={onSubmitInitialForm} />
       ) : (
         <Card className="w-[90%] md:w-[600px] shadow-lg rounded-lg">
            <CardHeader>
-             <CardTitle>Lien de voyage généré</CardTitle>
-             <CardDescription>Utilisez ce lien pour accéder au formulaire complet, ou copiez-le pour partager/enregistrer.</CardDescription>
+             <CardTitle>Formulaire guest</CardTitle>
            </CardHeader>
            <CardContent className="grid gap-4">
               <div className="space-y-2">

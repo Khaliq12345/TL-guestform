@@ -17,6 +17,7 @@ interface WebhookPayload {
  * @returns A promise that resolves with the webhook response.
  */
 async function sendToWebhook(payload: WebhookPayload): Promise<any> {
+  console.log(payload.htmlContent,"==")
   // TODO: Replace with your actual webhook URL. Consider storing it in environment variables.
   const webhookUrl = process.env.NEXT_PUBLIC_WEBHOOK_URL || 'YOUR_WEBHOOK_URL_HERE'; // Replace or use env var
 
@@ -39,6 +40,7 @@ async function sendToWebhook(payload: WebhookPayload): Promise<any> {
       },
       body: JSON.stringify(payload),
     });
+
 
     if (!response.ok) {
       // Attempt to read the error response body for more details

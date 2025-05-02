@@ -55,7 +55,7 @@ function TravelDetailsContent() {
      return (
         <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-secondary">
             {/* Shanti Travel Logo */}
-             <div className="mb-8 mt-6">
+             <div >
                <Image
                   src="https://shanti-strapi-uploads.s3.eu-central-1.amazonaws.com/SHANTI_2_1_788f935331.png" // Placeholder image URL
                   alt="Shanti Travel Logo"
@@ -79,7 +79,7 @@ function TravelDetailsContent() {
     return (
          <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-secondary">
              {/* Shanti Travel Logo */}
-              <div className="mb-8">
+              <div >
                 <Image
                    src="https://shanti-strapi-uploads.s3.eu-central-1.amazonaws.com/SHANTI_2_1_788f935331.png" // Placeholder image URL
                    alt="Shanti Travel Logo"
@@ -97,7 +97,7 @@ function TravelDetailsContent() {
   return (
      <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-secondary">
         {/* Shanti Travel Logo */}
-         <div className="mb-8 mt-6">
+        <div>
            <Image
               src="https://shanti-strapi-uploads.s3.eu-central-1.amazonaws.com/SHANTI_2_1_788f935331.png" // Placeholder image URL
               alt="Shanti Travel Logo"
