@@ -12,6 +12,7 @@ import PassportFields from './form-fields/PassportFields';
 import InsuranceFields from './form-fields/InsuranceFields';
 import type { TravelFormValues, AddressInfo, PassportInfo, InsuranceInfo } from '@/lib/form-schemas'; // Import the main form values type
 import { useToast } from "@/hooks/use-toast"; // Import useToast
+import { cn } from '@/lib/utils';
 
 interface TravelerInfoSectionProps {
   index: number;
@@ -93,7 +94,15 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
         {/* Address Section Toggle & Fields */}
         <div className="space-y-4 border-t pt-4 mt-4">
            <div className="flex justify-between items-center flex-wrap gap-2"> {/* Added flex-wrap and gap */}
-            <Button type="button" variant="ghost" size="sm" onClick={() => toggleSectionVisibility('adresse')} className="flex items-center gap-2 text-primary hover:text-primary/80">
+            <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => toggleSectionVisibility('adresse')}
+                className={cn(
+                    "flex items-center gap-2 text-primary hover:bg-primary/10 hover:text-primary" // Adjusted hover styles
+                )}
+             >
               {showAddress ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               {showAddress ? 'Masquer l\'adresse' : 'Afficher l\'adresse'}
             </Button>
@@ -110,7 +119,15 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
         {/* Passport Section Toggle & Fields */}
         <div className="space-y-4 border-t pt-4">
            <div className="flex justify-between items-center flex-wrap gap-2"> {/* Added flex-wrap and gap */}
-             <Button type="button" variant="ghost" size="sm" onClick={() => toggleSectionVisibility('passeport')} className="flex items-center gap-2 text-primary hover:text-primary/80">
+             <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => toggleSectionVisibility('passeport')}
+                className={cn(
+                    "flex items-center gap-2 text-primary hover:bg-primary/10 hover:text-primary" // Adjusted hover styles
+                 )}
+              >
                {showPassport ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                {showPassport ? 'Masquer le Passeport' : 'Afficher le Passeport'}
              </Button>
@@ -127,7 +144,15 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
         {/* Insurance Section Toggle & Fields */}
         <div className="space-y-4 border-t pt-4">
            <div className="flex justify-between items-center flex-wrap gap-2"> {/* Added flex-wrap and gap */}
-            <Button type="button" variant="ghost" size="sm" onClick={() => toggleSectionVisibility('assurance')} className="flex items-center gap-2 text-primary hover:text-primary/80">
+            <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => toggleSectionVisibility('assurance')}
+                 className={cn(
+                    "flex items-center gap-2 text-primary hover:bg-primary/10 hover:text-primary" // Adjusted hover styles
+                 )}
+              >
               {showInsurance ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               {showInsurance ? 'Masquer l\'Assurance' : 'Afficher l\'Assurance'}
             </Button>
@@ -146,5 +171,3 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
 };
 
 export default TravelerInfoSection;
-
-    
