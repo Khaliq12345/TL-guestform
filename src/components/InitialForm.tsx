@@ -172,7 +172,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                             )}
                           >
                             {field.value ? (
-                              format(field.value, 'PPP', { locale: fr })
+                              format(field.value, 'PPP', { locale: fr }) // Use French locale for formatting
                             ) : (
                               <span>Choisir une date</span>
                             )}
@@ -191,7 +191,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                           }}
                           disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))} // Disable past dates
                           initialFocus
-                          locale={fr} // Use French locale for calendar
+                          locale={fr} // Use French locale for calendar UI
                         />
                       </PopoverContent>
                     </Popover>
@@ -216,7 +216,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                             )}
                           >
                             {field.value ? (
-                              format(field.value, 'PPP', { locale: fr })
+                              format(field.value, 'PPP', { locale: fr }) // Use French locale for formatting
                             ) : (
                               <span>Choisir une date</span>
                             )}
@@ -246,7 +246,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                              }
                           }
                           initialFocus
-                          locale={fr} // Use French locale for calendar
+                          locale={fr} // Use French locale for calendar UI
                         />
                       </PopoverContent>
                     </Popover>

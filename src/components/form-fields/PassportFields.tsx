@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -100,7 +101,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
                       )}
                     >
                       {getValidDate(field.value) ? ( // Check if current value is valid date before formatting
-                        format(getValidDate(field.value)!, 'PPP', { locale: fr })
+                        format(getValidDate(field.value)!, 'PPP', { locale: fr }) // Use French locale for formatting
                       ) : (
                         <span>Choisir une date de délivrance</span>
                       )}
@@ -121,7 +122,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
                     toYear={new Date().getFullYear()}
                     disabled={(date) => date > new Date()} // Cannot be issued in the future
                     initialFocus
-                    locale={fr} // Use French locale for calendar
+                    locale={fr} // Use French locale for calendar UI
                   />
                 </PopoverContent>
               </Popover>
@@ -147,7 +148,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
                       disabled={!issueDate} // Disable if issue date is not set or invalid
                     >
                       {getValidDate(field.value) ? ( // Check if current value is valid date before formatting
-                        format(getValidDate(field.value)!, 'PPP', { locale: fr })
+                        format(getValidDate(field.value)!, 'PPP', { locale: fr }) // Use French locale for formatting
                       ) : (
                         <span>Choisir une date d'expiration</span>
                       )}
@@ -176,7 +177,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
                        // Disable dates on or before the issueDate (if valid), or today otherwise
                        disabled={(date) => issueDate ? date <= issueDate : date <= new Date(new Date().setHours(0,0,0,0))}
                        initialFocus
-                       locale={fr} // Use French locale for calendar
+                       locale={fr} // Use French locale for calendar UI
                    />
                 </PopoverContent>
               </Popover>

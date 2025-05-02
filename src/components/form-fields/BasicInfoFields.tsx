@@ -27,7 +27,7 @@ import { CalendarIcon } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
-// Removed Checkbox import as it's no longer used here
+import { Checkbox } from '@/components/ui/checkbox'; // Keep Checkbox for GDPR
 import { TravelFormValues } from '@/lib/form-schemas';
 
 interface BasicInfoFieldsProps {
@@ -103,7 +103,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
                     )}
                   >
                     {field.value ? (
-                      format(field.value, 'PPP', { locale: fr })
+                      format(field.value, 'PPP', { locale: fr }) // Use French locale for formatting
                     ) : (
                       <span>Choisir une date</span>
                     )}
@@ -121,7 +121,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
                   toYear={new Date().getFullYear()}
                   disabled={(date) => date > new Date()} // Disable future dates
                   initialFocus
-                  locale={fr} // Use French locale for calendar
+                  locale={fr} // Use French locale for calendar UI
                 />
               </PopoverContent>
             </Popover>
@@ -189,7 +189,8 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
           </FormItem>
         )}
       />
-       {/* Removed GDPR consent checkbox section from here */}
+
+       {/* GDPR Consent - Moved to InsuranceFields */}
     </div>
   );
 };
