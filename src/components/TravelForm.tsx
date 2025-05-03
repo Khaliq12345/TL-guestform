@@ -242,51 +242,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
    };
 
 
-  const handleCancel = () => {
-    onGoBack(); // Use the provided handler to go back to the initial form/page
-    toast({
-      title: 'Formulaire Annulé',
-      description: 'Vous avez annulé le formulaire de voyage.',
-      variant: 'destructive'
-    });
-  };
-
-  const handleReset = () => {
-    // Reset with recalculated default values including preselected age categories
-     const recalculatedDefaultTravelers = Array.from({ length: nombreVoyageurs }, (_, index) => {
-        const isAdult = index < numAdults;
-        const travelerData = {
-          ...defaultTraveler,
-          estEnfant: isAdult ? 'adult' : 'child',
-        };
-        if (index === 0) {
-          return { ...travelerData, prenom: prenom || '', nom: nom || '', estEnfant: 'adult' };
-        }
-        return travelerData;
-      });
-
-      form.reset({
-        travelers: recalculatedDefaultTravelers,
-         urgence: {
-           prenom: '',
-           nom: '',
-           email: '',
-           telephone: '',
-         },
-         conditions: {
-           cgvAcceptees: false,
-           contratAccepte: false,
-         },
-         iamNom: `${initialFormData.prenom || ''} ${initialFormData.nom || ''}`, // Re-apply signature
-       });
-
-    toast({
-      title: "Formulaire Réinitialisé",
-      description: "Tous les champs ont été remis à leurs valeurs par défaut.",
-      variant: 'default'
-    });
-  };
-
+  // Removed handleCancel and handleReset as buttons are removed
 
   return (
     <Card className="w-[90%] md:w-[900px] shadow-xl rounded-lg my-6">
@@ -404,21 +360,11 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
                 <TermsAndConditionsSection form={form} />
 
                 {/* Action Buttons */}
-                <div className="flex flex-col sm:flex-row justify-between items-center mt-6 pt-4 border-t border-border gap-4 sm:gap-0">
-                  <Button variant="outline" onClick={onGoBack} type="button">
-                    Retour
+                <div className="flex flex-col sm:flex-row justify-end items-center mt-6 pt-4 border-t border-border gap-4 sm:gap-0">
+                  {/* Removed Retour, Annuler, Réinitialiser buttons */}
+                  <Button type="submit" className="bg-accent text-accent-foreground hover:bg-accent/90">
+                    {form.formState.isSubmitting ? 'Traitement...' : 'Prévisualiser et Soumettre'}
                   </Button>
-                  <div className="flex flex-wrap gap-2">
-                    <Button variant="destructive" onClick={handleCancel} type="button">
-                      Annuler
-                    </Button>
-                    <Button type="button" variant="ghost" onClick={handleReset}>
-                      Réinitialiser
-                    </Button>
-                    <Button type="submit" className="bg-accent text-accent-foreground hover:bg-accent/90">
-                      {form.formState.isSubmitting ? 'Traitement...' : 'Prévisualiser et Soumettre'}
-                    </Button>
-                  </div>
                 </div>
               </form>
             </FormProvider>
