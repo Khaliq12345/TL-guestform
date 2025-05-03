@@ -279,8 +279,8 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
                     </Button>
                     <Button
                       onClick={handleConfirmSubmit}
-                      className="bg-accent text-accent-foreground hover:bg-accent/90"
                       disabled={isSubmitting}
+                      variant="default" // Ensure primary variant is used
                     >
                        {isSubmitting ? (
                          <>
@@ -362,7 +362,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
                 {/* Action Buttons */}
                 <div className="flex flex-col sm:flex-row justify-end items-center mt-6 pt-4 border-t border-border gap-4 sm:gap-0">
                   {/* Removed Retour, Annuler, Réinitialiser buttons */}
-                  <Button type="submit" className="bg-accent text-accent-foreground hover:bg-accent/90">
+                  <Button type="submit" variant="default" > {/* Ensure primary variant */}
                     {form.formState.isSubmitting ? 'Traitement...' : 'Prévisualiser et Soumettre'}
                   </Button>
                 </div>
