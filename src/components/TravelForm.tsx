@@ -14,7 +14,7 @@ import TravelerInfoSection from './TravelerInfoSection';
 import EmergencyContactSection from './EmergencyContactSection';
 import TermsAndConditionsSection from './TermsAndConditionsSection';
 import SignatureSection from './SignatureSection'; // Import the new SignatureSection
-import OrderSummaryCard from './OrderSummaryCard'; // Import the new OrderSummaryCard
+import OrderSummaryCard from './OrderSummaryCard'; // Correct import path
 import { submitTravelForm } from '@/services/travel-form'; // Updated import if needed
 import { generateTravelFormHtml } from '@/lib/html-generator'; // Import HTML generator
 import { useRouter } from 'next/navigation'; // Import useRouter
@@ -258,20 +258,6 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
      } finally {
         setIsSubmitting(false); // Hide loading state
      }
-   };
-
-  const handleCancel = () => {
-     // Go back to the initial form page (home page)
-     router.push('/');
-   };
-
-   const handleReset = () => {
-     // Reset the form to its default values (might need adjustments based on how defaults are structured)
-     form.reset();
-     // Re-apply initial data for the first traveler and signature
-     form.setValue('travelers.0.prenom', initialFormData.prenom || '');
-     form.setValue('travelers.0.nom', initialFormData.nom || '');
-     form.setValue('iamNom', `${initialFormData.prenom || ''} ${initialFormData.nom || ''}`);
    };
 
 
