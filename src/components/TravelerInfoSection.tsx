@@ -84,7 +84,7 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
       <CardHeader className="bg-muted/50 p-4 rounded-t-lg">
         <CardTitle className="text-lg font-semibold">Voyageur {index + 1}</CardTitle>
         <CardDescription>
-          Entrez les détails pour le voyageur {index + 1}. {index === 0 ? '(Voyageur principal)' : ''}
+          Entrez les détails pour le voyageur {index + 1}.
         </CardDescription>
       </CardHeader>
       <CardContent className="p-6 grid gap-6">
