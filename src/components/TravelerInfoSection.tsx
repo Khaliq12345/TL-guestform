@@ -82,9 +82,9 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
   return (
     <Card key={index} className="mb-6 border border-border shadow-md rounded-lg">
       <CardHeader className="bg-muted/50 p-4 rounded-t-lg">
-        <CardTitle className="text-lg font-semibold">Voyageur {index + 1}</CardTitle> {/* Already sentence case */}
+        <CardTitle className="text-lg font-semibold">Voyageur {index + 1}</CardTitle>
         <CardDescription>
-          Entrez les détails pour le voyageur {index + 1}. {index === 0 ? '(Réservataire principal)' : ''}
+          Entrez les détails pour le voyageur {index + 1}. {index === 0 ? '(Voyageur principal)' : ''}
         </CardDescription>
       </CardHeader>
       <CardContent className="p-6 grid gap-6">
@@ -102,18 +102,20 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
                 className={cn(
                     "flex items-center gap-2 text-primary hover:bg-primary/10 hover:text-primary"
                 )}
+                aria-expanded={showAddress} // Add aria-expanded
+                aria-controls={`address-fields-${index}`} // Add aria-controls
              >
               {showAddress ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              {showAddress ? 'Masquer l\'adresse' : 'Afficher l\'adresse'} {/* Already sentence case */}
+              {showAddress ? 'Masquer l\'adresse' : 'Afficher l\'adresse'}
             </Button>
              {index > 0 && numberOfTravelers > 1 && (
                <Button type="button" variant="secondary" size="sm" onClick={() => copyData('adresse')} className="flex items-center gap-2">
                  <Copy className="h-4 w-4" />
-                 Copier l'adresse du voyageur 1 {/* Updated to sentence case */}
+                 Copier l'adresse du voyageur 1
                </Button>
              )}
            </div>
-           {showAddress && <AddressFields form={form} index={index} />}
+           {showAddress && <div id={`address-fields-${index}`}><AddressFields form={form} index={index} /></div>}
         </div>
 
         {/* Passport Section Toggle & Fields */}
@@ -127,18 +129,20 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
                 className={cn(
                     "flex items-center gap-2 text-primary hover:bg-primary/10 hover:text-primary"
                  )}
+                 aria-expanded={showPassport} // Add aria-expanded
+                 aria-controls={`passport-fields-${index}`} // Add aria-controls
               >
                {showPassport ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-               {showPassport ? 'Masquer le passeport' : 'Afficher le passeport'} {/* Updated to sentence case */}
+               {showPassport ? 'Masquer le passeport' : 'Afficher le passeport'}
              </Button>
              {index > 0 && numberOfTravelers > 1 && (
                 <Button type="button" variant="secondary" size="sm" onClick={() => copyData('passeport')} className="flex items-center gap-2">
                   <Copy className="h-4 w-4" />
-                  Copier le passeport du voyageur 1 {/* Updated to sentence case */}
+                  Copier le passeport du voyageur 1
                 </Button>
               )}
            </div>
-           {showPassport && <PassportFields form={form} index={index} />}
+           {showPassport && <div id={`passport-fields-${index}`}><PassportFields form={form} index={index} /></div>}
         </div>
 
         {/* Insurance Section Toggle & Fields */}
@@ -152,18 +156,20 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
                  className={cn(
                     "flex items-center gap-2 text-primary hover:bg-primary/10 hover:text-primary"
                  )}
+                 aria-expanded={showInsurance} // Add aria-expanded
+                 aria-controls={`insurance-fields-${index}`} // Add aria-controls
               >
               {showInsurance ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              {showInsurance ? 'Masquer l\'assurance' : 'Afficher l\'assurance'} {/* Updated to sentence case */}
+              {showInsurance ? 'Masquer l\'assurance' : 'Afficher l\'assurance'}
             </Button>
              {index > 0 && numberOfTravelers > 1 && (
                <Button type="button" variant="secondary" size="sm" onClick={() => copyData('assurance')} className="flex items-center gap-2">
                  <Copy className="h-4 w-4" />
-                 Copier l'assurance du voyageur 1 {/* Updated to sentence case */}
+                 Copier l'assurance du voyageur 1
                </Button>
              )}
            </div>
-           {showInsurance && <InsuranceFields form={form} index={index} />}
+           {showInsurance && <div id={`insurance-fields-${index}`}><InsuranceFields form={form} index={index} /></div>}
         </div>
       </CardContent>
     </Card>

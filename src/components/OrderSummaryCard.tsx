@@ -38,11 +38,11 @@ const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({ initialFormData }) 
   return (
     <Card className="mb-6 border border-border shadow-md rounded-lg">
       <CardHeader className="bg-muted/50 p-4 rounded-t-lg">
-        <CardTitle className="text-lg font-semibold">Votre commande</CardTitle> {/* Already sentence case */}
+        <CardTitle className="text-lg font-semibold">Votre commande</CardTitle>
       </CardHeader>
       <CardContent className="p-6 grid gap-2 text-sm">
         <p>
-          <strong>{prenom} {nom}</strong>
+          <strong>Voyageur principal :</strong> {prenom} {nom}
         </p>
         <p>
           <strong>Référence de réservation :</strong> {referenceVoyage}

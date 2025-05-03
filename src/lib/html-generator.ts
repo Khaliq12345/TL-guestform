@@ -35,14 +35,14 @@ const formatDate = (date: Date | string | undefined, formatStr = 'PPP'): string 
 
 const generateTravelerHtml = (traveler: TravelerInfo, index: number): string => `
   <div class="traveler-section">
-    <h2>Voyageur ${index + 1} ${index === 0 ? '(réservataire principal)' : ''}</h2> {/* Updated to sentence case */}
+    <h2>Voyageur ${index + 1} ${index === 0 ? '(Voyageur principal)' : ''}</h2>
     <p><strong>Nom :</strong> ${escapeHtml(traveler.prenom)} ${escapeHtml(traveler.nom)}</p>
     <p><strong>Civilité :</strong> ${traveler.civIdx === '1' ? 'M.' : 'Mme.'}</p>
-    <p><strong>Date de naissance :</strong> ${formatDate(traveler.dateNaissance)}</p> {/* Updated to sentence case */}
+    <p><strong>Date de naissance :</strong> ${formatDate(traveler.dateNaissance)}</p>
     <p><strong>Catégorie d'âge :</strong> ${traveler.estEnfant === 'child' ? 'Enfant' : 'Adulte'}</p>
     <p><strong>Email :</strong> ${escapeHtml(traveler.email)}</p>
     <p><strong>Téléphone :</strong> ${escapeHtml(traveler.tel)}</p>
-    <p><strong>Consentement suppression données RGPD :</strong> ${formatBoolean(traveler.assurance.gdprConsent)}</p> {/* Corrected path */}
+    <p><strong>Consentement suppression données RGPD :</strong> ${formatBoolean(traveler.assurance.gdprConsent)}</p>
 
     <h3>Adresse</h3>
     <p>${escapeHtml(traveler.adresse.ligne1)}</p>
@@ -52,24 +52,24 @@ const generateTravelerHtml = (traveler: TravelerInfo, index: number): string => 
 
     <h3>Passeport</h3>
     <p><strong>Numéro :</strong> ${escapeHtml(traveler.passeport.numero)}</p>
-    <p><strong>Pays émetteur :</strong> ${escapeHtml(traveler.passeport.pays)}</p> {/* Updated to sentence case */}
-    <p><strong>Date de délivrance :</strong> ${formatDate(traveler.passeport.dateDelivrance)}</p> {/* Updated to sentence case */}
-    <p><strong>Date d'expiration :</strong> ${formatDate(traveler.passeport.dateExpiration)}</p> {/* Updated to sentence case */}
+    <p><strong>Pays émetteur :</strong> ${escapeHtml(traveler.passeport.pays)}</p>
+    <p><strong>Date de délivrance :</strong> ${formatDate(traveler.passeport.dateDelivrance)}</p>
+    <p><strong>Date d'expiration :</strong> ${formatDate(traveler.passeport.dateExpiration)}</p>
     ${traveler.passeport.visa ? `<p><strong>Visa :</strong> ${escapeHtml(traveler.passeport.visa)}</p>` : ''}
 
     <h3>Assurance</h3>
     <p><strong>Annulation :</strong> ${formatBoolean(traveler.assurance.shantiAnnulation)}</p>
     <p><strong>Complémentaire :</strong> ${formatBoolean(traveler.assurance.shantiComplementaire)}</p>
     <p><strong>Multirisque :</strong> ${formatBoolean(traveler.assurance.shantiMultirisque)}</p>
-    <p><strong>Assurance proposée refusée :</strong> ${formatBoolean(traveler.assurance.refused)}</p> {/* Updated to sentence case */}
+    <p><strong>Assurance proposée refusée :</strong> ${formatBoolean(traveler.assurance.refused)}</p>
     ${traveler.assurance.refused && traveler.assurance.autre ? `
-      <h4>Détails assurance alternative</h4> {/* Updated to sentence case */}
+      <h4>Détails assurance alternative</h4>
       <p><strong>Compagnie :</strong> ${escapeHtml(traveler.assurance.autre.compagnie)}</p>
       <p><strong>Contrat :</strong> ${escapeHtml(traveler.assurance.autre.contrat)}</p>
       <p><strong>Téléphone :</strong> ${escapeHtml(traveler.assurance.autre.telephone)}</p>
     ` : ''}
      ${traveler.assurance.remarques ? `
-        <h4>Remarques et demandes particulières</h4> {/* Updated to sentence case */}
+        <h4>Remarques et demandes particulières</h4>
         <p>${escapeHtml(traveler.assurance.remarques)}</p>
      ` : ''}
   </div>
@@ -106,16 +106,16 @@ export function generateTravelFormHtml(data: CombinedTravelData): string {
     <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>Confirmation de réservation de voyage</title> {/* Updated to sentence case */}
+      <title>Confirmation de réservation de voyage</title>
       <style>${css}</style>
     </head>
     <body>
       <div class="container">
-        <h1>Récapitulatif de la réservation</h1> {/* Updated to sentence case */}
+        <h1>Récapitulatif de la réservation</h1>
 
         <div class="section order-summary">
-          <h2>Récapitulatif de la commande</h2> {/* Already sentence case */}
-          <p><strong>Réservataire principal :</strong> ${escapeHtml(data.prenom)} ${escapeHtml(data.nom)}</p>
+          <h2>Récapitulatif de la commande</h2>
+          <p><strong>Voyageur principal :</strong> ${escapeHtml(data.prenom)} ${escapeHtml(data.nom)}</p>
           <p><strong>Référence de réservation :</strong> ${escapeHtml(data.referenceVoyage)}</p>
           <p><strong>Nombre total de voyageurs :</strong> ${escapeHtml(data.nombreVoyageurs)} (dont ${escapeHtml(data.nombreEnfants || 0)} enfants)</p>
           <p><strong>Date d'arrivée :</strong> ${formatDate(data.dateArrivee)}</p>
@@ -123,26 +123,26 @@ export function generateTravelFormHtml(data: CombinedTravelData): string {
         </div>
 
         <div class="section travelers">
-          <h1>Détails des voyageurs</h1> {/* Updated to sentence case */}
+          <h1>Détails des voyageurs</h1>
           ${data.travelers.map((traveler, index) => generateTravelerHtml(traveler, index)).join('')}
         </div>
 
         <div class="section emergency-contact">
-          <h2>Contact d'urgence</h2> {/* Updated to sentence case */}
+          <h2>Contact d'urgence</h2>
           <p><strong>Nom :</strong> ${escapeHtml(data.urgence.prenom)} ${escapeHtml(data.urgence.nom)}</p>
           <p><strong>Email :</strong> ${escapeHtml(data.urgence.email)}</p>
           <p><strong>Téléphone :</strong> ${escapeHtml(data.urgence.telephone)}</p>
         </div>
 
         <div class="section terms">
-          <h2>Acceptation des termes et conditions</h2> {/* Updated to sentence case */}
-          <p><strong>Conditions générales acceptées :</strong> ${formatBoolean(data.conditions.cgvAcceptees)}</p> {/* Updated to sentence case */}
-          <p><strong>Contrat accepté :</strong> ${formatBoolean(data.conditions.contratAccepte)}</p> {/* Already sentence case */}
+          <h2>Acceptation des termes et conditions</h2>
+          <p><strong>Conditions générales acceptées :</strong> ${formatBoolean(data.conditions.cgvAcceptees)}</p>
+          <p><strong>Contrat accepté :</strong> ${formatBoolean(data.conditions.contratAccepte)}</p>
         </div>
 
         <div class="signature">
-          <p><strong>Signé par :</strong> ${escapeHtml(data.iamNom)}</p> {/* Updated to sentence case */}
-          <p><strong>Date de soumission :</strong> ${formatDate(new Date(), 'PPP p')}</p> {/* Already sentence case */}
+          <p><strong>Signé par :</strong> ${escapeHtml(data.iamNom)}</p>
+          <p><strong>Date de soumission :</strong> ${formatDate(new Date(), 'PPP p')}</p>
         </div>
 
       </div>
