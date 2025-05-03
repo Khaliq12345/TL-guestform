@@ -207,7 +207,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
       extractMessages(errors);
 
       toast({
-        title: 'Erreurs de Validation',
+        title: 'Erreurs de validation', // Updated to sentence case
         description: (
            <ul className="list-disc pl-5 mt-2">
              {messages.slice(0, 5).map((msg, i) => <li key={i}>{msg}</li>)}
@@ -237,7 +237,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
          const result = await submitTravelForm(webhookPayload);
          console.log("Résultat du Webhook:", result);
          toast({
-             title: 'Formulaire Soumis',
+             title: 'Formulaire soumis', // Updated to sentence case
              description: result.message || 'Vos informations de voyage ont été soumises avec succès.',
              variant: 'default',
          });
@@ -251,7 +251,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
      } catch (error: any) {
          console.error("Erreur de Soumission:", error);
          toast({
-             title: 'Échec de la Soumission',
+             title: 'Échec de la soumission', // Updated to sentence case
              description: error.message || 'Une erreur s\'est produite lors de la soumission de votre formulaire. Veuillez réessayer.',
              variant: 'destructive',
          });
@@ -264,8 +264,8 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
   return (
     <Card className="w-[90%] md:w-[900px] shadow-xl rounded-lg my-6">
       <CardHeader>
-        <CardTitle className="text-foreground"> {/* Use standard foreground for title */}
-           {showPreview ? 'Prévisualisation du Document' : 'Formulaire de Voyage Complet'}
+        <CardTitle className="text-foreground">
+           {showPreview ? 'Prévisualisation du document' : 'Formulaire de voyage complet'} {/* Updated to sentence case */}
         </CardTitle>
          {!showPreview && (
             <CardDescription>
@@ -292,7 +292,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
                 {/* Preview Action Buttons */}
                  <div className="flex flex-col sm:flex-row justify-between items-center mt-6 pt-4 border-t border-border gap-4 sm:gap-0">
                     <Button variant="outline" onClick={() => setShowPreview(false)} disabled={isSubmitting}>
-                       Retour à la Modification
+                       Retour à la modification
                     </Button>
                     <Button
                       onClick={handleConfirmSubmit}
@@ -305,7 +305,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
                            Soumission...
                          </>
                        ) : (
-                         'Confirmer et Soumettre'
+                         'Confirmer et soumettre' // Updated to sentence case
                        )}
                      </Button>
                  </div>
@@ -333,9 +333,8 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
 
                 {/* Action Buttons */}
                 <div className="flex flex-col sm:flex-row justify-end items-center mt-6 pt-4 border-t border-border gap-4">
-                   {/* Removed Cancel, Reset, Go Back buttons */}
-                   <Button type="submit" variant="default"> {/* Ensure primary variant */}
-                       {form.formState.isSubmitting ? 'Traitement...' : 'Prévisualiser et Soumettre'}
+                   <Button type="submit" variant="default">
+                       {form.formState.isSubmitting ? 'Traitement...' : 'Prévisualiser et soumettre'} {/* Updated to sentence case */}
                     </Button>
                  </div>
               </form>

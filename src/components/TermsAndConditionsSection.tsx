@@ -16,7 +16,7 @@ const TermsAndConditionsSection: React.FC<TermsAndConditionsSectionProps> = ({ f
   return (
     <Card className="mb-6 border border-border shadow-md rounded-lg">
       <CardHeader className="bg-muted/50 p-4 rounded-t-lg">
-        <CardTitle className="text-lg font-semibold">Conditions générales de vente</CardTitle>
+        <CardTitle className="text-lg font-semibold">Conditions générales de vente</CardTitle> {/* Already sentence case */}
         {/* <CardDescription>Veuillez accepter les termes ci-dessous.</CardDescription> */}
       </CardHeader>
       <CardContent className="p-6 grid gap-4">

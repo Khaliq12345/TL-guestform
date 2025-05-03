@@ -44,7 +44,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
         name={`travelers.${index}.prenom`}
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Prénom*</FormLabel>
+            <FormLabel>Prénom*</FormLabel> {/* Already sentence case */}
             <FormControl>
               <Input placeholder="Prénom" {...field} />
             </FormControl>
@@ -57,7 +57,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
         name={`travelers.${index}.nom`}
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Nom*</FormLabel>
+            <FormLabel>Nom*</FormLabel> {/* Already sentence case */}
             <FormControl>
               <Input placeholder="Nom" {...field} />
             </FormControl>
@@ -70,7 +70,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
         name={`travelers.${index}.civIdx`}
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Civilité*</FormLabel>
+            <FormLabel>Civilité*</FormLabel> {/* Already sentence case */}
             <Select onValueChange={field.onChange} defaultValue={field.value || '1'}>
               <FormControl>
                 <SelectTrigger>
@@ -91,7 +91,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
         name={`travelers.${index}.dateNaissance`}
         render={({ field }) => (
           <FormItem className="flex flex-col">
-            <FormLabel>Date de Naissance*</FormLabel>
+            <FormLabel>Date de naissance*</FormLabel> {/* Updated to sentence case */}
             <Popover>
               <PopoverTrigger asChild>
                 <FormControl>
@@ -134,7 +134,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
          name={`travelers.${index}.estEnfant`}
          render={({ field }) => (
            <FormItem className="space-y-3">
-             <FormLabel>Catégorie d'âge*</FormLabel>
+             <FormLabel>Catégorie d'âge*</FormLabel> {/* Already sentence case */}
              <FormControl>
                <RadioGroup
                  onValueChange={field.onChange}
@@ -168,7 +168,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
         name={`travelers.${index}.email`}
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Email*</FormLabel>
+            <FormLabel>Email*</FormLabel> {/* Already sentence case */}
             <FormControl>
               <Input type="email" placeholder="email@exemple.com" {...field} />
             </FormControl>
@@ -181,7 +181,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
         name={`travelers.${index}.tel`}
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Numéro de Téléphone*</FormLabel>
+            <FormLabel>Numéro de téléphone*</FormLabel> {/* Updated to sentence case */}
             <FormControl>
               <Input type="tel" placeholder="+33 1 23 45 67 89" {...field} />
             </FormControl>
@@ -196,4 +196,3 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
 };
 
 export default BasicInfoFields;
-

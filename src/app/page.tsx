@@ -66,12 +66,12 @@ export default function Home() {
        {/* Shanti Travel Logo */}
        <div className="mb-8">
          <Image
-            src="https://shanti-strapi-uploads.s3.eu-central-1.amazonaws.com/SHANTI_2_1_788f935331.png" // Placeholder image URL
+            src="https://shanti-strapi-uploads.s3.eu-central-1.amazonaws.com/SHANTI_2_1_788f935331.png"
             alt="Shanti Travel Logo"
             width={200}
             height={50}
-            data-ai-hint="shanti travel logo" // Hint for image generation
-            priority // Load the logo quickly
+            data-ai-hint="shanti travel logo"
+            priority
          />
        </div>
 
@@ -80,12 +80,12 @@ export default function Home() {
       ) : (
         <Card className="w-[90%] md:w-[600px] shadow-lg rounded-lg">
            <CardHeader>
-             <CardTitle>Lien Guest</CardTitle>
+             <CardTitle>Lien guest</CardTitle> {/* Updated to sentence case */}
              <CardDescription>Partagez ce lien avec les voyageurs ou accédez directement au formulaire détaillé.</CardDescription>
            </CardHeader>
            <CardContent className="grid gap-4">
               <div className="space-y-2">
-                <Label htmlFor="generated-url">URL Générée</Label>
+                <Label htmlFor="generated-url">URL générée</Label> {/* Updated to sentence case */}
                 <div className="flex gap-2">
                    <Input id="generated-url" type="text" value={generatedUrl} readOnly className="flex-grow" />
                    <Button variant="outline" size="icon" onClick={copyToClipboard} aria-label="Copier l'URL">
@@ -93,7 +93,7 @@ export default function Home() {
                    </Button>
                  </div>
               </div>
-               <Button onClick={proceedToDetails} className="w-full"> {/* Use default primary variant */}
+               <Button onClick={proceedToDetails} className="w-full">
                  Accéder au formulaire détaillé
                </Button>
                <Button variant="outline" onClick={() => setGeneratedUrl(null)} className="w-full">

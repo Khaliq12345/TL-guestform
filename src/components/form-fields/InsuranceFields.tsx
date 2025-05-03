@@ -22,7 +22,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
   return (
     <Card className="border-border shadow-sm rounded-md">
        <CardHeader className="bg-muted/30 p-3 rounded-t-md">
-         <CardTitle className="text-base font-medium">Options d'Assurance</CardTitle>
+         <CardTitle className="text-base font-medium">Options d'assurance</CardTitle> {/* Updated to sentence case */}
          <CardDescriptionComponent>Sélectionnez une assurance ou fournissez des détails alternatifs si refusée.</CardDescriptionComponent>
        </CardHeader>
       <CardContent className="p-4 grid gap-4">
@@ -32,7 +32,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
           render={({ field }) => (
             <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm bg-background">
               <div className="space-y-0.5">
-                <FormLabel className="text-sm">Assurance Annulation</FormLabel>
+                <FormLabel className="text-sm">Assurance annulation</FormLabel> {/* Updated to sentence case */}
                 <FormDescription>
                   Couvre les frais en cas d'annulation.
                 </FormDescription>
@@ -59,7 +59,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
           render={({ field }) => (
              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm bg-background">
                <div className="space-y-0.5">
-                 <FormLabel className="text-sm">Assurance Complémentaire</FormLabel>
+                 <FormLabel className="text-sm">Assurance complémentaire</FormLabel> {/* Updated to sentence case */}
                  <FormDescription>
                    Couverture additionnelle pour votre voyage.
                  </FormDescription>
@@ -85,7 +85,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
           render={({ field }) => (
              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm bg-background">
                <div className="space-y-0.5">
-                 <FormLabel className="text-sm">Assurance Multirisque</FormLabel>
+                 <FormLabel className="text-sm">Assurance multirisque</FormLabel> {/* Updated to sentence case */}
                  <FormDescription>
                    Couverture complète pour divers risques.
                  </FormDescription>
@@ -111,7 +111,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
           render={({ field }) => (
             <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm bg-background">
               <div className="space-y-0.5">
-                <FormLabel className="text-sm">Refuser l'Assurance Proposée</FormLabel>
+                <FormLabel className="text-sm">Refuser l'assurance proposée</FormLabel> {/* Updated to sentence case */}
                 <FormDescription>
                   Sélectionnez si vous avez une assurance alternative.
                 </FormDescription>
@@ -145,7 +145,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
               name={`travelers.${index}.assurance.autre.compagnie`}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Compagnie*</FormLabel>
+                  <FormLabel>Compagnie*</FormLabel> {/* Already sentence case */}
                   <FormControl>
                     <Input placeholder="Nom de la compagnie" {...field} />
                   </FormControl>
@@ -158,7 +158,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
               name={`travelers.${index}.assurance.autre.contrat`}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Numéro de contrat*</FormLabel>
+                  <FormLabel>Numéro de contrat*</FormLabel> {/* Already sentence case */}
                   <FormControl>
                     <Input placeholder="Numéro de police" {...field} />
                   </FormControl>
@@ -171,7 +171,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
               name={`travelers.${index}.assurance.autre.telephone`}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Tel.*</FormLabel>
+                  <FormLabel>Tel.*</FormLabel> {/* Already sentence case */}
                   <FormControl>
                     <Input type="tel" placeholder="Numéro de téléphone" {...field} />
                   </FormControl>
@@ -188,7 +188,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
              name={`travelers.${index}.assurance.remarques`} // Adjusted name to be under assurance for grouping
              render={({ field }) => (
                <FormItem className="mt-4">
-                 <FormLabel>Remarques et Demandes Particulières</FormLabel>
+                 <FormLabel>Remarques et demandes particulières</FormLabel> {/* Updated to sentence case */}
                   <FormDescription>
                       (ex: repas, confort, allergies, conditions médicales)
                   </FormDescription>
@@ -243,4 +243,3 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
 };
 
 export default InsuranceFields;
-

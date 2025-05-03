@@ -16,12 +16,12 @@ const SignatureSection: React.FC<SignatureSectionProps> = ({ form }) => {
   return (
     <Card className="mb-6 border border-border shadow-md rounded-lg">
       <CardHeader className="bg-muted/50 p-4 rounded-t-lg">
-        <CardTitle className="text-lg font-semibold">Signature</CardTitle>
+        <CardTitle className="text-lg font-semibold">Signature</CardTitle> {/* Already sentence case */}
       </CardHeader>
       <CardContent className="p-6 space-y-4">
         <div className="text-sm text-muted-foreground space-y-2 mb-4">
             <p><strong>ACCESSIBILITÉ</strong><br/>
-              Nous sommes conscients des besoins spécifiques des personnes à mobilité réduite. Bien que nos voyages ne soient pas de façon systématique accessibles à tous, nous pouvons offrir des possibilités d'adaptation. Nous vous invitions à nous contacter pour en vérifier les détails auprès de nos experts voyages.
+              Nous sommes conscients des besoins spécifiques des personnes à mobilité réduite. Bien que nos voyages ne soient pas de façon systématique accessibles à tous, nous pouvons offrir des possibilités d'adaptation. Nous vous invititions à nous contacter pour en vérifier les détails auprès de nos experts voyages.
             </p>
             <p><strong>TRANSPORT AÉRIEN</strong><br/>
               Merci de prendre connaissance des restrictions imposées pour le transport aérien (produits interdits…) accessibles sur <a href="https://www.ecologie.gouv.fr/articles-reglementes-ou-interdits-en-avion-et-en-helicoptere" target="_blank" rel="noopener noreferrer" className="underline text-primary hover:text-primary/80">https://www.ecologie.gouv.fr/articles-reglementes-ou-interdits-en-avion-et-en-helicoptere</a>
@@ -38,7 +38,7 @@ const SignatureSection: React.FC<SignatureSectionProps> = ({ form }) => {
           name="iamNom"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Prénom Nom*</FormLabel>
+              <FormLabel>Prénom Nom*</FormLabel> {/* Already sentence case */}
               <FormControl>
                 <Input placeholder="Entrez votre nom complet comme signature" {...field} className="border-input focus:border-primary ring-offset-background focus:ring-primary" />
               </FormControl>

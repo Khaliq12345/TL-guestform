@@ -65,13 +65,13 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
 
          form.setValue(`travelers.${index}.${section}`, clonedData as any, { shouldValidate: true, shouldDirty: true }); // Use 'any' for type safety with conditional conversion
          toast({
-             title: "Données copiées",
-             description: `Les informations de ${sectionName} du Voyageur 1 ont été copiées pour le Voyageur ${index + 1}.`,
+             title: "Données copiées", // Updated to sentence case
+             description: `Les informations de ${sectionName} du voyageur 1 ont été copiées pour le voyageur ${index + 1}.`,
          });
      } else {
          toast({
-            title: "Erreur de copie",
-            description: `Impossible de trouver les données source pour ${sectionName}. Assurez-vous que le Voyageur 1 a rempli cette section.`,
+            title: "Erreur de copie", // Updated to sentence case
+            description: `Impossible de trouver les données source pour ${sectionName}. Assurez-vous que le voyageur 1 a rempli cette section.`,
             variant: "destructive",
           });
          console.error(`Source data for travelers.0.${section} not found or is empty.`);
@@ -82,7 +82,7 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
   return (
     <Card key={index} className="mb-6 border border-border shadow-md rounded-lg">
       <CardHeader className="bg-muted/50 p-4 rounded-t-lg">
-        <CardTitle className="text-lg font-semibold">Voyageur {index + 1}</CardTitle>
+        <CardTitle className="text-lg font-semibold">Voyageur {index + 1}</CardTitle> {/* Already sentence case */}
         <CardDescription>
           Entrez les détails pour le voyageur {index + 1}. {index === 0 ? '(Réservataire principal)' : ''}
         </CardDescription>
@@ -100,16 +100,16 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
                 size="sm"
                 onClick={() => toggleSectionVisibility('adresse')}
                 className={cn(
-                    "flex items-center gap-2 text-primary hover:bg-primary/10 hover:text-primary" // Adjusted hover styles
+                    "flex items-center gap-2 text-primary hover:bg-primary/10 hover:text-primary"
                 )}
              >
               {showAddress ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              {showAddress ? 'Masquer l\'adresse' : 'Afficher l\'adresse'}
+              {showAddress ? 'Masquer l\'adresse' : 'Afficher l\'adresse'} {/* Already sentence case */}
             </Button>
              {index > 0 && numberOfTravelers > 1 && (
                <Button type="button" variant="secondary" size="sm" onClick={() => copyData('adresse')} className="flex items-center gap-2">
                  <Copy className="h-4 w-4" />
-                 Copier l'adresse du Voyageur 1
+                 Copier l'adresse du voyageur 1 {/* Updated to sentence case */}
                </Button>
              )}
            </div>
@@ -125,16 +125,16 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
                 size="sm"
                 onClick={() => toggleSectionVisibility('passeport')}
                 className={cn(
-                    "flex items-center gap-2 text-primary hover:bg-primary/10 hover:text-primary" // Adjusted hover styles
+                    "flex items-center gap-2 text-primary hover:bg-primary/10 hover:text-primary"
                  )}
               >
                {showPassport ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-               {showPassport ? 'Masquer le Passeport' : 'Afficher le Passeport'}
+               {showPassport ? 'Masquer le passeport' : 'Afficher le passeport'} {/* Updated to sentence case */}
              </Button>
              {index > 0 && numberOfTravelers > 1 && (
                 <Button type="button" variant="secondary" size="sm" onClick={() => copyData('passeport')} className="flex items-center gap-2">
                   <Copy className="h-4 w-4" />
-                  Copier le Passeport du Voyageur 1
+                  Copier le passeport du voyageur 1 {/* Updated to sentence case */}
                 </Button>
               )}
            </div>
@@ -150,16 +150,16 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
                 size="sm"
                 onClick={() => toggleSectionVisibility('assurance')}
                  className={cn(
-                    "flex items-center gap-2 text-primary hover:bg-primary/10 hover:text-primary" // Adjusted hover styles
+                    "flex items-center gap-2 text-primary hover:bg-primary/10 hover:text-primary"
                  )}
               >
               {showInsurance ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              {showInsurance ? 'Masquer l\'Assurance' : 'Afficher l\'Assurance'}
+              {showInsurance ? 'Masquer l\'assurance' : 'Afficher l\'assurance'} {/* Updated to sentence case */}
             </Button>
              {index > 0 && numberOfTravelers > 1 && (
                <Button type="button" variant="secondary" size="sm" onClick={() => copyData('assurance')} className="flex items-center gap-2">
                  <Copy className="h-4 w-4" />
-                 Copier l'Assurance du Voyageur 1
+                 Copier l'assurance du voyageur 1 {/* Updated to sentence case */}
                </Button>
              )}
            </div>

@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'VoyageInfo', // Title remains the same
-  description: 'Formulaire de réservation de voyage en plusieurs étapes', // Translated description
+  title: 'Voyage info', // Updated to sentence case
+  description: 'Formulaire de réservation de voyage en plusieurs étapes', // Already sentence case
 };
 
 export default function RootLayout({

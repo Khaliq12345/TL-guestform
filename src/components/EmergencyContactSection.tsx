@@ -16,7 +16,7 @@ const EmergencyContactSection: React.FC<EmergencyContactSectionProps> = ({ form 
   return (
     <Card className="mb-6 border border-border shadow-md rounded-lg">
       <CardHeader className="bg-muted/50 p-4 rounded-t-lg">
-        <CardTitle className="text-lg font-semibold">Contact d'Urgence</CardTitle>
+        <CardTitle className="text-lg font-semibold">Contact d'urgence</CardTitle> {/* Updated to sentence case */}
         <CardDescription>Personne à contacter en cas d'urgence pendant le voyage.</CardDescription>
       </CardHeader>
       <CardContent className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -25,7 +25,7 @@ const EmergencyContactSection: React.FC<EmergencyContactSectionProps> = ({ form 
           name="urgence.prenom"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Prénom*</FormLabel>
+              <FormLabel>Prénom*</FormLabel> {/* Already sentence case */}
               <FormControl>
                 <Input placeholder="Prénom du contact d'urgence" {...field} />
               </FormControl>
@@ -38,7 +38,7 @@ const EmergencyContactSection: React.FC<EmergencyContactSectionProps> = ({ form 
           name="urgence.nom"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Nom*</FormLabel>
+              <FormLabel>Nom*</FormLabel> {/* Already sentence case */}
               <FormControl>
                 <Input placeholder="Nom du contact d'urgence" {...field} />
               </FormControl>
@@ -51,7 +51,7 @@ const EmergencyContactSection: React.FC<EmergencyContactSectionProps> = ({ form 
           name="urgence.email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Adresse Email*</FormLabel>
+              <FormLabel>Adresse email*</FormLabel> {/* Updated to sentence case */}
               <FormControl>
                 <Input type="email" placeholder="contact.urgence@exemple.com" {...field} />
               </FormControl>
@@ -64,7 +64,7 @@ const EmergencyContactSection: React.FC<EmergencyContactSectionProps> = ({ form 
           name="urgence.telephone"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Numéro de Téléphone 24/7*</FormLabel>
+              <FormLabel>Numéro de téléphone 24/7*</FormLabel> {/* Updated to sentence case */}
               <FormControl>
                 <Input type="tel" placeholder="Numéro de téléphone joignable" {...field} />
               </FormControl>
@@ -78,4 +78,3 @@ const EmergencyContactSection: React.FC<EmergencyContactSectionProps> = ({ form 
 };
 
 export default EmergencyContactSection;
-

@@ -33,7 +33,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
     defaultValues: {
       prenom: '',
       nom: '',
-      referenceVoyage: '', // Removed default value 'REF123'
+      referenceVoyage: '',
       nombreVoyageurs: 1,
       nombreEnfants: 0,
       dateArrivee: undefined,
@@ -49,7 +49,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
   return (
     <Card className="w-[90%] md:w-[600px] shadow-lg rounded-lg">
       <CardHeader>
-        <CardTitle>Informations de Voyage</CardTitle>
+        <CardTitle>Informations de voyage</CardTitle> {/* Updated to sentence case */}
         <CardDescription>Entrez les détails de base du voyage pour continuer.</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
@@ -60,7 +60,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               name="prenom"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Prénom*</FormLabel>
+                  <FormLabel>Prénom*</FormLabel> {/* Already sentence case */}
                   <FormControl>
                     <Input placeholder="Prénom" {...field} />
                   </FormControl>
@@ -73,7 +73,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               name="nom"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nom*</FormLabel>
+                  <FormLabel>Nom*</FormLabel> {/* Already sentence case */}
                   <FormControl>
                     <Input placeholder="Nom" {...field} />
                   </FormControl>
@@ -86,7 +86,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               name="referenceVoyage"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Référence de réservation*</FormLabel>
+                  <FormLabel>Référence de réservation*</FormLabel> {/* Updated to sentence case */}
                   <FormControl>
                     <Input placeholder="Référence" {...field} />
                   </FormControl>
@@ -99,7 +99,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               name="nombreVoyageurs"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nombre de Voyageurs*</FormLabel>
+                  <FormLabel>Nombre de voyageurs*</FormLabel> {/* Updated to sentence case */}
                   <FormControl>
                     <Input
                       type="number"
@@ -124,7 +124,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               name="nombreEnfants"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nombre d'Enfants*</FormLabel>
+                  <FormLabel>Nombre d'enfants*</FormLabel> {/* Updated to sentence case */}
                   <FormControl>
                     <Input
                       type="number"
@@ -160,7 +160,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                 name="dateArrivee"
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
-                    <FormLabel>Date d'Arrivée*</FormLabel>
+                    <FormLabel>Date d'arrivée*</FormLabel> {/* Updated to sentence case */}
                     <Popover>
                       <PopoverTrigger asChild>
                         <FormControl>
@@ -204,7 +204,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                 name="dateDepart"
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
-                    <FormLabel>Date de Départ*</FormLabel>
+                    <FormLabel>Date de départ*</FormLabel> {/* Updated to sentence case */}
                     <Popover>
                       <PopoverTrigger asChild>
                         <FormControl>
@@ -256,7 +256,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               />
             </div>
 
-            <Button type="submit" className="w-full"> {/* Use default primary variant */}
+            <Button type="submit" className="w-full">
               Suivant
             </Button>
           </form>

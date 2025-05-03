@@ -57,17 +57,17 @@ function TravelDetailsContent() {
             {/* Shanti Travel Logo */}
              <div >
                <Image
-                  src="https://shanti-strapi-uploads.s3.eu-central-1.amazonaws.com/SHANTI_2_1_788f935331.png" // Placeholder image URL
+                  src="https://shanti-strapi-uploads.s3.eu-central-1.amazonaws.com/SHANTI_2_1_788f935331.png"
                   alt="Shanti Travel Logo"
                   width={200}
                   height={50}
-                  data-ai-hint="shanti travel logo" // Hint for image generation
-                  priority // Load the logo quickly
+                  data-ai-hint="shanti travel logo"
+                  priority
                />
              </div>
             <Alert variant="destructive" className="w-[90%] md:w-[600px]">
               <AlertCircle className="h-4 w-4" />
-              <AlertTitle>Erreur</AlertTitle>
+              <AlertTitle>Erreur</AlertTitle> {/* Already sentence case */}
               <AlertDescription>{error}</AlertDescription>
             </Alert>
          </div>
@@ -81,15 +81,15 @@ function TravelDetailsContent() {
              {/* Shanti Travel Logo */}
               <div >
                 <Image
-                   src="https://shanti-strapi-uploads.s3.eu-central-1.amazonaws.com/SHANTI_2_1_788f935331.png" // Placeholder image URL
+                   src="https://shanti-strapi-uploads.s3.eu-central-1.amazonaws.com/SHANTI_2_1_788f935331.png"
                    alt="Shanti Travel Logo"
                    width={200}
                    height={50}
-                   data-ai-hint="shanti travel logo" // Hint for image generation
-                   priority // Load the logo quickly
+                   data-ai-hint="shanti travel logo"
+                   priority
                 />
               </div>
-             <p>Chargement des détails du voyage...</p>
+             <p>Chargement des détails du voyage...</p> {/* Already sentence case */}
          </div>
     );
   }
@@ -99,12 +99,12 @@ function TravelDetailsContent() {
         {/* Shanti Travel Logo */}
         <div>
            <Image
-              src="https://shanti-strapi-uploads.s3.eu-central-1.amazonaws.com/SHANTI_2_1_788f935331.png" // Placeholder image URL
+              src="https://shanti-strapi-uploads.s3.eu-central-1.amazonaws.com/SHANTI_2_1_788f935331.png"
               alt="Shanti Travel Logo"
               width={200}
               height={50}
-              data-ai-hint="shanti travel logo" // Hint for image generation
-              priority // Load the logo quickly
+              data-ai-hint="shanti travel logo"
+              priority
            />
          </div>
         <TravelForm initialFormData={initialFormData} onGoBack={handleGoBack} />
