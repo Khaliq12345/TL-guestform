@@ -13,8 +13,8 @@ import { InitialFormData, travelFormSchema, TravelFormValues, TravelerInfo } fro
 import TravelerInfoSection from './TravelerInfoSection';
 import EmergencyContactSection from './EmergencyContactSection';
 import TermsAndConditionsSection from './TermsAndConditionsSection';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from './ui/form';
-import { Input } from './ui/input';
+import SignatureSection from './SignatureSection'; // Import the new SignatureSection
+import OrderSummaryCard from './OrderSummaryCard'; // Import the new OrderSummaryCard
 import { submitTravelForm } from '@/services/travel-form'; // Updated import if needed
 import { generateTravelFormHtml } from '@/lib/html-generator'; // Import HTML generator
 import { useRouter } from 'next/navigation'; // Import useRouter
@@ -32,7 +32,7 @@ interface WebhookPayload {
 }
 
 const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) => {
-  const { nombreVoyageurs, prenom, nom, referenceVoyage, dateArrivee, dateDepart, nombreEnfants } = initialFormData;
+  const { nombreVoyageurs, nombreEnfants } = initialFormData;
   const { toast } = useToast();
   const router = useRouter(); // Initialize router
 
@@ -93,7 +93,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
     };
     if (index === 0) {
       // First traveler is always the lead booker (adult) and gets pre-filled names
-      return { ...travelerData, prenom: prenom || '', nom: nom || '', estEnfant: 'adult' };
+      return { ...travelerData, prenom: initialFormData.prenom || '', nom: initialFormData.nom || '', estEnfant: 'adult' };
     }
     return travelerData;
   });
@@ -128,22 +128,41 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
     console.log('Formulaire soumis (prévisualisation) :', values);
 
     // Combine initialFormData with the rest of the form values for submission
-    const submissionData = {
-      ...initialFormData, // Spread the initial data received from props
-      ...values, // Spread the data collected in this form
-      // Convert dates back to ISO strings for API/Webhook if necessary
-      dateArrivee: initialFormData.dateArrivee ? format(initialFormData.dateArrivee, 'yyyy-MM-dd') : undefined,
-      dateDepart: initialFormData.dateDepart ? format(initialFormData.dateDepart, 'yyyy-MM-dd') : undefined,
-      travelers: values.travelers.map(traveler => ({
-        ...traveler,
-        dateNaissance: format(traveler.dateNaissance, 'yyyy-MM-dd'),
-        passeport: {
-          ...traveler.passeport,
-          dateDelivrance: format(traveler.passeport.dateDelivrance, 'yyyy-MM-dd'),
-          dateExpiration: format(traveler.passeport.dateExpiration, 'yyyy-MM-dd'),
+    // Ensure dates are Date objects before formatting
+    const getValidDate = (date: any): Date | undefined => {
+        if (date instanceof Date && !isNaN(date.getTime())) {
+            return date;
         }
-      }))
+        if (typeof date === 'string') {
+            try {
+                const parsed = new Date(date);
+                if (!isNaN(parsed.getTime())) {
+                    return parsed;
+                }
+            } catch {
+                // ignore parsing errors
+            }
+        }
+        return undefined;
     };
+
+    const submissionData = {
+        ...initialFormData, // Spread the initial data received from props
+        ...values, // Spread the data collected in this form
+        // Convert dates back to ISO strings for API/Webhook
+        dateArrivee: getValidDate(initialFormData.dateArrivee)?.toISOString(),
+        dateDepart: getValidDate(initialFormData.dateDepart)?.toISOString(),
+        travelers: values.travelers.map(traveler => ({
+            ...traveler,
+            dateNaissance: getValidDate(traveler.dateNaissance)?.toISOString(),
+            passeport: {
+                ...traveler.passeport,
+                dateDelivrance: getValidDate(traveler.passeport.dateDelivrance)?.toISOString(),
+                dateExpiration: getValidDate(traveler.passeport.dateExpiration)?.toISOString(),
+            }
+        }))
+    };
+
 
     // Generate HTML for PDF preview
     const generatedHtml = generateTravelFormHtml(submissionData);
@@ -151,7 +170,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
 
     // Prepare payload for webhook (store it for later confirmation)
     const payload: WebhookPayload = {
-      formData: submissionData,
+      formData: submissionData as TravelFormValues & InitialFormData, // Assert the type here
       htmlContent: generatedHtml,
     };
 
@@ -241,13 +260,25 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
      }
    };
 
+  const handleCancel = () => {
+     // Go back to the initial form page (home page)
+     router.push('/');
+   };
 
-  // Removed handleCancel and handleReset as buttons are removed
+   const handleReset = () => {
+     // Reset the form to its default values (might need adjustments based on how defaults are structured)
+     form.reset();
+     // Re-apply initial data for the first traveler and signature
+     form.setValue('travelers.0.prenom', initialFormData.prenom || '');
+     form.setValue('travelers.0.nom', initialFormData.nom || '');
+     form.setValue('iamNom', `${initialFormData.prenom || ''} ${initialFormData.nom || ''}`);
+   };
+
 
   return (
     <Card className="w-[90%] md:w-[900px] shadow-xl rounded-lg my-6">
       <CardHeader>
-        <CardTitle className="text-primary">
+        <CardTitle className="text-foreground"> {/* Use standard foreground for title */}
            {showPreview ? 'Prévisualisation du Document' : 'Formulaire de Voyage Complet'}
         </CardTitle>
          {!showPreview && (
@@ -296,19 +327,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
         ) : (
           <>
             {/* Order Summary Card */}
-             <Card className="mb-4 bg-secondary rounded-md shadow">
-               <CardHeader>
-                 <CardTitle>Votre commande</CardTitle>
-               </CardHeader>
-               <CardContent className="space-y-1 text-sm p-4 pt-0">
-                 <p><strong>Réservataire principal:</strong> {prenom} {nom}</p>
-                 <p><strong>Référence de réservation:</strong> {referenceVoyage}</p>
-                 <p><strong>Nombre de voyageurs:</strong> {nombreVoyageurs}</p>
-                 <p><strong>Dont :</strong> {nombreEnfants || 0} enfants</p>
-                 <p><strong>Date d'arrivée prévue:</strong> {dateArrivee ? format(dateArrivee, 'dd/MM/yyyy', { locale: fr }) : 'N/A'}</p>
-                 <p><strong>Date de départ prévue:</strong> {dateDepart ? format(dateDepart, 'dd/MM/yyyy', { locale: fr }) : 'N/A'}</p>
-               </CardContent>
-             </Card>
+            <OrderSummaryCard initialFormData={initialFormData} />
 
             <FormProvider {...form}>
               <form onSubmit={form.handleSubmit(handleValidSubmit, handleInvalidSubmit)} className="grid gap-6">
@@ -320,52 +339,19 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
                 {/* Emergency Contact Section */}
                 <EmergencyContactSection form={form} />
 
-                 {/* Signature Section */}
-                 <Card className="mb-6 border border-border shadow-md rounded-lg">
-                   <CardHeader className="bg-muted/50 p-4 rounded-t-lg">
-                     <CardTitle className="text-lg font-semibold">Signature</CardTitle>
-                   </CardHeader>
-                   <CardContent className="p-6 space-y-4">
-                     <div className="text-sm text-muted-foreground space-y-2 mb-4">
-                         <p><strong>ACCESSIBILITÉ</strong><br/>
-                           Nous sommes conscients des besoins spécifiques des personnes à mobilité réduite. Bien que nos voyages ne soient pas de façon systématique accessibles à tous, nous pouvons offrir des possibilités d'adaptation. Nous vous invitions à nous contacter pour en vérifier les détails auprès de nos experts voyages.
-                         </p>
-                         <p><strong>TRANSPORT AÉRIEN</strong><br/>
-                           Merci de prendre connaissance des restrictions imposées pour le transport aérien (produits interdits…) accessibles sur <a href="https://www.ecologie.gouv.fr/articles-reglementes-ou-interdits-en-avion-et-en-helicoptere" target="_blank" rel="noopener noreferrer" className="underline text-primary hover:text-primary/80">https://www.ecologie.gouv.fr/articles-reglementes-ou-interdits-en-avion-et-en-helicoptere</a>
-                         </p>
-                         <p><strong>FORMALITÉS/SANTÉ</strong><br/>
-                           Veuillez prendre connaissance des informations figurant dans notre proposition de voyage pour les ressortissants français. Pour les autres ressortissants, merci de bien vouloir vous renseigner auprès des autorités compétentes (site du gouvernement, ambassades...)
-                         </p>
-                     </div>
-                     <p className="text-sm text-muted-foreground">
-                       Je, soussigné(e) agissant pour moi-même ainsi que pour le compte des autres personnes inscrites ici, certifie avoir pris connaissance des descriptifs détaillés du voyage, des droits du voyageur, des conditions de vente ci-jointes et en particulier des conditions d’annulation/résolution. Je les accepte tous sans réserve et je reconnais également avoir reçu toutes les informations nécessaires pour effectuer le choix de la/des destination(s), notamment celles relatives aux formalités administratives et sanitaires, et celles afférentes à la sécurité du ou des pays. Enfin, j’ai eu accès aux conditions contractuelles des assurances proposées auxquelles j’avais le choix de souscrire ou non.
-                     </p>
-                     <FormField
-                       control={form.control}
-                       name="iamNom"
-                       render={({ field }) => (
-                         <FormItem>
-                           <FormLabel>Prénom Nom*</FormLabel>
-                           <FormControl>
-                             <Input placeholder="Entrez votre nom complet comme signature" {...field} className="border-input focus:border-primary ring-offset-background focus:ring-primary" />
-                           </FormControl>
-                           <FormMessage />
-                         </FormItem>
-                       )}
-                     />
-                   </CardContent>
-                 </Card>
+                {/* Signature Section */}
+                <SignatureSection form={form} />
 
                 {/* Terms and Conditions Section - Always Displayed */}
                 <TermsAndConditionsSection form={form} />
 
                 {/* Action Buttons */}
-                <div className="flex flex-col sm:flex-row justify-end items-center mt-6 pt-4 border-t border-border gap-4 sm:gap-0">
-                  {/* Removed Retour, Annuler, Réinitialiser buttons */}
-                  <Button type="submit" variant="default" > {/* Ensure primary variant */}
-                    {form.formState.isSubmitting ? 'Traitement...' : 'Prévisualiser et Soumettre'}
-                  </Button>
-                </div>
+                <div className="flex flex-col sm:flex-row justify-end items-center mt-6 pt-4 border-t border-border gap-4">
+                   {/* Removed Cancel, Reset, Go Back buttons */}
+                   <Button type="submit" variant="default"> {/* Ensure primary variant */}
+                       {form.formState.isSubmitting ? 'Traitement...' : 'Prévisualiser et Soumettre'}
+                    </Button>
+                 </div>
               </form>
             </FormProvider>
           </>

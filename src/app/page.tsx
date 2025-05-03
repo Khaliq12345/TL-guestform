@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -63,7 +64,7 @@ export default function Home() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen py-6 bg-secondary">
        {/* Shanti Travel Logo */}
-       <div>
+       <div className="mb-8">
          <Image
             src="https://shanti-strapi-uploads.s3.eu-central-1.amazonaws.com/SHANTI_2_1_788f935331.png" // Placeholder image URL
             alt="Shanti Travel Logo"
@@ -79,7 +80,8 @@ export default function Home() {
       ) : (
         <Card className="w-[90%] md:w-[600px] shadow-lg rounded-lg">
            <CardHeader>
-             <CardTitle>Formulaire guest</CardTitle>
+             <CardTitle>Lien Guest</CardTitle>
+             <CardDescription>Partagez ce lien avec les voyageurs ou accédez directement au formulaire détaillé.</CardDescription>
            </CardHeader>
            <CardContent className="grid gap-4">
               <div className="space-y-2">
@@ -91,7 +93,7 @@ export default function Home() {
                    </Button>
                  </div>
               </div>
-               <Button onClick={proceedToDetails} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
+               <Button onClick={proceedToDetails} className="w-full"> {/* Use default primary variant */}
                  Accéder au formulaire détaillé
                </Button>
                <Button variant="outline" onClick={() => setGeneratedUrl(null)} className="w-full">

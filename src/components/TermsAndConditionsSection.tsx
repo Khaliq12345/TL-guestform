@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { UseFormReturn } from 'react-hook-form';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'; // Import CardDescription if needed
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Checkbox } from '@/components/ui/checkbox';
 import { TravelFormValues } from '@/lib/form-schemas'; // Import the main form values type
@@ -17,7 +17,7 @@ const TermsAndConditionsSection: React.FC<TermsAndConditionsSectionProps> = ({ f
     <Card className="mb-6 border border-border shadow-md rounded-lg">
       <CardHeader className="bg-muted/50 p-4 rounded-t-lg">
         <CardTitle className="text-lg font-semibold">Conditions générales de vente</CardTitle>
-        {/* Description removed as per request */}
+        {/* <CardDescription>Veuillez accepter les termes ci-dessous.</CardDescription> */}
       </CardHeader>
       <CardContent className="p-6 grid gap-4">
         <FormField
@@ -34,7 +34,7 @@ const TermsAndConditionsSection: React.FC<TermsAndConditionsSectionProps> = ({ f
                </FormControl>
                <div className="space-y-1 leading-none">
                  <FormLabel id={`terms-label-${field.name}`}>
-                   Je déclare avoir pris connaissance des conditions générales de vente consultables en <a href="https://www.shantitravel.com/fr/conditions-generales-de-vente" target="_blank" className="underline text-primary hover:text-primary/80">« cliquant ici »</a> et les accepter sans réserve.*
+                   Je déclare avoir pris connaissance des conditions générales de vente consultables en <a href="https://www.shantitravel.com/fr/conditions-generales-de-vente" target="_blank" rel="noopener noreferrer" className="underline text-primary hover:text-primary/80">« cliquant ici »</a> et les accepter sans réserve.*
                  </FormLabel>
                  {/* Description removed */}
                  <FormMessage />
@@ -70,4 +70,3 @@ const TermsAndConditionsSection: React.FC<TermsAndConditionsSectionProps> = ({ f
 };
 
 export default TermsAndConditionsSection;
-

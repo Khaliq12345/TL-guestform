@@ -256,7 +256,9 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               />
             </div>
 
-            <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90">Suivant</Button>
+            <Button type="submit" className="w-full"> {/* Use default primary variant */}
+              Suivant
+            </Button>
           </form>
         </Form>
       </CardContent>
@@ -265,4 +267,3 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
 };
 
 export default InitialForm;
-
