@@ -1,3 +1,4 @@
+@import "react-day-picker/dist/style.css"; /* Add this line */
 
 @tailwind base;
 @tailwind components;
@@ -88,3 +89,20 @@ body {
   }
 }
 
+/* Styles for react-day-picker dropdowns */
+.rdp-caption_dropdowns {
+  display: flex;
+  gap: 0.5rem; /* Adjust spacing as needed */
+}
+
+.rdp-vhidden { /* Ensure labels for dropdowns are visually hidden but accessible */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
