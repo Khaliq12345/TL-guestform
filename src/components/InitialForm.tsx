@@ -34,6 +34,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
       prenom: '',
       nom: '',
       referenceVoyage: '',
+      emailExpert: '', // Added default value for emailExpert
       nombreVoyageurs: 1,
       nombreEnfants: 0,
       dateArrivee: undefined,
@@ -94,6 +95,19 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                 </FormItem>
               )}
             />
+             <FormField
+                control={form.control}
+                name="emailExpert"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email de l'expert*</FormLabel>
+                    <FormControl>
+                      <Input type="email" placeholder="expert@exemple.com" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             <FormField
               control={form.control}
               name="nombreVoyageurs"

@@ -35,7 +35,7 @@ const formatDate = (date: Date | string | undefined, formatStr = 'PPP'): string 
 
 const generateTravelerHtml = (traveler: TravelerInfo, index: number): string => `
   <div class="traveler-section">
-    <h2>Voyageur ${index + 1} ${index === 0 ? '(Voyageur principal)' : ''}</h2>
+    <h2>Voyageur ${index + 1}</h2>
     <p><strong>Nom :</strong> ${escapeHtml(traveler.prenom)} ${escapeHtml(traveler.nom)}</p>
     <p><strong>Civilité :</strong> ${traveler.civIdx === '1' ? 'M.' : 'Mme.'}</p>
     <p><strong>Date de naissance :</strong> ${formatDate(traveler.dateNaissance)}</p>
@@ -117,6 +117,7 @@ export function generateTravelFormHtml(data: CombinedTravelData): string {
           <h2>Récapitulatif de la commande</h2>
           <p><strong>Voyageur principal :</strong> ${escapeHtml(data.prenom)} ${escapeHtml(data.nom)}</p>
           <p><strong>Référence de réservation :</strong> ${escapeHtml(data.referenceVoyage)}</p>
+          <p><strong>Email de l'expert :</strong> ${escapeHtml(data.emailExpert)}</p> {/* Include emailExpert */}
           <p><strong>Nombre total de voyageurs :</strong> ${escapeHtml(data.nombreVoyageurs)} (dont ${escapeHtml(data.nombreEnfants || 0)} enfants)</p>
           <p><strong>Date d'arrivée :</strong> ${formatDate(data.dateArrivee)}</p>
           <p><strong>Date de départ :</strong> ${formatDate(data.dateDepart)}</p>

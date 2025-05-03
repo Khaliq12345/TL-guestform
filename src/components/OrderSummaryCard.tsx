@@ -16,6 +16,7 @@ const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({ initialFormData }) 
     prenom,
     nom,
     referenceVoyage,
+    emailExpert, // Destructure emailExpert
     nombreVoyageurs,
     nombreEnfants,
     dateArrivee,
@@ -46,6 +47,9 @@ const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({ initialFormData }) 
         </p>
         <p>
           <strong>Référence de réservation :</strong> {referenceVoyage}
+        </p>
+        <p>
+          <strong>Email de l'expert :</strong> {emailExpert} {/* Display emailExpert */}
         </p>
         <p>
           <strong>Nombre de voyageurs :</strong> {nombreVoyageurs}

@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { Suspense, useEffect, useState } from 'react';
@@ -29,7 +30,7 @@ function TravelDetailsContent() {
       } else if (key === 'nombreVoyageurs' || key === 'nombreEnfants') {
         data[key] = parseInt(value, 10);
       } else {
-        data[key] = value;
+        data[key] = value; // Includes emailExpert
       }
     });
 
@@ -67,7 +68,7 @@ function TravelDetailsContent() {
              </div>
             <Alert variant="destructive" className="w-[90%] md:w-[600px]">
               <AlertCircle className="h-4 w-4" />
-              <AlertTitle>Erreur</AlertTitle> {/* Already sentence case */}
+              <AlertTitle>Erreur</AlertTitle>
               <AlertDescription>{error}</AlertDescription>
             </Alert>
          </div>
@@ -89,7 +90,7 @@ function TravelDetailsContent() {
                    priority
                 />
               </div>
-             <p>Chargement des détails du voyage...</p> {/* Already sentence case */}
+             <p>Chargement des détails du voyage...</p>
          </div>
     );
   }
@@ -106,7 +107,7 @@ function TravelDetailsContent() {
               data-ai-hint="shanti travel logo"
               priority
            />
-         </div> 
+         </div>
         <TravelForm initialFormData={initialFormData} onGoBack={handleGoBack} />
     </div>
   );
