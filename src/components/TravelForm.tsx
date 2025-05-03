@@ -6,8 +6,6 @@ import { useForm, FormProvider, FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { format } from 'date-fns';
-import { fr } from 'date-fns/locale'; // Import French locale
 import { useToast } from '@/hooks/use-toast';
 import { InitialFormData, travelFormSchema, TravelFormValues, TravelerInfo } from '@/lib/form-schemas'; // Import schemas and types
 import TravelerInfoSection from './TravelerInfoSection';
@@ -75,6 +73,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
         telephone: '',
       },
       remarques: '',
+      gdprConsent: false,
     },
     gdprConsent: false, // Added default value
   };
@@ -188,11 +187,21 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
           if (!obj) return;
           if (obj.message && typeof obj.message === 'string') {
                // Make field names more readable in the path
-               const readablePath = path
-                  .replace(/^travelers\.(\d+)/, `Voyageur ${parseInt('$1', 10) + 1}`)
+               let readablePath = path;
+               const travelerMatch = path.match(/^travelers\.(\d+)/);
+               if (travelerMatch && travelerMatch[1]) {
+                   const travelerIndex = parseInt(travelerMatch[1], 10);
+                   if (!isNaN(travelerIndex)) { // Check if parsing was successful
+                      readablePath = readablePath.replace(/^travelers\.(\d+)/, `Voyageur ${travelerIndex + 1}`);
+                   } else {
+                      readablePath = readablePath.replace(/^travelers\.(\d+)/, 'Voyageur (Index Invalide)'); // Fallback
+                   }
+               }
+               readablePath = readablePath
                   .replace(/urgence\./, 'Contact Urgence ')
                   .replace(/conditions\./, 'Conditions ')
                   .replace(/\./g, ' > '); // Replace dots with arrows
+
               messages.push(`${readablePath}: ${obj.message}`);
           } else {
               Object.keys(obj).forEach(key => {
@@ -347,3 +356,4 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
 };
 
 export default TravelForm;
+
