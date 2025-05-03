@@ -49,7 +49,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
   return (
     <Card className="w-[90%] md:w-[600px] shadow-lg rounded-lg">
       <CardHeader>
-        <CardTitle>Informations de voyage</CardTitle> {/* Updated to sentence case */}
+        <CardTitle>Informations de voyage</CardTitle>
         <CardDescription>Entrez les détails de base du voyage pour continuer.</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
@@ -60,7 +60,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               name="prenom"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Prénom*</FormLabel> {/* Already sentence case */}
+                  <FormLabel>Prénom*</FormLabel>
                   <FormControl>
                     <Input placeholder="Prénom" {...field} />
                   </FormControl>
@@ -73,7 +73,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               name="nom"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nom*</FormLabel> {/* Already sentence case */}
+                  <FormLabel>Nom*</FormLabel>
                   <FormControl>
                     <Input placeholder="Nom" {...field} />
                   </FormControl>
@@ -86,7 +86,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               name="referenceVoyage"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Référence de réservation*</FormLabel> {/* Updated to sentence case */}
+                  <FormLabel>Référence de réservation*</FormLabel>
                   <FormControl>
                     <Input placeholder="Référence" {...field} />
                   </FormControl>
@@ -99,7 +99,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               name="nombreVoyageurs"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nombre de voyageurs*</FormLabel> {/* Updated to sentence case */}
+                  <FormLabel>Nombre de voyageurs*</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
@@ -124,7 +124,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               name="nombreEnfants"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nombre d'enfants*</FormLabel> {/* Updated to sentence case */}
+                  <FormLabel>Nombre d'enfants*</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
@@ -160,14 +160,14 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                 name="dateArrivee"
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
-                    <FormLabel>Date d'arrivée*</FormLabel> {/* Updated to sentence case */}
+                    <FormLabel>Date d'arrivée*</FormLabel>
                     <Popover>
                       <PopoverTrigger asChild>
                         <FormControl>
                           <Button
                             variant={'outline'}
                             className={cn(
-                              'w-full md:w-[240px] pl-3 text-left font-normal',
+                              'w-full pl-3 text-left font-normal', // Ensure button takes full width
                               !field.value && 'text-muted-foreground'
                             )}
                           >
@@ -180,7 +180,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                           </Button>
                         </FormControl>
                       </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0" align="start">
+                      <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start"> {/* Match trigger width */}
                         <Calendar
                           mode="single"
                           selected={field.value}
@@ -204,14 +204,14 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                 name="dateDepart"
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
-                    <FormLabel>Date de départ*</FormLabel> {/* Updated to sentence case */}
+                    <FormLabel>Date de départ*</FormLabel>
                     <Popover>
                       <PopoverTrigger asChild>
                         <FormControl>
                           <Button
                             variant={'outline'}
                             className={cn(
-                              'w-full md:w-[240px] pl-3 text-left font-normal',
+                              'w-full pl-3 text-left font-normal', // Ensure button takes full width
                               !field.value && 'text-muted-foreground'
                             )}
                           >
@@ -224,7 +224,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                           </Button>
                         </FormControl>
                       </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0" align="start">
+                      <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start"> {/* Match trigger width */}
                         <Calendar
                           mode="single"
                           selected={field.value}

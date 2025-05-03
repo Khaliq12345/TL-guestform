@@ -9,6 +9,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription, // Import FormDescription
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import {
@@ -27,7 +28,7 @@ import { CalendarIcon } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox'; // Keep Checkbox for GDPR
+import { Checkbox } from '@/components/ui/checkbox';
 import { TravelFormValues } from '@/lib/form-schemas';
 
 interface BasicInfoFieldsProps {
@@ -44,7 +45,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
         name={`travelers.${index}.prenom`}
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Prénom*</FormLabel> {/* Already sentence case */}
+            <FormLabel>Prénom*</FormLabel>
             <FormControl>
               <Input placeholder="Prénom" {...field} />
             </FormControl>
@@ -57,7 +58,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
         name={`travelers.${index}.nom`}
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Nom*</FormLabel> {/* Already sentence case */}
+            <FormLabel>Nom*</FormLabel>
             <FormControl>
               <Input placeholder="Nom" {...field} />
             </FormControl>
@@ -70,7 +71,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
         name={`travelers.${index}.civIdx`}
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Civilité*</FormLabel> {/* Already sentence case */}
+            <FormLabel>Civilité*</FormLabel>
             <Select onValueChange={field.onChange} defaultValue={field.value || '1'}>
               <FormControl>
                 <SelectTrigger>
@@ -91,14 +92,14 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
         name={`travelers.${index}.dateNaissance`}
         render={({ field }) => (
           <FormItem className="flex flex-col">
-            <FormLabel>Date de naissance*</FormLabel> {/* Updated to sentence case */}
+            <FormLabel>Date de naissance*</FormLabel>
             <Popover>
               <PopoverTrigger asChild>
                 <FormControl>
                   <Button
                     variant={'outline'}
                     className={cn(
-                      'w-full pl-3 text-left font-normal',
+                      'w-full pl-3 text-left font-normal', // Ensure button takes full width
                       !field.value && 'text-muted-foreground'
                     )}
                   >
@@ -111,7 +112,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
                   </Button>
                 </FormControl>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="start">
+              <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start"> {/* Match trigger width */}
                 <Calendar
                   mode="single"
                   selected={field.value}
@@ -134,7 +135,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
          name={`travelers.${index}.estEnfant`}
          render={({ field }) => (
            <FormItem className="space-y-3">
-             <FormLabel>Catégorie d'âge*</FormLabel> {/* Already sentence case */}
+             <FormLabel>Catégorie d'âge*</FormLabel>
              <FormControl>
                <RadioGroup
                  onValueChange={field.onChange}
@@ -168,7 +169,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
         name={`travelers.${index}.email`}
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Email*</FormLabel> {/* Already sentence case */}
+            <FormLabel>Email*</FormLabel>
             <FormControl>
               <Input type="email" placeholder="email@exemple.com" {...field} />
             </FormControl>
@@ -181,7 +182,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
         name={`travelers.${index}.tel`}
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Numéro de téléphone*</FormLabel> {/* Updated to sentence case */}
+            <FormLabel>Numéro de téléphone*</FormLabel>
             <FormControl>
               <Input type="tel" placeholder="+33 1 23 45 67 89" {...field} />
             </FormControl>
@@ -190,7 +191,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
         )}
       />
 
-       {/* GDPR Consent - Moved to InsuranceFields */}
+       {/* GDPR Consent is now in InsuranceFields */}
     </div>
   );
 };

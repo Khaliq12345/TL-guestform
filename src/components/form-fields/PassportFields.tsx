@@ -36,15 +36,19 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
             return dateInput;
         }
         if (typeof dateInput === 'string') {
-            const parsed = parseISO(dateInput); // Use parseISO for strings, assuming ISO format from backend/storage
-            if (isValid(parsed)) {
-                return parsed;
+            try {
+                const parsed = parseISO(dateInput); // Use parseISO for strings, assuming ISO format from backend/storage
+                if (isValid(parsed)) {
+                    return parsed;
+                }
+                // Fallback for non-ISO strings if necessary, e.g., new Date(dateInput)
+                 const directParsed = new Date(dateInput);
+                 if (isValid(directParsed)) {
+                     return directParsed;
+                 }
+            } catch (e) {
+                console.warn("Could not parse date string:", dateInput, e);
             }
-            // Fallback for non-ISO strings if necessary, e.g., new Date(dateInput)
-             const directParsed = new Date(dateInput);
-             if (isValid(directParsed)) {
-                 return directParsed;
-             }
         }
         return null;
     };
@@ -54,7 +58,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
   return (
     <Card className="border-border shadow-sm rounded-md">
        <CardHeader className="bg-muted/30 p-3 rounded-t-md">
-         <CardTitle className="text-base font-medium">Informations du passeport</CardTitle> {/* Updated to sentence case */}
+         <CardTitle className="text-base font-medium">Informations du passeport</CardTitle>
          {/* <CardDescription>Entrez les détails du passeport pour le voyageur {index + 1}.</CardDescription> */}
        </CardHeader>
       <CardContent className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -63,7 +67,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
           name={`travelers.${index}.passeport.numero`}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Numéro de passeport*</FormLabel> {/* Updated to sentence case */}
+              <FormLabel>Numéro de passeport*</FormLabel>
               <FormControl>
                 <Input placeholder="Numéro de Passeport" {...field} />
               </FormControl>
@@ -76,7 +80,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
           name={`travelers.${index}.passeport.pays`}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Pays émetteur*</FormLabel> {/* Updated to sentence case */}
+              <FormLabel>Pays émetteur*</FormLabel>
               <FormControl>
                 <Input placeholder="Pays Émetteur" {...field} />
               </FormControl>
@@ -89,14 +93,14 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
           name={`travelers.${index}.passeport.dateDelivrance`}
           render={({ field }) => (
             <FormItem className="flex flex-col">
-              <FormLabel>Date de délivrance*</FormLabel> {/* Updated to sentence case */}
+              <FormLabel>Date de délivrance*</FormLabel>
               <Popover>
                 <PopoverTrigger asChild>
                   <FormControl>
                     <Button
                       variant={'outline'}
                       className={cn(
-                        'w-full pl-3 text-left font-normal',
+                        'w-full pl-3 text-left font-normal', // Ensure button takes full width
                         !field.value && 'text-muted-foreground'
                       )}
                     >
@@ -109,7 +113,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
                     </Button>
                   </FormControl>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
+                <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start"> {/* Match trigger width */}
                   <Calendar
                     mode="single"
                     selected={getValidDate(field.value) ?? undefined} // Use valid date or undefined
@@ -135,14 +139,14 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
           name={`travelers.${index}.passeport.dateExpiration`}
           render={({ field }) => (
             <FormItem className="flex flex-col">
-              <FormLabel>Date d'expiration*</FormLabel> {/* Updated to sentence case */}
+              <FormLabel>Date d'expiration*</FormLabel>
               <Popover>
                 <PopoverTrigger asChild>
                   <FormControl>
                     <Button
                       variant={'outline'}
                       className={cn(
-                        'w-full pl-3 text-left font-normal',
+                        'w-full pl-3 text-left font-normal', // Ensure button takes full width
                         !field.value && 'text-muted-foreground'
                       )}
                       disabled={!issueDate} // Disable if issue date is not set or invalid
@@ -156,7 +160,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
                     </Button>
                   </FormControl>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
+                <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start"> {/* Match trigger width */}
                    <Calendar
                       mode="single"
                       selected={getValidDate(field.value) ?? undefined} // Use valid date or undefined
@@ -190,7 +194,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
           name={`travelers.${index}.passeport.visa`}
           render={({ field }) => (
             <FormItem className="md:col-span-2">
-              <FormLabel>Numéro de visa (optionnel)</FormLabel> {/* Updated to sentence case */}
+              <FormLabel>Numéro de visa (optionnel)</FormLabel>
               <FormControl>
                 <Input placeholder="Numéro de Visa (si applicable)" {...field} />
               </FormControl>
