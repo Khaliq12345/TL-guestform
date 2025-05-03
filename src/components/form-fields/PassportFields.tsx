@@ -113,7 +113,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
                     </Button>
                   </FormControl>
                 </PopoverTrigger>
-                <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start"> {/* Match trigger width */}
+                <PopoverContent className="w-auto p-0" align="start"> {/* Removed fixed width */}
                   <Calendar
                     mode="single"
                     selected={getValidDate(field.value) ?? undefined} // Use valid date or undefined
@@ -160,7 +160,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
                     </Button>
                   </FormControl>
                 </PopoverTrigger>
-                <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start"> {/* Match trigger width */}
+                <PopoverContent className="w-auto p-0" align="start"> {/* Removed fixed width */}
                    <Calendar
                       mode="single"
                       selected={getValidDate(field.value) ?? undefined} // Use valid date or undefined

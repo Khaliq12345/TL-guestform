@@ -112,7 +112,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
                   </Button>
                 </FormControl>
               </PopoverTrigger>
-              <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start"> {/* Match trigger width */}
+              <PopoverContent className="w-auto p-0" align="start"> {/* Removed fixed width */}
                 <Calendar
                   mode="single"
                   selected={field.value}
@@ -190,8 +190,6 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
           </FormItem>
         )}
       />
-
-       {/* GDPR Consent is now in InsuranceFields */}
     </div>
   );
 };

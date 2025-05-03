@@ -180,7 +180,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                           </Button>
                         </FormControl>
                       </PopoverTrigger>
-                      <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start"> {/* Match trigger width */}
+                      <PopoverContent className="w-auto p-0" align="start"> {/* Removed fixed width */}
                         <Calendar
                           mode="single"
                           selected={field.value}
@@ -192,6 +192,9 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                           disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))} // Disable past dates
                           initialFocus
                           locale={fr} // Use French locale for calendar UI
+                          captionLayout="dropdown-buttons" // Use dropdowns for year/month
+                          fromYear={new Date().getFullYear()} // Start year selection from current year
+                          toYear={new Date().getFullYear() + 10} // End year selection 10 years from now
                         />
                       </PopoverContent>
                     </Popover>
@@ -224,7 +227,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                           </Button>
                         </FormControl>
                       </PopoverTrigger>
-                      <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start"> {/* Match trigger width */}
+                      <PopoverContent className="w-auto p-0" align="start"> {/* Removed fixed width */}
                         <Calendar
                           mode="single"
                           selected={field.value}
@@ -247,6 +250,9 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                           }
                           initialFocus
                           locale={fr} // Use French locale for calendar UI
+                          captionLayout="dropdown-buttons" // Use dropdowns for year/month
+                          fromYear={form.getValues('dateArrivee')?.getFullYear() ?? new Date().getFullYear()} // Start from arrival year or current year
+                          toYear={new Date().getFullYear() + 10} // End year selection 10 years from now
                         />
                       </PopoverContent>
                     </Popover>
