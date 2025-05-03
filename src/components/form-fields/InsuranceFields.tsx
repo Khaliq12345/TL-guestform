@@ -128,6 +128,9 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
                           form.setValue(`travelers.${index}.assurance.shantiMultirisque`, false);
                            // Trigger validation as 'autre' fields might become required
                           form.trigger(`travelers.${index}.assurance`);
+                      } else {
+                         // If unrefusing, potentially clear 'autre' fields or trigger validation
+                          form.trigger(`travelers.${index}.assurance`);
                       }
                    }}
                 />
@@ -214,7 +217,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
          {/* GDPR Data Deletion Checkbox */}
           <FormField
             control={form.control}
-            name={`travelers.${index}.gdprConsent`} // Use the correct field name from schema
+            name={`travelers.${index}.assurance.gdprConsent`} // Corrected name to be under assurance
             render={({ field }) => (
               <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4 bg-background">
                 <FormControl>

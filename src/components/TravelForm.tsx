@@ -73,9 +73,9 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
         telephone: '',
       },
       remarques: '',
-      gdprConsent: false,
+      gdprConsent: false, // Added default value inside assurance
     },
-    gdprConsent: false, // Added default value
+    // gdprConsent moved inside assurance
   };
 
   // Calculate number of adults
@@ -158,13 +158,16 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
                 ...traveler.passeport,
                 dateDelivrance: getValidDate(traveler.passeport.dateDelivrance)?.toISOString(),
                 dateExpiration: getValidDate(traveler.passeport.dateExpiration)?.toISOString(),
+            },
+            assurance: { // Ensure assurance object is included
+              ...traveler.assurance
             }
         }))
     };
 
 
     // Generate HTML for PDF preview
-    const generatedHtml = generateTravelFormHtml(submissionData);
+    const generatedHtml = generateTravelFormHtml(submissionData as CombinedTravelData); // Cast to ensure type compatibility
     console.log('HTML généré pour la prévisualisation');
 
     // Prepare payload for webhook (store it for later confirmation)
@@ -194,19 +197,24 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
                    if (!isNaN(travelerIndex)) { // Check if parsing was successful
                       readablePath = readablePath.replace(/^travelers\.(\d+)/, `Voyageur ${travelerIndex + 1}`);
                    } else {
-                      readablePath = readablePath.replace(/^travelers\.(\d+)/, 'Voyageur (Index Invalide)'); // Fallback
+                      readablePath = readablePath.replace(/^travelers\.(\d+)/, `Voyageur (Index Invalide: ${travelerMatch[1]})`); // Fallback with index
                    }
                }
                readablePath = readablePath
-                  .replace(/urgence\./, 'Contact Urgence ')
-                  .replace(/conditions\./, 'Conditions ')
-                  .replace(/\./g, ' > '); // Replace dots with arrows
+                  .replace(/\.urgence\./, ' > Contact Urgence > ') // Add spaces
+                  .replace(/\.conditions\./, ' > Conditions > ') // Add spaces
+                  .replace(/\.adresse\./, ' > Adresse > ') // Add spaces
+                  .replace(/\.passeport\./, ' > Passeport > ') // Add spaces
+                  .replace(/\.assurance\.autre\./, ' > Assurance > Autre > ') // Add spaces for nested
+                  .replace(/\.assurance\./, ' > Assurance > ') // Add spaces
+                  .replace(/\./g, ' > '); // Replace remaining dots with arrows
+
 
               messages.push(`${readablePath}: ${obj.message}`);
-          } else {
+          } else if (typeof obj === 'object') { // Recurse only for objects
               Object.keys(obj).forEach(key => {
-                   // Skip internal react-hook-form properties
-                   if (key === 'ref' || key === 'type') return;
+                   // Skip internal react-hook-form properties or non-error objects
+                   if (key === 'ref' || key === 'type' || !obj[key] || typeof obj[key] !== 'object') return;
                    const newPath = path ? `${path}.${key}` : key;
                    extractMessages(obj[key], newPath);
               });
@@ -218,13 +226,13 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
       toast({
         title: 'Erreurs de validation', // Updated to sentence case
         description: (
-           <ul className="list-disc pl-5 mt-2">
-             {messages.slice(0, 5).map((msg, i) => <li key={i}>{msg}</li>)}
-             {messages.length > 5 && <li>Et {messages.length - 5} autres erreurs...</li>}
+           <ul className="list-disc pl-5 mt-2 max-h-40 overflow-y-auto"> {/* Added scroll */}
+             {messages.slice(0, 10).map((msg, i) => <li key={i}>{msg}</li>)} {/* Show more errors */}
+             {messages.length > 10 && <li>Et {messages.length - 10} autres erreurs...</li>}
            </ul>
          ),
         variant: 'destructive',
-        duration: 10000 // Increase duration for longer error messages
+        duration: 15000 // Increase duration significantly
       });
     };
 
@@ -249,6 +257,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
              title: 'Formulaire soumis', // Updated to sentence case
              description: result.message || 'Vos informations de voyage ont été soumises avec succès.',
              variant: 'default',
+             duration: 5000, // Standard duration for success
          });
          // Optionally redirect or clear form here after successful submission
          // e.g., router.push('/merci');
@@ -263,6 +272,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
              title: 'Échec de la soumission', // Updated to sentence case
              description: error.message || 'Une erreur s\'est produite lors de la soumission de votre formulaire. Veuillez réessayer.',
              variant: 'destructive',
+             duration: 10000, // Longer duration for error
          });
      } finally {
         setIsSubmitting(false); // Hide loading state
@@ -355,5 +365,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
   );
 };
 
-export default TravelForm;
 
+type CombinedTravelData = InitialFormData & TravelFormValues;
+
+export default TravelForm;

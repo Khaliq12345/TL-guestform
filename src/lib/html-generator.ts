@@ -42,7 +42,7 @@ const generateTravelerHtml = (traveler: TravelerInfo, index: number): string => 
     <p><strong>Catégorie d'âge :</strong> ${traveler.estEnfant === 'child' ? 'Enfant' : 'Adulte'}</p>
     <p><strong>Email :</strong> ${escapeHtml(traveler.email)}</p>
     <p><strong>Téléphone :</strong> ${escapeHtml(traveler.tel)}</p>
-    <p><strong>Consentement suppression données RGPD :</strong> ${formatBoolean(traveler.gdprConsent)}</p>
+    <p><strong>Consentement suppression données RGPD :</strong> ${formatBoolean(traveler.assurance.gdprConsent)}</p> {/* Corrected path */}
 
     <h3>Adresse</h3>
     <p>${escapeHtml(traveler.adresse.ligne1)}</p>

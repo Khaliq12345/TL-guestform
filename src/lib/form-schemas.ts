@@ -35,8 +35,8 @@ export const initialFormSchema = z.object({
 }).refine((data) => data.dateDepart >= data.dateArrivee, {
   message: 'La date de départ ne peut pas être antérieure à la date d\'arrivée.', // Already sentence case
   path: ['dateDepart'], // Set the error path to the dateDepart field
-}).refine((data) => data.nombreEnfants < data.nombreVoyageurs, {
-    message: "Le nombre d'enfants doit être inférieur au nombre total de voyageurs.", // Already sentence case
+}).refine((data) => data.nombreEnfants < data.nombreVoyageurs, { // Children must be less than total travelers
+    message: "Le nombre d'enfants doit être inférieur au nombre total de voyageurs.", // Updated to sentence case
     path: ["nombreEnfants"],
 });
 
@@ -78,8 +78,8 @@ export const insuranceSchema = z.object({
     shantiMultirisque: z.boolean().default(false),
     refused: z.boolean().default(false),
     autre: otherInsuranceSchema.optional(),
-    remarques: z.string().optional(), // Added remarks field here
-    gdprConsent: z.boolean().default(false).refine(val => val === true, { message: 'Veuillez accepter la suppression des données après le voyage.' }), // Added GDPR consent here
+    remarques: z.string().optional(),
+    gdprConsent: z.boolean().default(false).refine(val => val === true, { message: 'Veuillez accepter la suppression des données après le voyage.' }), // GDPR consent moved here
   }).refine(data => {
     // If refused is true, then the other fields in 'autre' become required
     if (data.refused) {
@@ -104,7 +104,7 @@ export const travelerSchema = z.object({
   adresse: addressSchema,
   passeport: passportSchema,
   assurance: insuranceSchema,
-  // gdprConsent moved into insuranceSchema
+  // gdprConsent is now inside insuranceSchema
 });
 
 export const emergencyContactSchema = z.object({
