@@ -15,7 +15,7 @@ body {
     --card-foreground: 240 10% 3.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 240 10% 3.9%;
-    --primary: 12 67% 62%; /* #dd7b62 */
+    --primary: 12 65% 63%; /* Updated */
     --primary-foreground: 0 0% 100%; /* White */
     --secondary: 220 14.3% 95.1%;
     --secondary-foreground: 240 5.9% 10%;
@@ -27,8 +27,8 @@ body {
     --destructive-foreground: 0 0% 98%;
     --border: 220 13% 91%;
     --input: 220 13% 91%;
-    --ring: 12 67% 62%; /* Updated to match primary */
-    --chart-1: 12 76% 61%;
+    --ring: 12 65% 63%; /* Updated */
+    --chart-1: 12 65% 63%; /* Updated */
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
     --chart-4: 43 74% 66%;
@@ -36,12 +36,12 @@ body {
     --radius: 0.5rem;
     --sidebar-background: 220 29% 96%;
     --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 12 67% 62%; /* Updated */
+    --sidebar-primary: 12 65% 63%; /* Updated */
     --sidebar-primary-foreground: 0 0% 100%; /* Updated */
     --sidebar-accent: 220 14.3% 95.1%;
     --sidebar-accent-foreground: 240 5.9% 10%;
     --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 12 67% 62%; /* Updated */
+    --sidebar-ring: 12 65% 63%; /* Updated */
   }
   .dark {
     --background: 240 10% 3.9%;
@@ -50,7 +50,7 @@ body {
     --card-foreground: 220 29% 96%;
     --popover: 240 10% 3.9%;
     --popover-foreground: 220 29% 96%;
-    --primary: 12 67% 62%; /* #dd7b62 */
+    --primary: 12 65% 63%; /* Updated */
     --primary-foreground: 0 0% 100%; /* White */
     --secondary: 240 5.9% 10%;
     --secondary-foreground: 220 29% 96%;
@@ -62,20 +62,20 @@ body {
     --destructive-foreground: 0 0% 98%;
     --border: 240 5.9% 10%;
     --input: 240 5.9% 10%;
-    --ring: 12 67% 62%; /* Updated */
-    --chart-1: 220 70% 50%;
+    --ring: 12 65% 63%; /* Updated */
+    --chart-1: 12 65% 63%; /* Updated */
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 220 29% 96%;
-    --sidebar-primary: 12 67% 62%; /* Updated */
+    --sidebar-primary: 12 65% 63%; /* Updated */
     --sidebar-primary-foreground: 0 0% 100%; /* Updated */
     --sidebar-accent: 240 5.9% 10%;
     --sidebar-accent-foreground: 220 29% 96%;
     --sidebar-border: 240 5.9% 10%;
-    --sidebar-ring: 12 67% 62%; /* Updated */
+    --sidebar-ring: 12 65% 63%; /* Updated */
   }
 }
 
@@ -87,4 +87,5 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
 
