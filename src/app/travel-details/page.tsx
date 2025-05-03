@@ -106,7 +106,7 @@ function TravelDetailsContent() {
               data-ai-hint="shanti travel logo"
               priority
            />
-         </div>
+         </div> 
         <TravelForm initialFormData={initialFormData} onGoBack={handleGoBack} />
     </div>
   );

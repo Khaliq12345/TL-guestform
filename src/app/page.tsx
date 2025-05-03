@@ -64,7 +64,7 @@ export default function Home() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen py-6 bg-secondary">
        {/* Shanti Travel Logo */}
-       <div className="mb-8">
+       <div >
          <Image
             src="https://shanti-strapi-uploads.s3.eu-central-1.amazonaws.com/SHANTI_2_1_788f935331.png"
             alt="Shanti Travel Logo"

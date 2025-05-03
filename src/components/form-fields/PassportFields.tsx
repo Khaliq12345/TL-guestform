@@ -121,7 +121,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
                         field.onChange(date);
                         form.trigger(`travelers.${index}.passeport.dateExpiration`); // Trigger validation for expiry date
                     }}
-                    captionLayout="dropdown-buttons"
+                    captionLayout="dropdown-buttons" // Ensure dropdowns are enabled
                     fromYear={new Date().getFullYear() - 15} // Allow passports issued up to 15 years ago
                     toYear={new Date().getFullYear()}
                     disabled={(date) => date > new Date()} // Cannot be issued in the future
@@ -174,7 +174,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
                            form.clearErrors(`travelers.${index}.passeport.dateExpiration`);
                          }
                        }}
-                       captionLayout="dropdown-buttons"
+                       captionLayout="dropdown-buttons" // Ensure dropdowns are enabled
                        // Use issueDate's year if valid, otherwise current year as fallback start
                        fromYear={issueDate ? issueDate.getFullYear() : new Date().getFullYear()}
                        toYear={new Date().getFullYear() + 15} // Allow expiration up to 15 years in future

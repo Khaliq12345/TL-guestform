@@ -117,7 +117,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
                   mode="single"
                   selected={field.value}
                   onSelect={field.onChange}
-                  captionLayout="dropdown-buttons"
+                  captionLayout="dropdown-buttons" // Ensure dropdowns are enabled
                   fromYear={1930}
                   toYear={new Date().getFullYear()}
                   disabled={(date) => date > new Date()} // Disable future dates
