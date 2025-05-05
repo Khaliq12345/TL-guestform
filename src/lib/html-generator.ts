@@ -118,7 +118,7 @@ export function generateTravelFormHtml(data: CombinedTravelData): string {
           <p><strong>Voyageur principal :</strong> ${escapeHtml(data.prenom)} ${escapeHtml(data.nom)}</p>
           <p><strong>Référence de réservation :</strong> ${escapeHtml(data.referenceVoyage)}</p>
           <p><strong>Email de l'expert voyage :</strong> ${escapeHtml(data.emailExpert)}</p>
-          <p><strong>Nombre total de voyageurs :</strong> ${escapeHtml(data.nombreVoyageurs)} (dont ${escapeHtml(data.nombreEnfants || 0)} enfant(s))</p> {/* Updated */}
+          <p><strong>Nombre total de voyageurs :</strong> ${escapeHtml(data.nombreVoyageurs)} (dont ${escapeHtml(data.nombreEnfants || 0)} enfant(s))</p> {/* Changed enfants to enfant(s) */}
           <p><strong>Date d'arrivée :</strong> ${formatDate(data.dateArrivee)}</p>
           <p><strong>Date de départ :</strong> ${formatDate(data.dateDepart)}</p>
         </div>
@@ -151,3 +151,4 @@ export function generateTravelFormHtml(data: CombinedTravelData): string {
     </html>
   `;
 }
+

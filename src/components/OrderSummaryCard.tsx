@@ -55,7 +55,7 @@ const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({ initialFormData }) 
           <strong>Nombre total de voyageurs :</strong> {nombreVoyageurs} {/* Updated label */}
         </p>
         <p>
-          <strong>Dont :</strong> {nombreEnfants || 0} enfants
+          <strong>Dont :</strong> {nombreEnfants || 0} enfant(s) {/* Changed enfants to enfant(s) */}
         </p>
         <p>
           <strong>Date d'arrivée prévue :</strong> {formatDateSafe(dateArrivee)}
@@ -69,3 +69,4 @@ const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({ initialFormData }) 
 };
 
 export default OrderSummaryCard;
+
