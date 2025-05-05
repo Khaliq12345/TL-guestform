@@ -22,6 +22,7 @@ import { InitialFormData, initialFormSchema } from '@/lib/form-schemas'; // Impo
 import { useForm } from 'react-hook-form';
 import { CalendarIcon } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
+import Image from 'next/image'; // Import next/image
 
 interface InitialFormProps {
   onSubmit: (data: InitialFormData) => void;
@@ -113,7 +114,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               name="nombreVoyageurs"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nombre de voyageurs*</FormLabel>
+                  <FormLabel>Nombre total de voyageurs*</FormLabel> {/* Updated label */}
                   <FormControl>
                     <Input
                       type="number"

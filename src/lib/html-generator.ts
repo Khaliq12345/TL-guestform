@@ -117,7 +117,7 @@ export function generateTravelFormHtml(data: CombinedTravelData): string {
           <h2>Récapitulatif de la commande</h2>
           <p><strong>Voyageur principal :</strong> ${escapeHtml(data.prenom)} ${escapeHtml(data.nom)}</p>
           <p><strong>Référence de réservation :</strong> ${escapeHtml(data.referenceVoyage)}</p>
-          <p><strong>Email de l'expert :</strong> ${escapeHtml(data.emailExpert)}</p> {/* Include emailExpert */}
+          <p><strong>Email de l'expert :</strong> ${escapeHtml(data.emailExpert)}</p>
           <p><strong>Nombre total de voyageurs :</strong> ${escapeHtml(data.nombreVoyageurs)} (dont ${escapeHtml(data.nombreEnfants || 0)} enfants)</p>
           <p><strong>Date d'arrivée :</strong> ${formatDate(data.dateArrivee)}</p>
           <p><strong>Date de départ :</strong> ${formatDate(data.dateDepart)}</p>
