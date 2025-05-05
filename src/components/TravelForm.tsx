@@ -12,32 +12,41 @@ import TravelerInfoSection from './TravelerInfoSection';
 import EmergencyContactSection from './EmergencyContactSection';
 import TermsAndConditionsSection from './TermsAndConditionsSection';
 import SignatureSection from './SignatureSection'; // Import the new SignatureSection
-import OrderSummaryCard from './OrderSummaryCard'; // Correct import path
+import OrderSummaryCard from '@/components/OrderSummaryCard'; // Correct import path
 import { submitTravelForm } from '@/services/travel-form'; // Updated import if needed
 import { generateTravelFormHtml } from '@/lib/html-generator'; // Import HTML generator
 import { useRouter } from 'next/navigation'; // Import useRouter
-import { Loader2 } from 'lucide-react'; // Import Loader icon
+import { Loader2, CheckCircle } from 'lucide-react'; // Import Loader and CheckCircle icons
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 interface TravelFormProps {
   initialFormData: InitialFormData;
   onGoBack: () => void;
 }
 
-// Define the structure of the payload sent to the webhook
-interface WebhookPayload {
-  formData: TravelFormValues & InitialFormData; // Use the combined type here
+// Define the structure of the payload for internal state and HTML generation
+interface InternalPayload {
+  formData: CombinedTravelData;
   htmlContent: string;
 }
 
+// Define the structure expected by the webhook service
+interface WebhookServicePayload {
+  html: string;
+  mailGuest: string;
+  mailExpert: string;
+}
+
+
 const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) => {
-  const { nombreVoyageurs, nombreEnfants } = initialFormData;
+  const { nombreVoyageurs, nombreEnfants, emailExpert } = initialFormData; // Destructure emailExpert
   const { toast } = useToast();
   const router = useRouter(); // Initialize router
 
   const [showPreview, setShowPreview] = useState(false); // State to control preview visibility
   const [previewHtml, setPreviewHtml] = useState<string | null>(null); // State to store generated HTML
-  const [webhookPayload, setWebhookPayload] = useState<WebhookPayload | null>(null); // State to store payload for final submission
-  const [isSubmitting, setIsSubmitting] = useState(false); // State for loading indicator during final submission
+  const [internalPayload, setInternalPayload] = useState<InternalPayload | null>(null); // State to store payload for preview and final submission data extraction
+  const [submissionStatus, setSubmissionStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle'); // State for submission status
 
 
   const defaultTraveler: Omit<TravelerInfo, 'id'> = {
@@ -145,19 +154,20 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
         return undefined;
     };
 
-    const submissionData = {
+    const submissionData: CombinedTravelData = {
         ...initialFormData, // Spread the initial data received from props
         ...values, // Spread the data collected in this form
-        // Convert dates back to ISO strings for API/Webhook
-        dateArrivee: getValidDate(initialFormData.dateArrivee)?.toISOString(),
-        dateDepart: getValidDate(initialFormData.dateDepart)?.toISOString(),
+        // Convert dates back to ISO strings for API/Webhook if needed by backend, otherwise keep as Date for HTML generator
+        // Keep dates as Date objects for generateTravelFormHtml
+        dateArrivee: getValidDate(initialFormData.dateArrivee),
+        dateDepart: getValidDate(initialFormData.dateDepart),
         travelers: values.travelers.map(traveler => ({
             ...traveler,
-            dateNaissance: getValidDate(traveler.dateNaissance)?.toISOString(),
+            dateNaissance: getValidDate(traveler.dateNaissance),
             passeport: {
                 ...traveler.passeport,
-                dateDelivrance: getValidDate(traveler.passeport.dateDelivrance)?.toISOString(),
-                dateExpiration: getValidDate(traveler.passeport.dateExpiration)?.toISOString(),
+                dateDelivrance: getValidDate(traveler.passeport.dateDelivrance),
+                dateExpiration: getValidDate(traveler.passeport.dateExpiration),
             },
             assurance: { // Ensure assurance object is included
               ...traveler.assurance
@@ -167,22 +177,23 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
 
 
     // Generate HTML for PDF preview
-    const generatedHtml = generateTravelFormHtml(submissionData as CombinedTravelData); // Cast to ensure type compatibility
+    const generatedHtml = generateTravelFormHtml(submissionData); // Use the data with Date objects
     console.log('HTML généré pour la prévisualisation');
 
-    // Prepare payload for webhook (store it for later confirmation)
-    const payload: WebhookPayload = {
-      formData: submissionData as TravelFormValues & InitialFormData, // Assert the type here
+    // Prepare internal payload for preview and later webhook data extraction
+    const payload: InternalPayload = {
+      formData: submissionData,
       htmlContent: generatedHtml,
     };
 
-    setWebhookPayload(payload); // Store the payload
+    setInternalPayload(payload); // Store the internal payload
     setPreviewHtml(generatedHtml); // Store the HTML for preview
     setShowPreview(true); // Show the preview screen
+    setSubmissionStatus('idle'); // Reset status when showing preview
   };
 
   const handleInvalidSubmit = (errors: FieldErrors<TravelFormValues>) => {
-      console.error('Validation Errors:', errors);
+      console.error('Erreurs de validation:', errors);
       let messages: string[] = [];
 
       // Function to recursively extract messages
@@ -238,46 +249,111 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
 
 
   const handleConfirmSubmit = async () => {
-     if (!webhookPayload) {
+     if (!internalPayload || !emailExpert) {
        toast({
          title: 'Erreur',
-         description: 'Impossible de trouver les données à soumettre.',
+         description: 'Impossible de trouver les données à soumettre ou l\'email de l\'expert.',
          variant: 'destructive',
        });
+       setSubmissionStatus('error');
        return;
      }
 
-     setIsSubmitting(true); // Show loading state
+     setSubmissionStatus('submitting'); // Show loading state
+
+     const mailGuest = internalPayload.formData.travelers[0]?.email;
+     if (!mailGuest) {
+        toast({
+         title: 'Erreur',
+         description: 'Impossible de trouver l\'email du voyageur principal.',
+         variant: 'destructive',
+       });
+        setSubmissionStatus('error');
+        return;
+     }
+
+
+     const webhookPayload: WebhookServicePayload = {
+        html: internalPayload.htmlContent,
+        mailGuest: mailGuest,
+        mailExpert: emailExpert // Use emailExpert from initialFormData
+     };
+
 
      try {
          // Use the updated submitTravelForm which now handles webhook sending
-         const result = await submitTravelForm(webhookPayload);
+         const result = await submitTravelForm(webhookPayload); // Send the correctly structured payload
          console.log("Résultat du Webhook:", result);
+         setSubmissionStatus('success'); // Set status to success
          toast({
              title: 'Formulaire soumis', // Updated to sentence case
              description: result.message || 'Vos informations de voyage ont été soumises avec succès.',
              variant: 'default',
              duration: 5000, // Standard duration for success
          });
-         // Optionally redirect or clear form here after successful submission
-         // e.g., router.push('/merci');
-         setShowPreview(false); // Hide preview after successful submission
-         setPreviewHtml(null);
-         setWebhookPayload(null);
-         // Maybe redirect to a thank you page or back home
-         // router.push('/');
+         // Keep preview related states until user navigates away or resets
+         setShowPreview(false); // Go back from preview to success screen
+         // setPreviewHtml(null); // Keep HTML for success screen if needed, or clear
+         // setInternalPayload(null); // Keep payload for success screen if needed, or clear
+
      } catch (error: any) {
          console.error("Erreur de Soumission:", error);
+          setSubmissionStatus('error');
          toast({
              title: 'Échec de la soumission', // Updated to sentence case
              description: error.message || 'Une erreur s\'est produite lors de la soumission de votre formulaire. Veuillez réessayer.',
              variant: 'destructive',
              duration: 10000, // Longer duration for error
          });
-     } finally {
-        setIsSubmitting(false); // Hide loading state
      }
    };
+
+
+  if (submissionStatus === 'success') {
+     return (
+       <Card className="w-[90%] md:w-[900px] shadow-xl rounded-lg ">
+         <CardHeader>
+           <CardTitle className="text-foreground text-center">Soumission réussie !</CardTitle>
+           <CardDescription className="text-center">
+             Vos informations de voyage ont été envoyées avec succès.
+           </CardDescription>
+         </CardHeader>
+         <CardContent className="flex flex-col items-center justify-center gap-4 p-10">
+            <CheckCircle className="h-16 w-16 text-green-500" />
+            <p className="text-center">Merci d'avoir rempli le formulaire.</p>
+            <Button onClick={onGoBack}>Retour à l'accueil</Button>
+         </CardContent>
+       </Card>
+     );
+   }
+
+   if (submissionStatus === 'error') {
+        return (
+          <Card className="w-[90%] md:w-[900px] shadow-xl rounded-lg ">
+            <CardHeader>
+               <CardTitle className="text-foreground text-center text-destructive">Échec de la soumission</CardTitle>
+               <CardDescription className="text-center">
+                   Une erreur s'est produite. Veuillez réessayer.
+               </CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col items-center justify-center gap-4 p-10">
+                <Alert variant="destructive">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertTitle>Erreur</AlertTitle>
+                  <AlertDescription>
+                    Impossible de soumettre le formulaire pour le moment. Vérifiez votre connexion ou contactez le support.
+                  </AlertDescription>
+                </Alert>
+                <div className="flex gap-4">
+                    <Button variant="outline" onClick={() => setSubmissionStatus('idle')}>Réessayer</Button>
+                     <Button onClick={onGoBack}>Retour à l'accueil</Button>
+                 </div>
+
+            </CardContent>
+          </Card>
+        );
+    }
+
 
 
   return (
@@ -310,15 +386,16 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
                  />
                 {/* Preview Action Buttons */}
                  <div className="flex flex-col sm:flex-row justify-between items-center mt-6 pt-4 border-t border-border gap-4 sm:gap-0">
-                    <Button variant="outline" onClick={() => setShowPreview(false)} disabled={isSubmitting}>
+                    <Button variant="outline" onClick={() => setShowPreview(false)} disabled={submissionStatus === 'submitting'}>
                        Retour à la modification
                     </Button>
                     <Button
                       onClick={handleConfirmSubmit}
-                      disabled={isSubmitting}
+                      disabled={submissionStatus === 'submitting'}
                       variant="default" // Ensure primary variant is used
+                      className="bg-primary text-primary-foreground hover:bg-primary/90" // Explicitly set colors
                     >
-                       {isSubmitting ? (
+                       {submissionStatus === 'submitting' ? (
                          <>
                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                            Soumission...
@@ -352,8 +429,18 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
 
                 {/* Action Buttons */}
                 <div className="flex flex-col sm:flex-row justify-end items-center mt-6 pt-4 border-t border-border gap-4">
-                   <Button type="submit" variant="default">
-                       {form.formState.isSubmitting ? 'Traitement...' : 'Prévisualiser et soumettre'} {/* Updated to sentence case */}
+                   <Button
+                     type="submit"
+                     variant="default"
+                     className="bg-primary text-primary-foreground hover:bg-primary/90" // Explicitly set colors
+                     disabled={form.formState.isSubmitting} // Disable only during internal RHF submission state
+                   >
+                       {form.formState.isSubmitting ? (
+                            <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                Traitement...
+                            </>
+                        ) : 'Prévisualiser et soumettre'}
                     </Button>
                  </div>
               </form>
@@ -366,6 +453,19 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
 };
 
 
-type CombinedTravelData = InitialFormData & TravelFormValues;
+// Type for combined data used internally and for HTML generation
+type CombinedTravelData = Omit<TravelFormValues, 'travelers'> & InitialFormData & {
+    travelers: Array<Omit<TravelerInfo, 'passeport' | 'dateNaissance'> & {
+        dateNaissance?: Date; // Keep as Date object
+        passeport: Omit<TravelerInfo['passeport'], 'dateDelivrance' | 'dateExpiration'> & {
+            dateDelivrance?: Date; // Keep as Date object
+            dateExpiration?: Date; // Keep as Date object
+        }
+    }>;
+    dateArrivee?: Date; // Keep as Date object
+    dateDepart?: Date; // Keep as Date object
+};
+
 
 export default TravelForm;
+

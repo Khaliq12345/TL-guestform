@@ -5,30 +5,40 @@ import type { InitialFormData as InitialFormDataType, FullTravelFormData } from 
 export type InitialFormData = InitialFormDataType;
 export type TravelFormData = FullTravelFormData; // Use the combined type
 
-// Define the structure of the payload sent to the webhook
-interface WebhookPayload {
-  formData: TravelFormData; // Use the combined type here
-  htmlContent: string;
+// Define the structure of the payload expected by the webhook
+interface WebhookServicePayload {
+  html: string; // The generated HTML content
+  mailGuest: string; // Email of the main traveler
+  mailExpert: string; // Email of the travel expert
 }
 
 /**
  * Sends the collected data and generated HTML to a webhook.
- * @param payload The data payload including form data and HTML content.
+ * @param payload The data payload including HTML, guest email, and expert email.
  * @returns A promise that resolves with the webhook response.
  */
-async function sendToWebhook(payload: WebhookPayload): Promise<any> {
-  console.log(payload.htmlContent,"==")
-  // TODO: Replace with your actual webhook URL. Consider storing it in environment variables.
-  const webhookUrl = process.env.NEXT_PUBLIC_WEBHOOK_URL || 'YOUR_WEBHOOK_URL_HERE'; // Replace or use env var
+async function sendToWebhook(payload: WebhookServicePayload): Promise<any> {
+  console.log("HTML envoyé : ", payload.html.substring(0, 200) + "..."); // Log truncated HTML for brevity
+  console.log("Mail invité :", payload.mailGuest);
+  console.log("Mail expert :", payload.mailExpert);
 
-  if (webhookUrl === 'YOUR_WEBHOOK_URL_HERE') {
+  // TODO: Replace with your actual webhook URL. Consider storing it in environment variables.
+  const webhookUrl = process.env.NEXT_PUBLIC_WEBHOOK_URL || 'https://shanti.app.n8n.cloud/webhook/formguest'; // Use provided webhook URL
+
+  if (!webhookUrl || webhookUrl === 'YOUR_WEBHOOK_URL_HERE') {
      console.warn('URL du Webhook non configurée. Veuillez définir la variable d\'environnement NEXT_PUBLIC_WEBHOOK_URL ou remplacer le placeholder.');
      // Simulate success if no URL is provided for testing purposes
-     return Promise.resolve({
-         success: true,
-         message: 'Soumission au Webhook ignorée (URL non configurée).',
-     });
+     // return Promise.resolve({
+     //     success: true,
+     //     message: 'Soumission au Webhook ignorée (URL non configurée).',
+     // });
+     // Instead of simulating success, throw an error if URL is missing in production scenarios
+      return Promise.reject({
+         success: false,
+         message: 'URL du Webhook non configurée.',
+      });
   }
+
 
   console.log(`Envoi des données au webhook : ${webhookUrl}`);
 
@@ -38,7 +48,7 @@ async function sendToWebhook(payload: WebhookPayload): Promise<any> {
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(payload), // Send the structured payload
     });
 
 
@@ -72,10 +82,10 @@ async function sendToWebhook(payload: WebhookPayload): Promise<any> {
 
 /**
  * Orchestrates the form submission process: generating HTML and sending data to the webhook.
- * @param payload The webhook payload containing form data and generated HTML.
+ * @param payload The webhook payload containing HTML, guest email, and expert email.
  * @returns A promise that resolves with the webhook response.
  */
-export async function submitTravelForm(payload: WebhookPayload): Promise<any> {
+export async function submitTravelForm(payload: WebhookServicePayload): Promise<any> {
   console.log('Soumission des données complètes du formulaire de voyage via webhook...');
 
   // Simulate network delay if needed for testing
@@ -83,3 +93,4 @@ export async function submitTravelForm(payload: WebhookPayload): Promise<any> {
 
   return sendToWebhook(payload);
 }
+
