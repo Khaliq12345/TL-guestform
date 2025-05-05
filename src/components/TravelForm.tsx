@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React, { useState } from 'react';
@@ -16,8 +17,8 @@ import OrderSummaryCard from '@/components/OrderSummaryCard'; // Correct import 
 import { submitTravelForm } from '@/services/travel-form'; // Updated import if needed
 import { generateTravelFormHtml } from '@/lib/html-generator'; // Import HTML generator
 import { useRouter } from 'next/navigation'; // Import useRouter
-import { Loader2, CheckCircle } from 'lucide-react'; // Import Loader and CheckCircle icons
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Loader2, CheckCircle, AlertCircle } from 'lucide-react'; // Import Loader, CheckCircle, AlertCircle icons
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'; // Import Alert components
 
 interface TravelFormProps {
   initialFormData: InitialFormData;
@@ -193,46 +194,58 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
   };
 
   const handleInvalidSubmit = (errors: FieldErrors<TravelFormValues>) => {
-      console.error('Erreurs de validation:', errors);
+      console.error('Erreurs de validation détectées:', errors); // Log that errors were detected
       let messages: string[] = [];
 
-      // Function to recursively extract messages
-      function extractMessages(obj: any, path: string = ''): void {
-          if (!obj) return;
-          if (obj.message && typeof obj.message === 'string') {
-               // Make field names more readable in the path
+      // Function to recursively extract messages from the errors object
+       function extractMessages(obj: any, path: string = ''): void {
+           if (!obj) return;
+
+           // Base case: Found a message string directly on the object
+           if (obj.message && typeof obj.message === 'string') {
                let readablePath = path;
                const travelerMatch = path.match(/^travelers\.(\d+)/);
-               if (travelerMatch && travelerMatch[1]) {
-                   const travelerIndex = parseInt(travelerMatch[1], 10);
-                   if (!isNaN(travelerIndex)) { // Check if parsing was successful
-                      readablePath = readablePath.replace(/^travelers\.(\d+)/, `Voyageur ${travelerIndex + 1}`);
-                   } else {
-                      readablePath = readablePath.replace(/^travelers\.(\d+)/, `Voyageur (Index Invalide: ${travelerMatch[1]})`); // Fallback with index
-                   }
-               }
+                if (travelerMatch?.[1]) { // Use optional chaining and check index 1
+                    const travelerIndex = parseInt(travelerMatch[1], 10);
+                     if (!isNaN(travelerIndex)) { // Check if parsing was successful
+                         readablePath = readablePath.replace(/^travelers\.(\d+)/, `Voyageur ${travelerIndex + 1}`);
+                     } else {
+                         readablePath = readablePath.replace(/^travelers\.(\d+)/, `Voyageur (Index Invalide: ${travelerMatch[1]})`); // Fallback
+                     }
+                }
                readablePath = readablePath
-                  .replace(/\.urgence\./, ' > Contact Urgence > ') // Add spaces
-                  .replace(/\.conditions\./, ' > Conditions > ') // Add spaces
-                  .replace(/\.adresse\./, ' > Adresse > ') // Add spaces
-                  .replace(/\.passeport\./, ' > Passeport > ') // Add spaces
-                  .replace(/\.assurance\.autre\./, ' > Assurance > Autre > ') // Add spaces for nested
-                  .replace(/\.assurance\./, ' > Assurance > ') // Add spaces
-                  .replace(/\./g, ' > '); // Replace remaining dots with arrows
+                 .replace(/\.urgence\./g, ' > Contact Urgence > ') // Use global replace
+                 .replace(/\.conditions\./g, ' > Conditions > ')
+                 .replace(/\.adresse\./g, ' > Adresse > ')
+                 .replace(/\.passeport\./g, ' > Passeport > ')
+                 .replace(/\.assurance\.autre\./g, ' > Assurance > Autre > ')
+                 .replace(/\.assurance\./g, ' > Assurance > ')
+                 .replace(/\./g, ' > ');
 
+               messages.push(`${readablePath}: ${obj.message}`);
+               return; // Stop recursion for this branch
+           }
 
-              messages.push(`${readablePath}: ${obj.message}`);
-          } else if (typeof obj === 'object') { // Recurse only for objects
-              Object.keys(obj).forEach(key => {
-                   // Skip internal react-hook-form properties or non-error objects
-                   if (key === 'ref' || key === 'type' || !obj[key] || typeof obj[key] !== 'object') return;
+           // Recursive case: Traverse deeper into objects/arrays
+           if (typeof obj === 'object') {
+               Object.keys(obj).forEach(key => {
+                   // Skip internal react-hook-form properties and non-error related data
+                   if (key === 'ref' || key === 'type' || typeof obj[key] !== 'object' || obj[key] === null) return;
+
                    const newPath = path ? `${path}.${key}` : key;
                    extractMessages(obj[key], newPath);
-              });
+               });
            }
        }
 
+
       extractMessages(errors);
+
+      if (messages.length === 0) {
+         console.warn("handleInvalidSubmit a été appelé mais aucun message d'erreur n'a été extrait.", errors);
+         // Fallback message if extraction fails unexpectedly
+          messages.push("Des erreurs de validation sont présentes. Veuillez vérifier le formulaire.");
+      }
 
       toast({
         title: 'Erreurs de validation', // Updated to sentence case
@@ -461,6 +474,7 @@ type CombinedTravelData = Omit<TravelFormValues, 'travelers'> & InitialFormData 
             dateDelivrance?: Date; // Keep as Date object
             dateExpiration?: Date; // Keep as Date object
         }
+        assurance: TravelerInfo['assurance']; // Ensure assurance is typed correctly
     }>;
     dateArrivee?: Date; // Keep as Date object
     dateDepart?: Date; // Keep as Date object
@@ -468,4 +482,3 @@ type CombinedTravelData = Omit<TravelFormValues, 'travelers'> & InitialFormData 
 
 
 export default TravelForm;
-
