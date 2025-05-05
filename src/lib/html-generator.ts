@@ -39,7 +39,7 @@ const generateTravelerHtml = (traveler: TravelerInfo, index: number): string => 
     <p><strong>Nom :</strong> ${escapeHtml(traveler.prenom)} ${escapeHtml(traveler.nom)}</p>
     <p><strong>Civilité :</strong> ${traveler.civIdx === '1' ? 'M.' : 'Mme.'}</p>
     <p><strong>Date de naissance :</strong> ${formatDate(traveler.dateNaissance)}</p>
-    <p><strong>Catégorie d'âge :</strong> ${traveler.estEnfant === 'child' ? 'Enfant' : 'Adulte'}</p>
+    <p><strong>Catégorie d'âge :</strong> ${traveler.estEnfant === 'child' ? 'Enfant(s)' : 'Adulte'}</p> {/* Updated */}
     <p><strong>Email :</strong> ${escapeHtml(traveler.email)}</p>
     <p><strong>Téléphone :</strong> ${escapeHtml(traveler.tel)}</p>
     <p><strong>Consentement suppression données RGPD :</strong> ${formatBoolean(traveler.assurance.gdprConsent)}</p>
@@ -117,8 +117,8 @@ export function generateTravelFormHtml(data: CombinedTravelData): string {
           <h2>Votre voyage</h2>
           <p><strong>Voyageur principal :</strong> ${escapeHtml(data.prenom)} ${escapeHtml(data.nom)}</p>
           <p><strong>Référence de réservation :</strong> ${escapeHtml(data.referenceVoyage)}</p>
-          <p><strong>Email de l'expert voyage :</strong> ${escapeHtml(data.emailExpert)}</p> {/* Updated label */}
-          <p><strong>Nombre total de voyageurs :</strong> ${escapeHtml(data.nombreVoyageurs)} (dont ${escapeHtml(data.nombreEnfants || 0)} enfants)</p>
+          <p><strong>Email de l'expert voyage :</strong> ${escapeHtml(data.emailExpert)}</p>
+          <p><strong>Nombre total de voyageurs :</strong> ${escapeHtml(data.nombreVoyageurs)} (dont ${escapeHtml(data.nombreEnfants || 0)} enfant(s))</p> {/* Updated */}
           <p><strong>Date d'arrivée :</strong> ${formatDate(data.dateArrivee)}</p>
           <p><strong>Date de départ :</strong> ${formatDate(data.dateDepart)}</p>
         </div>

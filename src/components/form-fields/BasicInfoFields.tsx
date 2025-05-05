@@ -117,7 +117,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
                   mode="single"
                   selected={field.value}
                   onSelect={field.onChange}
-                  captionLayout="dropdown-buttons" // Ensure dropdowns are enabled
+                  captionLayout="dropdown-buttons" // Use dropdowns for year/month
                   fromYear={1930}
                   toYear={new Date().getFullYear()}
                   disabled={(date) => date > new Date()} // Disable future dates
@@ -155,7 +155,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
                      <RadioGroupItem value="child" id={`child-${index}`} />
                    </FormControl>
                    <Label htmlFor={`child-${index}`} className="font-normal">
-                     Enfant
+                     Enfant(s) {/* Updated label */}
                    </Label>
                  </FormItem>
                </RadioGroup>
