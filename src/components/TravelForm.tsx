@@ -284,7 +284,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
     <Card className="w-[90%] md:w-[900px] shadow-xl rounded-lg ">
       <CardHeader>
         <CardTitle className="text-foreground">
-           {showPreview ? 'Prévisualisation du document' : 'Formulaire de voyage complet'} {/* Updated to sentence case */}
+           {showPreview ? 'Prévisualisation du document' : 'Formulaire de voyage'} {/* Updated title */}
         </CardTitle>
          {!showPreview && (
             <CardDescription>
