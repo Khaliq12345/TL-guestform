@@ -49,7 +49,7 @@ const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({ initialFormData }) 
           <strong>Référence de réservation :</strong> {referenceVoyage}
         </p>
         <p>
-          <strong>Email de l'expert :</strong> {emailExpert} {/* Display emailExpert */}
+          <strong>Email de l'expert voyage :</strong> {emailExpert} {/* Display emailExpert */}
         </p>
         <p>
           <strong>Nombre total de voyageurs :</strong> {nombreVoyageurs} {/* Updated label */}

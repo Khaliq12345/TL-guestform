@@ -101,7 +101,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                 name="emailExpert"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email de l'expert*</FormLabel>
+                    <FormLabel>Email de l'expert voyage*</FormLabel> {/* Updated label */}
                     <FormControl>
                       <Input type="email" placeholder="expert@exemple.com" {...field} />
                     </FormControl>
