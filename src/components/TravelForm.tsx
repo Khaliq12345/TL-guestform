@@ -334,7 +334,6 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
          <CardContent className="flex flex-col items-center justify-center gap-4 p-10">
             <CheckCircle className="h-16 w-16 text-green-500" />
             <p className="text-center">Merci d'avoir rempli le formulaire.</p>
-            <Button onClick={onGoBack}>Retour à l'accueil</Button>
          </CardContent>
        </Card>
      );
@@ -359,7 +358,6 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
                 </Alert>
                 <div className="flex gap-4">
                     <Button variant="outline" onClick={() => setSubmissionStatus('idle')}>Réessayer</Button>
-                     <Button onClick={onGoBack}>Retour à l'accueil</Button>
                  </div>
 
             </CardContent>

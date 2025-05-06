@@ -2,36 +2,50 @@
 'use client';
 
 import React, { useState } from 'react';
-import { InitialFormData } from '@/lib/form-schemas';
+import type { InitialFormData } from '@/lib/form-schemas';
 import InitialForm from '@/components/InitialForm';
 import { useRouter } from 'next/navigation';
-import { formatISO } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Copy } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast'; // Import useToast
-import Image from 'next/image'; // Import next/image
+import { Copy, Loader2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import Image from 'next/image';
+import { saveInitialFormData } from '@/services/supabaseService'; // Import Supabase service
 
 export default function Home() {
   const router = useRouter();
-  const { toast } = useToast(); // Get toast function
+  const { toast } = useToast();
   const [generatedUrl, setGeneratedUrl] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false); // Loading state for Supabase submission
 
-  const onSubmitInitialForm = (data: InitialFormData) => {
-    const params = new URLSearchParams();
-    Object.entries(data).forEach(([key, value]) => {
-      if (value instanceof Date) {
-        params.append(key, formatISO(value)); // Encode dates as ISO strings
-      } else if (value !== undefined && value !== null && value !== '') { // Avoid adding empty params
-        params.append(key, String(value));
+  const onSubmitInitialForm = async (data: InitialFormData) => {
+    setIsSubmitting(true);
+    try {
+      const result = await saveInitialFormData(data);
+      if (result && result.id) {
+        const url = `${window.location.origin}/travel-details?id=${result.id}`;
+        setGeneratedUrl(url);
+        toast({
+          title: "Lien généré",
+          description: "Les informations initiales ont été sauvegardées.",
+          variant: "default",
+        });
+      } else {
+        throw new Error("Échec de la sauvegarde des données initiales.");
       }
-    });
-
-    // Construct the full URL including the current origin
-    const url = `${window.location.origin}/travel-details?${params.toString()}`;
-    setGeneratedUrl(url);
+    } catch (error) {
+      console.error("Erreur lors de la sauvegarde des données initiales :", error);
+      toast({
+        title: "Erreur",
+        description: (error instanceof Error && error.message) || "Impossible de sauvegarder les données initiales. Veuillez réessayer.",
+        variant: "destructive",
+      });
+      setGeneratedUrl(null); // Ensure no URL is shown on error
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const copyToClipboard = () => {
@@ -63,7 +77,6 @@ export default function Home() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen py-6 bg-secondary">
-       {/* Shanti Travel Logo */}
        <div >
          <Image
             src="https://shanti-strapi-uploads.s3.eu-central-1.amazonaws.com/SHANTI_2_1_788f935331.png"
@@ -76,16 +89,16 @@ export default function Home() {
        </div>
 
       {!generatedUrl ? (
-        <InitialForm onSubmit={onSubmitInitialForm} />
+        <InitialForm onSubmit={onSubmitInitialForm} isSubmitting={isSubmitting} />
       ) : (
         <Card className="w-[90%] md:w-[600px] shadow-lg rounded-lg">
            <CardHeader>
-             <CardTitle>Lien guest</CardTitle> {/* Updated to sentence case */}
+             <CardTitle>Lien guest</CardTitle>
              <CardDescription>Partagez ce lien avec les voyageurs ou accédez directement au formulaire détaillé.</CardDescription>
            </CardHeader>
            <CardContent className="grid gap-4">
               <div className="space-y-2">
-                <Label htmlFor="generated-url">URL générée</Label> {/* Updated to sentence case */}
+                <Label htmlFor="generated-url">URL générée</Label>
                 <div className="flex gap-2">
                    <Input id="generated-url" type="text" value={generatedUrl} readOnly className="flex-grow" />
                    <Button variant="outline" size="icon" onClick={copyToClipboard} aria-label="Copier l'URL">

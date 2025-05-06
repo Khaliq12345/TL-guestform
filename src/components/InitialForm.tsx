@@ -18,24 +18,25 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale'; // Import French locale for date formatting
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { InitialFormData, initialFormSchema } from '@/lib/form-schemas'; // Import InitialFormData type
+import type { InitialFormData } from '@/lib/form-schemas';
+import { initialFormSchema } from '@/lib/form-schemas';
 import { useForm } from 'react-hook-form';
-import { CalendarIcon } from 'lucide-react';
+import { CalendarIcon, Loader2 } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import Image from 'next/image'; // Import next/image
 
 interface InitialFormProps {
   onSubmit: (data: InitialFormData) => void;
+  isSubmitting: boolean; // New prop for loading state
 }
 
-const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
+const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => {
   const form = useForm<InitialFormData>({
     resolver: zodResolver(initialFormSchema),
     defaultValues: {
       prenom: '',
       nom: '',
       referenceVoyage: '',
-      emailExpert: '', // Added default value for emailExpert
+      emailExpert: '',
       nombreVoyageurs: 1,
       nombreEnfants: 0,
       dateArrivee: undefined,
@@ -101,7 +102,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                 name="emailExpert"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email de l'expert voyage*</FormLabel> {/* Updated label */}
+                    <FormLabel>Email de l'expert voyage*</FormLabel>
                     <FormControl>
                       <Input type="email" placeholder="expert@exemple.com" {...field} />
                     </FormControl>
@@ -114,18 +115,17 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               name="nombreVoyageurs"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nombre total de voyageurs*</FormLabel> {/* Updated label */}
+                  <FormLabel>Nombre total de voyageurs*</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
                       placeholder="1"
                       min="1"
                       {...field}
-                      value={field.value} // Keep as number for validation
+                      value={field.value ?? ''} 
                       onChange={(e) => {
                         const value = parseInt(e.target.value, 10);
-                        field.onChange(isNaN(value) ? '' : value); // Pass number or empty string
-                        // Revalidate children when total travelers changes
+                        field.onChange(isNaN(value) ? '' : value); 
                         form.trigger('nombreEnfants');
                       }}
                     />
@@ -146,20 +146,18 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                       placeholder="0"
                       min="0"
                       {...field}
-                      value={field.value} // Keep as number for validation
+                      value={field.value ?? ''} 
                       onChange={(e) => {
                         const value = parseInt(e.target.value, 10);
-                         // Ensure number of children is less than total travelers
                         const totalTravelers = form.getValues('nombreVoyageurs');
                          if (isNaN(value)) {
-                           field.onChange(''); // Handle non-numeric input
+                           field.onChange(''); 
                          } else if (value >= 0 && value < totalTravelers) {
                            field.onChange(value);
-                           form.clearErrors('nombreEnfants'); // Clear error if valid
+                           form.clearErrors('nombreEnfants'); 
                          } else if (value >= totalTravelers) {
-                             field.onChange(value); // Set the value but let Zod show the error
+                             field.onChange(value); 
                          } else {
-                           // Handle negative or other invalid cases if needed, though min="0" helps
                            field.onChange('');
                          }
                       }}
@@ -182,12 +180,12 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                           <Button
                             variant={'outline'}
                             className={cn(
-                              'w-full pl-3 text-left font-normal', // Ensure button takes full width
+                              'w-full pl-3 text-left font-normal',
                               !field.value && 'text-muted-foreground'
                             )}
                           >
                             {field.value ? (
-                              format(field.value, 'PPP', { locale: fr }) // Use French locale for formatting
+                              format(field.value, 'PPP', { locale: fr })
                             ) : (
                               <span>Choisir une date</span>
                             )}
@@ -195,21 +193,20 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                           </Button>
                         </FormControl>
                       </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0" align="start"> {/* Removed fixed width */}
+                      <PopoverContent className="w-auto p-0" align="start">
                         <Calendar
                           mode="single"
                           selected={field.value}
                           onSelect={(date) => {
                               field.onChange(date);
-                              // Trigger validation for departure date when arrival changes
                               form.trigger('dateDepart');
                           }}
-                          disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))} // Disable past dates
+                          disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                           initialFocus
-                          locale={fr} // Use French locale for calendar UI
-                          captionLayout="dropdown-buttons" // Use dropdowns for year/month
-                          fromYear={new Date().getFullYear()} // Start year selection from current year
-                          toYear={new Date().getFullYear() + 10} // End year selection 10 years from now
+                          locale={fr}
+                          captionLayout="dropdown-buttons"
+                          fromYear={new Date().getFullYear()}
+                          toYear={new Date().getFullYear() + 10}
                         />
                       </PopoverContent>
                     </Popover>
@@ -229,12 +226,12 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                           <Button
                             variant={'outline'}
                             className={cn(
-                              'w-full pl-3 text-left font-normal', // Ensure button takes full width
+                              'w-full pl-3 text-left font-normal',
                               !field.value && 'text-muted-foreground'
                             )}
                           >
                             {field.value ? (
-                              format(field.value, 'PPP', { locale: fr }) // Use French locale for formatting
+                              format(field.value, 'PPP', { locale: fr })
                             ) : (
                               <span>Choisir une date</span>
                             )}
@@ -242,32 +239,29 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
                           </Button>
                         </FormControl>
                       </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0" align="start"> {/* Removed fixed width */}
+                      <PopoverContent className="w-auto p-0" align="start">
                         <Calendar
                           mode="single"
                           selected={field.value}
                           onSelect={(date) => {
                              const arrivalDate = form.getValues('dateArrivee');
                              if (arrivalDate && date && date < arrivalDate) {
-                                // This case should ideally be prevented by the disabled check,
-                                // but keep the Zod validation as the source of truth.
-                                field.onChange(date); // Set the value but let Zod show the error
+                                field.onChange(date); 
                               } else {
                                  field.onChange(date);
-                                 form.clearErrors('dateDepart'); // Clear error if valid
+                                 form.clearErrors('dateDepart');
                               }
                           }}
                           disabled={(date) => {
                                 const arrivalDate = form.getValues('dateArrivee');
-                                // Disable dates strictly before the arrival date
                                 return arrivalDate ? date < arrivalDate : date < new Date(new Date().setHours(0, 0, 0, 0));
                              }
                           }
                           initialFocus
-                          locale={fr} // Use French locale for calendar UI
-                          captionLayout="dropdown-buttons" // Use dropdowns for year/month
-                          fromYear={form.getValues('dateArrivee')?.getFullYear() ?? new Date().getFullYear()} // Start from arrival year or current year
-                          toYear={new Date().getFullYear() + 10} // End year selection 10 years from now
+                          locale={fr}
+                          captionLayout="dropdown-buttons"
+                          fromYear={form.getValues('dateArrivee')?.getFullYear() ?? new Date().getFullYear()}
+                          toYear={new Date().getFullYear() + 10}
                         />
                       </PopoverContent>
                     </Popover>
@@ -277,8 +271,13 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit }) => {
               />
             </div>
 
-            <Button type="submit" className="w-full">
-              Suivant
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Sauvegarde...
+                </>
+              ) : 'Suivant'}
             </Button>
           </form>
         </Form>

@@ -3,60 +3,117 @@
 
 import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { InitialFormData, initialFormSchema } from '@/lib/form-schemas';
+import type { InitialFormData} from '@/lib/form-schemas';
+import { initialFormSchema } from '@/lib/form-schemas';
 import TravelForm from '@/components/TravelForm';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { AlertCircle } from 'lucide-react';
-import { parseISO } from 'date-fns';
-import Image from 'next/image'; // Import next/image
+import { AlertCircle, Loader2 } from 'lucide-react';
+import Image from 'next/image';
+import { getInitialFormDataById } from '@/services/supabaseService'; // Import Supabase service
 
 function TravelDetailsContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [initialFormData, setInitialFormData] = useState<InitialFormData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true); // Loading state for fetching data
 
   useEffect(() => {
-    const data: Record<string, any> = {};
-    searchParams.forEach((value, key) => {
-      if (key === 'dateArrivee' || key === 'dateDepart') {
-        try {
-          data[key] = parseISO(value); // Decode ISO strings back to Dates
-        } catch (e) {
-           console.error(`Erreur lors de l'analyse de la date pour la clé ${key}:`, value, e);
-           data[key] = null; // Handle potential parsing errors
-        }
-      } else if (key === 'nombreVoyageurs' || key === 'nombreEnfants') {
-        data[key] = parseInt(value, 10);
-      } else {
-        data[key] = value; // Includes emailExpert
-      }
-    });
+    const id = searchParams.get('id');
 
-    const result = initialFormSchema.safeParse(data);
-
-    if (result.success) {
-      setInitialFormData(result.data as InitialFormData);
-      setError(null);
-    } else {
-      console.error('Échec de la validation des paramètres URL:', result.error.flatten());
-      setError('Informations de voyage invalides ou manquantes dans l\'URL. Veuillez recommencer.');
-      setInitialFormData(null);
-      // Optionally redirect or show a more prominent error
-      // router.push('/');
+    if (!id) {
+      setError('ID de réservation manquant dans l\'URL. Veuillez recommencer.');
+      setIsLoading(false);
+      // Optionally redirect
+      // router.push('/'); 
+      return;
     }
+
+    const fetchInitialData = async () => {
+      setIsLoading(true);
+      try {
+        const data = await getInitialFormDataById(id);
+        if (data) {
+          // Data from Supabase service should already have dates parsed
+          const result = initialFormSchema.safeParse(data);
+          if (result.success) {
+            setInitialFormData(result.data as InitialFormData);
+            setError(null);
+          } else {
+            console.error('Échec de la validation des données récupérées:', result.error.flatten());
+            setError('Données de voyage invalides récupérées. Veuillez vérifier ou recommencer.');
+            setInitialFormData(null);
+          }
+        } else {
+          setError('Impossible de trouver les informations de voyage pour cet ID. Veuillez vérifier le lien ou recommencer.');
+          setInitialFormData(null);
+        }
+      } catch (e) {
+        console.error('Erreur lors de la récupération des données initiales:', e);
+        setError((e instanceof Error && e.message) || 'Une erreur s\'est produite lors de la récupération des informations de voyage.');
+        setInitialFormData(null);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchInitialData();
   }, [searchParams, router]);
 
   const handleGoBack = () => {
     router.push('/');
   };
 
-  if (error) {
-     return (
+  const renderContent = () => {
+    if (isLoading) {
+      return (
         <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-secondary">
-            {/* Shanti Travel Logo */}
-             <div >
+          <div>
+            <Image
+              src="https://shanti-strapi-uploads.s3.eu-central-1.amazonaws.com/SHANTI_2_1_788f935331.png"
+              alt="Shanti Travel Logo"
+              width={200}
+              height={50}
+              data-ai-hint="shanti travel logo"
+              priority
+            />
+          </div>
+          <div className="flex items-center mt-4">
+            <Loader2 className="mr-2 h-8 w-8 animate-spin text-primary" />
+            <p className="text-lg">Chargement des détails du voyage...</p>
+          </div>
+        </div>
+      );
+    }
+
+    if (error) {
+      return (
+        <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-secondary">
+          <div>
+            <Image
+              src="https://shanti-strapi-uploads.s3.eu-central-1.amazonaws.com/SHANTI_2_1_788f935331.png"
+              alt="Shanti Travel Logo"
+              width={200}
+              height={50}
+              data-ai-hint="shanti travel logo"
+              priority
+            />
+          </div>
+          <Alert variant="destructive" className="w-[90%] md:w-[600px] mt-4">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Erreur</AlertTitle>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        </div>
+      );
+    }
+
+    if (!initialFormData) {
+       // This case might be covered by error state if data fetch fails or data is null
+      return (
+        <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-secondary">
+            <div>
                <Image
                   src="https://shanti-strapi-uploads.s3.eu-central-1.amazonaws.com/SHANTI_2_1_788f935331.png"
                   alt="Shanti Travel Logo"
@@ -65,59 +122,53 @@ function TravelDetailsContent() {
                   data-ai-hint="shanti travel logo"
                   priority
                />
-             </div>
-            <Alert variant="destructive" className="w-[90%] md:w-[600px]">
-              <AlertCircle className="h-4 w-4" />
-              <AlertTitle>Erreur</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-         </div>
-     );
-  }
+            </div>
+           <p className="mt-4">Aucune donnée de voyage trouvée.</p>
+        </div>
+      );
+    }
 
-  if (!initialFormData) {
-    // Optional: Show a loading state while parsing params
     return (
-         <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-secondary">
-             {/* Shanti Travel Logo */}
-              <div >
-                <Image
-                   src="https://shanti-strapi-uploads.s3.eu-central-1.amazonaws.com/SHANTI_2_1_788f935331.png"
-                   alt="Shanti Travel Logo"
-                   width={200}
-                   height={50}
-                   data-ai-hint="shanti travel logo"
-                   priority
-                />
-              </div>
-             <p>Chargement des détails du voyage...</p>
-         </div>
-    );
-  }
-
-  return (
-     <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-secondary">
-        {/* Shanti Travel Logo */}
+      <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-secondary">
         <div>
-           <Image
+          <Image
+            src="https://shanti-strapi-uploads.s3.eu-central-1.amazonaws.com/SHANTI_2_1_788f935331.png"
+            alt="Shanti Travel Logo"
+            width={200}
+            height={50}
+            data-ai-hint="shanti travel logo"
+            priority
+          />
+        </div>
+        <TravelForm initialFormData={initialFormData} onGoBack={handleGoBack} />
+      </div>
+    );
+  };
+
+  return renderContent();
+}
+
+export default function TravelDetailsPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-secondary">
+          <div>
+            <Image
               src="https://shanti-strapi-uploads.s3.eu-central-1.amazonaws.com/SHANTI_2_1_788f935331.png"
               alt="Shanti Travel Logo"
               width={200}
               height={50}
               data-ai-hint="shanti travel logo"
               priority
-           />
-         </div>
-        <TravelForm initialFormData={initialFormData} onGoBack={handleGoBack} />
-    </div>
+            />
+          </div>
+           <div className="flex items-center mt-4">
+             <Loader2 className="mr-2 h-8 w-8 animate-spin text-primary" />
+             <p className="text-lg">Chargement...</p>
+           </div>
+      </div>
+    }>
+      <TravelDetailsContent />
+    </Suspense>
   );
-}
-
-
-export default function TravelDetailsPage() {
-    return (
-        <Suspense fallback={<div className="flex justify-center items-center h-screen">Chargement...</div>}>
-             <TravelDetailsContent />
-        </Suspense>
-    );
 }
