@@ -1,6 +1,7 @@
 
 import { supabase } from '@/lib/supabaseClient';
 import type { InitialFormData, CombinedTravelData, TravelerInfo } from '@/lib/form-schemas'; // Ensure CombinedTravelData is exported
+import { initialFormSchema } from '@/lib/form-schemas'; // Import initialFormSchema
 import { parseISO, formatISO, isValid } from 'date-fns';
 
 /**
@@ -38,6 +39,8 @@ export async function saveInitialFormData(formData: InitialFormData): Promise<{ 
          console.error("Check constraint violation. Data might not meet table rules.");
      } else if (error.message.includes('type')) {
          console.error("Data type mismatch. Check column types and data being sent.");
+     } else if (error.message.includes('value too long')) {
+         console.error("Value too long for a column. Check data length against column limits.");
      }
     return null;
   }
@@ -93,18 +96,19 @@ export async function getInitialFormDataById(id: string): Promise<InitialFormDat
      // return null; // Cannot proceed without valid dates
   }
 
-  const formData: InitialFormData = {
-    prenom: dbData.prenom,
-    nom: dbData.nom,
-    referenceVoyage: dbData.referenceVoyage,
-    emailExpert: dbData.emailExpert,
-    // Ensure numbers are parsed correctly
-    nombreVoyageurs: typeof dbData.nombreVoyageurs === 'number' ? dbData.nombreVoyageurs : parseInt(dbData.nombreVoyageurs || '1', 10),
-    nombreEnfants: typeof dbData.nombreEnfants === 'number' ? dbData.nombreEnfants : parseInt(dbData.nombreEnfants || '0', 10),
-    dateArrivee: dateArrivee as Date, // Cast as Date, assuming validation handles potential undefined
-    dateDepart: dateDepart as Date, // Cast as Date
+  // Prepare the data structure matching InitialFormData, handling potential nulls/types from DB
+  const formData: Partial<InitialFormData> = {
+    prenom: dbData.prenom ?? '',
+    nom: dbData.nom ?? '',
+    referenceVoyage: dbData.referenceVoyage ?? '',
+    emailExpert: dbData.emailExpert ?? '',
+    // Ensure numbers are parsed correctly, providing defaults
+    nombreVoyageurs: typeof dbData.nombreVoyageurs === 'number' ? dbData.nombreVoyageurs : parseInt(String(dbData.nombreVoyageurs || '1'), 10),
+    nombreEnfants: typeof dbData.nombreEnfants === 'number' ? dbData.nombreEnfants : parseInt(String(dbData.nombreEnfants || '0'), 10),
+    dateArrivee: dateArrivee, // Keep as Date or undefined
+    dateDepart: dateDepart, // Keep as Date or undefined
     depart_fixe: typeof dbData.depart_fixe === 'boolean' ? dbData.depart_fixe : false, // Handle potential null/undefined from DB
-    prix_total_voyage: typeof dbData.prix_total_voyage === 'number' ? dbData.prix_total_voyage : parseFloat(dbData.prix_total_voyage || '0'), // Handle potential null/undefined/string
+    prix_total_voyage: typeof dbData.prix_total_voyage === 'number' ? dbData.prix_total_voyage : parseFloat(String(dbData.prix_total_voyage || '0')), // Handle potential null/undefined/string
   };
 
    // Validate the fetched and parsed data against the schema
@@ -116,7 +120,7 @@ export async function getInitialFormDataById(id: string): Promise<InitialFormDat
    }
 
 
-  return validationResult.data; // Return validated data
+  return validationResult.data as InitialFormData; // Return validated data, cast back to full type
 }
 
 
@@ -253,3 +257,4 @@ export async function saveTravelFormData(formData: CombinedTravelData, initialDa
 
   return { voyageId }; // Return the ID of the main voyage record
 }
+
