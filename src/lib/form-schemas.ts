@@ -13,8 +13,7 @@ export const initialFormSchema = z.object({
   }),
   emailExpert: z.string().email({
     message: 'Adresse email invalide.',
-  }), // Added emailExpert field
-  // Ensure numbers are parsed correctly, handling potential empty strings or NaN
+  }),
    nombreVoyageurs: z.preprocess(
      (val) => (val === '' ? undefined : Number(val)),
      z.number({ invalid_type_error: 'Doit être un nombre' }).int().min(1, {
@@ -22,10 +21,10 @@ export const initialFormSchema = z.object({
      })
    ),
    nombreEnfants: z.preprocess(
-     (val) => (val === '' ? undefined : Number(val)),
+     (val) => (val === '' ? 0 : Number(val)), // Default to 0 if empty string
      z.number({ invalid_type_error: 'Doit être un nombre' }).int().min(0, {
        message: 'Le nombre d\'enfants doit être d\'au moins 0.',
-     }).optional().default(0) // Make optional and default to 0 if empty
+     })
    ),
   dateArrivee: z.date({
     required_error: 'Veuillez sélectionner une date d\'arrivée.',
@@ -38,7 +37,7 @@ export const initialFormSchema = z.object({
 }).refine((data) => data.dateDepart >= data.dateArrivee, {
   message: 'La date de départ ne peut pas être antérieure à la date d\'arrivée.',
   path: ['dateDepart'], // Set the error path to the dateDepart field
-}).refine((data) => data.nombreEnfants < data.nombreVoyageurs, { // Children must be less than total travelers
+}).refine((data) => (data.nombreEnfants === undefined || data.nombreVoyageurs === undefined) || data.nombreEnfants < data.nombreVoyageurs, { // Ensure values are defined before comparing
     message: "Le nombre d'enfants doit être inférieur au nombre total de voyageurs.",
     path: ["nombreEnfants"],
 });
@@ -92,7 +91,7 @@ export const insuranceSchema = z.object({
   }, {
     message: "Si l'assurance est refusée, veuillez fournir les détails de l'assurance alternative (compagnie*, contrat*, tel.*).",
     // Target a more general path or specific fields based on which one is missing
-    path: ["autre.compagnie"], // Example path, can be refined
+    path: ["autre"], // Point to the 'autre' object itself
 });
 
 
@@ -128,9 +127,7 @@ export const travelFormSchema = z.object({
   iamNom: z.string().min(2, { message: 'La signature (nom complet) doit contenir au moins 2 caractères.' }),
 });
 
-// Add Combined type including InitialFormData
-export type FullTravelFormData = z.infer<typeof travelFormSchema> & InitialFormData;
-
+// Type for the data collected *only* by TravelForm
 export type TravelFormValues = z.infer<typeof travelFormSchema>;
 export type TravelerInfo = z.infer<typeof travelerSchema>;
 export type AddressInfo = z.infer<typeof addressSchema>;
@@ -138,3 +135,22 @@ export type PassportInfo = z.infer<typeof passportSchema>;
 export type InsuranceInfo = z.infer<typeof insuranceSchema>;
 export type EmergencyContactInfo = z.infer<typeof emergencyContactSchema>;
 export type TermsAndConditionsInfo = z.infer<typeof termsAndConditionsSchema>;
+
+
+// Type for combined data used internally and for HTML generation / Supabase submission
+export type CombinedTravelData = TravelFormValues & InitialFormData & {
+    // Ensure dates within travelers are potentially Date objects for HTML generator
+    // but might be strings if coming directly from RHF/JSON
+    travelers: Array<Omit<TravelerInfo, 'passeport' | 'dateNaissance'> & {
+        dateNaissance?: Date | string; // Allow string for flexibility
+        passeport: Omit<TravelerInfo['passeport'], 'dateDelivrance' | 'dateExpiration'> & {
+            dateDelivrance?: Date | string; // Allow string
+            dateExpiration?: Date | string; // Allow string
+        }
+        assurance: TravelerInfo['assurance'];
+    }>;
+    dateArrivee?: Date | string; // Allow string
+    dateDepart?: Date | string; // Allow string
+};
+
+    

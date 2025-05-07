@@ -3,7 +3,7 @@
 
 import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import type { InitialFormData} from '@/lib/form-schemas';
+import type { InitialFormData } from '@/lib/form-schemas';
 import { initialFormSchema } from '@/lib/form-schemas';
 import TravelForm from '@/components/TravelForm';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,29 +15,35 @@ import { getInitialFormDataById } from '@/services/supabaseService'; // Import S
 function TravelDetailsContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const [initialDataId, setInitialDataId] = useState<string | null>(null); // Store the ID
   const [initialFormData, setInitialFormData] = useState<InitialFormData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true); // Loading state for fetching data
 
   useEffect(() => {
     const id = searchParams.get('id');
+    setInitialDataId(id); // Store the ID
 
     if (!id) {
       setError('ID de réservation manquant dans l\'URL. Veuillez recommencer.');
       setIsLoading(false);
       // Optionally redirect
-      // router.push('/'); 
+      // router.push('/');
       return;
     }
 
     const fetchInitialData = async () => {
       setIsLoading(true);
+      setError(null); // Reset error before fetching
       try {
+        console.log(`Fetching data for ID: ${id}`);
         const data = await getInitialFormDataById(id);
+        console.log("Data fetched from Supabase:", data); // Log fetched data
         if (data) {
           // Data from Supabase service should already have dates parsed
           const result = initialFormSchema.safeParse(data);
           if (result.success) {
+             console.log("Validated initial data:", result.data);
             setInitialFormData(result.data as InitialFormData);
             setError(null);
           } else {
@@ -46,7 +52,7 @@ function TravelDetailsContent() {
             setInitialFormData(null);
           }
         } else {
-          setError('Impossible de trouver les informations de voyage pour cet ID. Veuillez vérifier le lien ou recommencer.');
+          setError(`Impossible de trouver les informations de voyage pour cet ID (${id}). Veuillez vérifier le lien ou recommencer.`);
           setInitialFormData(null);
         }
       } catch (e) {
@@ -105,11 +111,14 @@ function TravelDetailsContent() {
             <AlertTitle>Erreur</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
+           <button onClick={() => router.push('/')} className="mt-4 px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary/90">
+             Retour à l'accueil
+           </button>
         </div>
       );
     }
 
-    if (!initialFormData) {
+    if (!initialFormData || !initialDataId) {
        // This case might be covered by error state if data fetch fails or data is null
       return (
         <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-secondary">
@@ -123,7 +132,10 @@ function TravelDetailsContent() {
                   priority
                />
             </div>
-           <p className="mt-4">Aucune donnée de voyage trouvée.</p>
+           <p className="mt-4">Aucune donnée de voyage trouvée ou ID manquant.</p>
+            <button onClick={() => router.push('/')} className="mt-4 px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary/90">
+              Retour à l'accueil
+            </button>
         </div>
       );
     }
@@ -140,7 +152,8 @@ function TravelDetailsContent() {
             priority
           />
         </div>
-        <TravelForm initialFormData={initialFormData} onGoBack={handleGoBack} />
+        {/* Pass initialDataId to TravelForm */}
+        <TravelForm initialDataId={initialDataId} initialFormData={initialFormData} onGoBack={handleGoBack} />
       </div>
     );
   };
@@ -172,3 +185,5 @@ export default function TravelDetailsPage() {
     </Suspense>
   );
 }
+
+    

@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import React, { useState } from 'react';
@@ -8,26 +7,29 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { InitialFormData, travelFormSchema, TravelFormValues, TravelerInfo } from '@/lib/form-schemas'; // Import schemas and types
+import type { InitialFormData, travelFormSchema, TravelFormValues, TravelerInfo, CombinedTravelData as CombinedTravelDataType } from '@/lib/form-schemas'; // Import schemas and types
 import TravelerInfoSection from './TravelerInfoSection';
 import EmergencyContactSection from './EmergencyContactSection';
 import TermsAndConditionsSection from './TermsAndConditionsSection';
 import SignatureSection from './SignatureSection'; // Import the new SignatureSection
 import OrderSummaryCard from '@/components/OrderSummaryCard'; // Correct import path
-import { submitTravelForm } from '@/services/travel-form'; // Updated import if needed
+import { submitTravelForm } from '@/services/travel-form'; // For webhook
+import { saveTravelFormData } from '@/services/supabaseService'; // For saving to DB
 import { generateTravelFormHtml } from '@/lib/html-generator'; // Import HTML generator
 import { useRouter } from 'next/navigation'; // Import useRouter
 import { Loader2, CheckCircle, AlertCircle } from 'lucide-react'; // Import Loader, CheckCircle, AlertCircle icons
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'; // Import Alert components
+import { isValid } from 'date-fns'; // Import isValid from date-fns
 
 interface TravelFormProps {
+  initialDataId: string; // Add ID prop
   initialFormData: InitialFormData;
   onGoBack: () => void;
 }
 
 // Define the structure of the payload for internal state and HTML generation
 interface InternalPayload {
-  formData: CombinedTravelData;
+  formData: CombinedTravelDataType; // Use the specific type
   htmlContent: string;
 }
 
@@ -39,7 +41,7 @@ interface WebhookServicePayload {
 }
 
 
-const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) => {
+const TravelForm: React.FC<TravelFormProps> = ({ initialDataId, initialFormData, onGoBack }) => {
   const { nombreVoyageurs, nombreEnfants, emailExpert } = initialFormData; // Destructure emailExpert
   const { toast } = useToast();
   const router = useRouter(); // Initialize router
@@ -133,33 +135,43 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
 
   }, [initialFormData.prenom, initialFormData.nom, form]); // Depend on initial data props
 
-  const handleValidSubmit = async (values: TravelFormValues) => {
-    console.log('Formulaire soumis (prévisualisation) :', values);
-
-    // Combine initialFormData with the rest of the form values for submission
-    // Ensure dates are Date objects before formatting
+   // Helper function to ensure dates are valid Date objects before use
     const getValidDate = (date: any): Date | undefined => {
-        if (date instanceof Date && !isNaN(date.getTime())) {
+        if (date instanceof Date && isValid(date)) {
             return date;
         }
         if (typeof date === 'string') {
             try {
                 const parsed = new Date(date);
-                if (!isNaN(parsed.getTime())) {
+                if (isValid(parsed)) {
                     return parsed;
                 }
             } catch {
                 // ignore parsing errors
             }
         }
+         if (typeof date === 'number') { // Handle timestamps
+            try {
+                const parsed = new Date(date);
+                 if (isValid(parsed)) {
+                    return parsed;
+                 }
+            } catch {
+                 // ignore errors
+            }
+         }
         return undefined;
     };
 
-    const submissionData: CombinedTravelData = {
+
+  const handleValidSubmit = async (values: TravelFormValues) => {
+    console.log('Formulaire soumis (prévisualisation) :', values);
+
+    // Combine initialFormData with the rest of the form values for submission
+    const submissionData: CombinedTravelDataType = {
         ...initialFormData, // Spread the initial data received from props
         ...values, // Spread the data collected in this form
-        // Convert dates back to ISO strings for API/Webhook if needed by backend, otherwise keep as Date for HTML generator
-        // Keep dates as Date objects for generateTravelFormHtml
+        // Ensure dates are Date objects for HTML generator
         dateArrivee: getValidDate(initialFormData.dateArrivee),
         dateDepart: getValidDate(initialFormData.dateDepart),
         travelers: values.travelers.map(traveler => ({
@@ -201,33 +213,46 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
        function extractMessages(obj: any, path: string = ''): void {
            if (!obj) return;
 
-           // Base case: Found a message string directly on the object
-           if (obj.message && typeof obj.message === 'string') {
-               let readablePath = path;
-               const travelerMatch = path.match(/^travelers\.(\d+)/);
-                if (travelerMatch?.[1]) { // Use optional chaining and check index 1
-                    const travelerIndex = parseInt(travelerMatch[1], 10);
+            // Check if the current obj is a traveler array error itself
+            if (Array.isArray(obj) && path === 'travelers') {
+                obj.forEach((item, index) => {
+                    if (item && typeof item === 'object') {
+                        extractMessages(item, `${path}.${index}`);
+                    }
+                });
+                return;
+            }
+
+             // Base case: Found a message string directly on the object
+            if (obj.message && typeof obj.message === 'string') {
+                let readablePath = path;
+                const travelerMatch = path.match(/^travelers\.(\d+)/);
+                 if (travelerMatch?.[1]) { // Use optional chaining and check index 1
+                    const travelerIndexString = travelerMatch[1];
+                    const travelerIndex = parseInt(travelerIndexString, 10);
                      if (!isNaN(travelerIndex)) { // Check if parsing was successful
                          readablePath = readablePath.replace(/^travelers\.(\d+)/, `Voyageur ${travelerIndex + 1}`);
                      } else {
+                          console.warn(`Invalid traveler index parsed: ${travelerIndexString}`);
                          readablePath = readablePath.replace(/^travelers\.(\d+)/, `Voyageur (Index Invalide: ${travelerMatch[1]})`); // Fallback
                      }
-                }
-               readablePath = readablePath
-                 .replace(/\.urgence\./g, ' > Contact Urgence > ') // Use global replace
-                 .replace(/\.conditions\./g, ' > Conditions > ')
-                 .replace(/\.adresse\./g, ' > Adresse > ')
-                 .replace(/\.passeport\./g, ' > Passeport > ')
-                 .replace(/\.assurance\.autre\./g, ' > Assurance > Autre > ')
-                 .replace(/\.assurance\./g, ' > Assurance > ')
-                 .replace(/\./g, ' > ');
+                 }
+                 readablePath = readablePath
+                   .replace(/\.urgence\./g, ' > Contact Urgence > ') // Use global replace
+                   .replace(/\.conditions\./g, ' > Conditions > ')
+                   .replace(/\.adresse\./g, ' > Adresse > ')
+                   .replace(/\.passeport\./g, ' > Passeport > ')
+                   .replace(/\.assurance\.autre\./g, ' > Assurance > Autre > ')
+                   .replace(/\.assurance\./g, ' > Assurance > ')
+                   .replace(/\.autre$/g, ' > Autre Assurance') // Handle trailing 'autre'
+                   .replace(/\./g, ' > ');
 
-               messages.push(`${readablePath}: ${obj.message}`);
-               return; // Stop recursion for this branch
-           }
+                 messages.push(`${readablePath}: ${obj.message}`);
+                 return; // Stop recursion for this branch
+             }
 
            // Recursive case: Traverse deeper into objects/arrays
-           if (typeof obj === 'object') {
+           if (typeof obj === 'object' && obj !== null) { // Add null check
                Object.keys(obj).forEach(key => {
                    // Skip internal react-hook-form properties and non-error related data
                    if (key === 'ref' || key === 'type' || typeof obj[key] !== 'object' || obj[key] === null) return;
@@ -250,9 +275,9 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
       toast({
         title: 'Erreurs de validation', // Updated to sentence case
         description: (
-           <ul className="list-disc pl-5 mt-2 max-h-40 overflow-y-auto"> {/* Added scroll */}
-             {messages.slice(0, 10).map((msg, i) => <li key={i}>{msg}</li>)} {/* Show more errors */}
-             {messages.length > 10 && <li>Et {messages.length - 10} autres erreurs...</li>}
+           <ul className="list-disc pl-5 mt-2 max-h-60 overflow-y-auto"> {/* Increased max-h */}
+             {messages.slice(0, 15).map((msg, i) => <li key={i}>{msg}</li>)} {/* Show more errors */}
+             {messages.length > 15 && <li>Et {messages.length - 15} autres erreurs...</li>}
            </ul>
          ),
         variant: 'destructive',
@@ -262,10 +287,10 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
 
 
   const handleConfirmSubmit = async () => {
-     if (!internalPayload || !emailExpert) {
+     if (!internalPayload || !emailExpert || !initialDataId) {
        toast({
-         title: 'Erreur',
-         description: 'Impossible de trouver les données à soumettre ou l\'email de l\'expert.',
+         title: 'Erreur interne',
+         description: 'Impossible de trouver les données à soumettre, l\'email de l\'expert ou l\'ID initial.',
          variant: 'destructive',
        });
        setSubmissionStatus('error');
@@ -285,36 +310,43 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
         return;
      }
 
-
-     const webhookPayload: WebhookServicePayload = {
-        html: internalPayload.htmlContent,
-        mailGuest: mailGuest,
-        mailExpert: emailExpert // Use emailExpert from initialFormData
-     };
-
-
      try {
-         // Use the updated submitTravelForm which now handles webhook sending
-         const result = await submitTravelForm(webhookPayload); // Send the correctly structured payload
-         console.log("Résultat du Webhook:", result);
+        // --- 1. Save data to Supabase ---
+        console.log("Calling saveTravelFormData with ID:", initialDataId, "and data:", internalPayload.formData);
+        const saveResult = await saveTravelFormData(internalPayload.formData, initialDataId);
+
+        if (!saveResult || !saveResult.voyageId) {
+             throw new Error("Échec de la sauvegarde des données détaillées dans Supabase.");
+        }
+         console.log("Données sauvegardées avec succès dans Supabase, voyage ID:", saveResult.voyageId);
+
+         // --- 2. Send data to Webhook ---
+         const webhookPayload: WebhookServicePayload = {
+             html: internalPayload.htmlContent,
+             mailGuest: mailGuest,
+             mailExpert: emailExpert // Use emailExpert from initialFormData
+         };
+
+         console.log("Sending data to webhook:", webhookPayload);
+         const webhookResult = await submitTravelForm(webhookPayload); // Send the correctly structured payload
+         console.log("Réponse du Webhook:", webhookResult);
+
+         // --- 3. Update UI ---
          setSubmissionStatus('success'); // Set status to success
          toast({
              title: 'Formulaire soumis', // Updated to sentence case
-             description: result.message || 'Vos informations de voyage ont été soumises avec succès.',
+             description: webhookResult.message || 'Vos informations de voyage ont été sauvegardées et envoyées avec succès.',
              variant: 'default',
              duration: 5000, // Standard duration for success
          });
-         // Keep preview related states until user navigates away or resets
          setShowPreview(false); // Go back from preview to success screen
-         // setPreviewHtml(null); // Keep HTML for success screen if needed, or clear
-         // setInternalPayload(null); // Keep payload for success screen if needed, or clear
 
      } catch (error: any) {
-         console.error("Erreur de Soumission:", error);
+         console.error("Erreur de Soumission (Supabase ou Webhook):", error);
           setSubmissionStatus('error');
          toast({
              title: 'Échec de la soumission', // Updated to sentence case
-             description: error.message || 'Une erreur s\'est produite lors de la soumission de votre formulaire. Veuillez réessayer.',
+             description: error.message || 'Une erreur s\'est produite lors de la sauvegarde ou de l\'envoi de votre formulaire. Veuillez réessayer.',
              variant: 'destructive',
              duration: 10000, // Longer duration for error
          });
@@ -357,7 +389,10 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
                   </AlertDescription>
                 </Alert>
                 <div className="flex gap-4">
-                    <Button variant="outline" onClick={() => setSubmissionStatus('idle')}>Réessayer</Button>
+                    <Button variant="outline" onClick={() => {
+                        setShowPreview(false); // Go back to editing form
+                        setSubmissionStatus('idle'); // Reset status
+                    }}>Retour à la modification</Button>
                  </div>
 
             </CardContent>
@@ -464,19 +499,9 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialFormData, onGoBack }) =>
 };
 
 
-// Type for combined data used internally and for HTML generation
-type CombinedTravelData = Omit<TravelFormValues, 'travelers'> & InitialFormData & {
-    travelers: Array<Omit<TravelerInfo, 'passeport' | 'dateNaissance'> & {
-        dateNaissance?: Date; // Keep as Date object
-        passeport: Omit<TravelerInfo['passeport'], 'dateDelivrance' | 'dateExpiration'> & {
-            dateDelivrance?: Date; // Keep as Date object
-            dateExpiration?: Date; // Keep as Date object
-        }
-        assurance: TravelerInfo['assurance']; // Ensure assurance is typed correctly
-    }>;
-    dateArrivee?: Date; // Keep as Date object
-    dateDepart?: Date; // Keep as Date object
-};
+// Moved CombinedTravelData type to form-schemas.ts to avoid circular dependencies
 
 
 export default TravelForm;
+
+    
