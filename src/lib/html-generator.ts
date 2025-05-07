@@ -1,7 +1,7 @@
 
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale'; // Import French locale
-import type { TravelFormValues, InitialFormData, TravelerInfo } from '@/lib/form-schemas';
+import type { CombinedTravelData, TravelerInfo } from '@/lib/form-schemas'; // Use CombinedTravelData
 
 // Helper function to safely escape HTML characters
 const escapeHtml = (unsafe: string | number | boolean | undefined | null): string => {
@@ -16,7 +16,7 @@ const escapeHtml = (unsafe: string | number | boolean | undefined | null): strin
 };
 
 // Helper to format boolean values
-const formatBoolean = (value: boolean | undefined): string => (value ? 'Oui' : 'Non');
+const formatBoolean = (value: boolean | undefined | null): string => (value ? 'Oui' : 'Non');
 
 // Helper to format dates, handling potentially invalid dates
 const formatDate = (date: Date | string | undefined, formatStr = 'PPP'): string => {
@@ -33,13 +33,22 @@ const formatDate = (date: Date | string | undefined, formatStr = 'PPP'): string 
   }
 };
 
+// Format the price for HTML
+const formatPriceHtml = (price: number | undefined | null): string => {
+   if (price === undefined || price === null || isNaN(price)) {
+     return 'N/A';
+   }
+   // Basic formatting for HTML, you might want more sophisticated client-side formatting if needed
+   return `${price.toFixed(2).replace('.', ',')} €`;
+ };
+
 const generateTravelerHtml = (traveler: TravelerInfo, index: number): string => `
   <div class="traveler-section">
     <h2>Voyageur ${index + 1}</h2>
     <p><strong>Nom :</strong> ${escapeHtml(traveler.prenom)} ${escapeHtml(traveler.nom)}</p>
     <p><strong>Civilité :</strong> ${traveler.civIdx === '1' ? 'M.' : 'Mme.'}</p>
     <p><strong>Date de naissance :</strong> ${formatDate(traveler.dateNaissance)}</p>
-    <p><strong>Catégorie d'âge :</strong> ${traveler.estEnfant === 'child' ? 'Enfant(s)' : 'Adulte'}</p> {/* Updated */}
+    <p><strong>Catégorie d'âge :</strong> ${traveler.estEnfant === 'child' ? 'Enfant(s)' : 'Adulte'}</p>
     <p><strong>Email :</strong> ${escapeHtml(traveler.email)}</p>
     <p><strong>Téléphone :</strong> ${escapeHtml(traveler.tel)}</p>
     <p><strong>Consentement suppression données RGPD :</strong> ${formatBoolean(traveler.assurance.gdprConsent)}</p>
@@ -75,8 +84,6 @@ const generateTravelerHtml = (traveler: TravelerInfo, index: number): string => 
   </div>
 `;
 
-// Define the type for combined data
-type CombinedTravelData = TravelFormValues & InitialFormData;
 
 /**
  * Generates an HTML string representation of the travel form data.
@@ -86,18 +93,20 @@ type CombinedTravelData = TravelFormValues & InitialFormData;
 export function generateTravelFormHtml(data: CombinedTravelData): string {
   // Basic CSS for structure and readability
   const css = `
-    body { font-family: sans-serif; line-height: 1.6; padding: 20px; }
-    .container { max-width: 800px; margin: 0 auto; border: 1px solid #ccc; padding: 20px; border-radius: 8px; }
+    body { font-family: sans-serif; line-height: 1.6; padding: 20px; color: #333; }
+    .container { max-width: 800px; margin: 0 auto; border: 1px solid #ccc; padding: 20px; border-radius: 8px; background-color: #fff; }
     h1, h2, h3, h4 { color: #333; margin-bottom: 0.5em; }
-    h1 { border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 20px; }
-    h2 { border-bottom: 1px solid #eee; padding-bottom: 5px; margin-top: 30px; }
-    h3 { margin-top: 20px; color: #555; }
-    h4 { margin-top: 15px; color: #666; font-style: italic; }
-    p { margin: 5px 0; }
-    strong { font-weight: bold; }
-    .section { margin-bottom: 30px; padding: 15px; background-color: #f9f9f9; border-radius: 5px; }
-    .traveler-section { border: 1px solid #ddd; padding: 15px; margin-bottom: 20px; border-radius: 5px; background-color: #fff; }
-    .signature { margin-top: 30px; font-style: italic; }
+    h1 { border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 20px; font-size: 1.8em; }
+    h2 { border-bottom: 1px solid #eee; padding-bottom: 5px; margin-top: 30px; font-size: 1.4em; }
+    h3 { margin-top: 20px; color: #555; font-size: 1.2em; }
+    h4 { margin-top: 15px; color: #666; font-style: italic; font-size: 1.1em; }
+    p { margin: 8px 0; font-size: 0.95em; }
+    strong { font-weight: bold; color: #000; }
+    .section { margin-bottom: 30px; padding: 15px; background-color: #f9f9f9; border: 1px solid #eee; border-radius: 5px; }
+    .traveler-section { border: 1px solid #e0e0e0; padding: 15px; margin-bottom: 20px; border-radius: 5px; background-color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .signature { margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee; font-style: italic; font-size: 0.9em; }
+    .logo { text-align: center; margin-bottom: 20px; }
+    .logo img { max-width: 150px; height: auto; }
   `;
 
   return `
@@ -111,6 +120,9 @@ export function generateTravelFormHtml(data: CombinedTravelData): string {
     </head>
     <body>
       <div class="container">
+        <div class="logo">
+           <img src="https://shanti-strapi-uploads.s3.eu-central-1.amazonaws.com/SHANTI_2_1_788f935331.png" alt="Shanti Travel Logo" />
+        </div>
         <h1>Récapitulatif de la réservation</h1>
 
         <div class="section order-summary">
@@ -118,9 +130,11 @@ export function generateTravelFormHtml(data: CombinedTravelData): string {
           <p><strong>Voyageur principal :</strong> ${escapeHtml(data.prenom)} ${escapeHtml(data.nom)}</p>
           <p><strong>Référence de réservation :</strong> ${escapeHtml(data.referenceVoyage)}</p>
           <p><strong>Email de l'expert voyage :</strong> ${escapeHtml(data.emailExpert)}</p>
-          <p><strong>Nombre total de voyageurs :</strong> ${escapeHtml(data.nombreVoyageurs)} (dont ${escapeHtml(data.nombreEnfants || 0)} enfant(s))</p> {/* Changed enfants to enfant(s) */}
-          <p><strong>Date d'arrivée :</strong> ${formatDate(data.dateArrivee)}</p>
-          <p><strong>Date de départ :</strong> ${formatDate(data.dateDepart)}</p>
+          <p><strong>Nombre total de voyageurs :</strong> ${escapeHtml(data.nombreVoyageurs)} (dont ${escapeHtml(data.nombreEnfants || 0)} enfant(s))</p>
+          <p><strong>Date d'arrivée :</strong> ${formatDate(data.dateArrivee, 'dd/MM/yyyy')}</p>
+          <p><strong>Date de départ :</strong> ${formatDate(data.dateDepart, 'dd/MM/yyyy')}</p>
+           <p><strong>Départ fixe :</strong> ${formatBoolean(data.depart_fixe)}</p> {/* Added depart_fixe */}
+           <p><strong>Prix total du voyage :</strong> ${formatPriceHtml(data.prix_total_voyage)}</p> {/* Added prix_total_voyage */}
         </div>
 
         <div class="section travelers">
@@ -151,4 +165,3 @@ export function generateTravelFormHtml(data: CombinedTravelData): string {
     </html>
   `;
 }
-

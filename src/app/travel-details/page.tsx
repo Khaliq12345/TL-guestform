@@ -40,17 +40,10 @@ function TravelDetailsContent() {
         const data = await getInitialFormDataById(id);
         console.log("Data fetched from Supabase:", data); // Log fetched data
         if (data) {
-          // Data from Supabase service should already have dates parsed
-          const result = initialFormSchema.safeParse(data);
-          if (result.success) {
-             console.log("Validated initial data:", result.data);
-            setInitialFormData(result.data as InitialFormData);
-            setError(null);
-          } else {
-            console.error('Échec de la validation des données récupérées:', result.error.flatten());
-            setError('Données de voyage invalides récupérées. Veuillez vérifier ou recommencer.');
-            setInitialFormData(null);
-          }
+          // Data from Supabase service should already have dates parsed and validated
+          setInitialFormData(data); // Directly set validated data
+          setError(null);
+
         } else {
           setError(`Impossible de trouver les informations de voyage pour cet ID (${id}). Veuillez vérifier le lien ou recommencer.`);
           setInitialFormData(null);
@@ -185,5 +178,3 @@ export default function TravelDetailsPage() {
     </Suspense>
   );
 }
-
-    

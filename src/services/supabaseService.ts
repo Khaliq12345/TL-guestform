@@ -10,19 +10,18 @@ import { parseISO, formatISO, isValid } from 'date-fns';
  */
 export async function saveInitialFormData(formData: InitialFormData): Promise<{ id: string } | null> {
   // Ensure dates are in ISO string format for Supabase
-  // Supabase client usually handles Date objects correctly for 'date' or 'timestamp' columns,
-  // but explicitly formatting to ISO string is safer for 'date' columns.
   const dataToSave = {
     ...formData,
     dateArrivee: formData.dateArrivee ? formatISO(formData.dateArrivee, { representation: 'date' }) : null,
     dateDepart: formData.dateDepart ? formatISO(formData.dateDepart, { representation: 'date' }) : null,
     nombreVoyageurs: formData.nombreVoyageurs,
-    nombreEnfants: formData.nombreEnfants ?? 0, // Ensure default value
+    nombreEnfants: formData.nombreEnfants ?? 0,
+    depart_fixe: formData.depart_fixe, // Map to DB column
+    prix_total_voyage: formData.prix_total_voyage, // Map to DB column
   };
 
   // Debug: Log the data being sent
   console.log("Saving initial data to Supabase:", dataToSave);
-
 
   const { data, error } = await supabase
     .from('travel_initial_data') // Make sure this table exists in your Supabase project
@@ -55,7 +54,7 @@ export async function saveInitialFormData(formData: InitialFormData): Promise<{ 
 export async function getInitialFormDataById(id: string): Promise<InitialFormData | null> {
   const { data: dbData, error } = await supabase
     .from('travel_initial_data')
-    .select('prenom, nom, referenceVoyage, emailExpert, nombreVoyageurs, nombreEnfants, dateArrivee, dateDepart')
+    .select('prenom, nom, referenceVoyage, emailExpert, nombreVoyageurs, nombreEnfants, dateArrivee, dateDepart, depart_fixe, prix_total_voyage') // Select new fields
     .eq('id', id)
     .single();
 
@@ -90,7 +89,8 @@ export async function getInitialFormDataById(id: string): Promise<InitialFormDat
 
   if (!dateArrivee || !dateDepart) {
     console.error(`Invalid date format fetched from DB for ID ${id}. Arrivee: ${dbData.dateArrivee}, Depart: ${dbData.dateDepart}`);
-    return null; // Cannot proceed without valid dates
+    // Don't necessarily fail if dates are invalid, but log it. The schema validation should catch this later if required.
+     // return null; // Cannot proceed without valid dates
   }
 
   const formData: InitialFormData = {
@@ -101,24 +101,54 @@ export async function getInitialFormDataById(id: string): Promise<InitialFormDat
     // Ensure numbers are parsed correctly
     nombreVoyageurs: typeof dbData.nombreVoyageurs === 'number' ? dbData.nombreVoyageurs : parseInt(dbData.nombreVoyageurs || '1', 10),
     nombreEnfants: typeof dbData.nombreEnfants === 'number' ? dbData.nombreEnfants : parseInt(dbData.nombreEnfants || '0', 10),
-    dateArrivee: dateArrivee,
-    dateDepart: dateDepart,
+    dateArrivee: dateArrivee as Date, // Cast as Date, assuming validation handles potential undefined
+    dateDepart: dateDepart as Date, // Cast as Date
+    depart_fixe: typeof dbData.depart_fixe === 'boolean' ? dbData.depart_fixe : false, // Handle potential null/undefined from DB
+    prix_total_voyage: typeof dbData.prix_total_voyage === 'number' ? dbData.prix_total_voyage : parseFloat(dbData.prix_total_voyage || '0'), // Handle potential null/undefined/string
   };
 
-  return formData;
+   // Validate the fetched and parsed data against the schema
+   const validationResult = initialFormSchema.safeParse(formData);
+   if (!validationResult.success) {
+     console.error("Fetched data failed validation:", validationResult.error.flatten());
+     // Decide how to handle validation failure - return null, throw, or return potentially incomplete data
+     return null; // Returning null if validation fails
+   }
+
+
+  return validationResult.data; // Return validated data
 }
 
 
 // Helper to format date to ISO string or null
-const formatIsoSafe = (date: Date | undefined | null): string | null => {
-  if (!date || !(date instanceof Date) || !isValid(date)) return null;
-  return formatISO(date); // formatISO handles timezone conversion appropriately for timestamps
+const formatIsoSafe = (date: Date | string | undefined | null): string | null => {
+  if (!date) return null;
+  let dateObj: Date;
+   if (typeof date === 'string') {
+       dateObj = parseISO(date);
+   } else if (date instanceof Date) {
+      dateObj = date;
+   } else {
+       return null;
+   }
+
+  if (!isValid(dateObj)) return null;
+  return formatISO(dateObj); // formatISO handles timezone conversion appropriately for timestamps
 };
 
 // Helper to format date to date-only ISO string or null
-const formatDateOnlyIsoSafe = (date: Date | undefined | null): string | null => {
-    if (!date || !(date instanceof Date) || !isValid(date)) return null;
-    return formatISO(date, { representation: 'date' }); // 'yyyy-MM-dd'
+const formatDateOnlyIsoSafe = (date: Date | string | undefined | null): string | null => {
+    if (!date) return null;
+     let dateObj: Date;
+      if (typeof date === 'string') {
+          dateObj = parseISO(date);
+      } else if (date instanceof Date) {
+         dateObj = date;
+      } else {
+          return null;
+      }
+    if (!isValid(dateObj)) return null;
+    return formatISO(dateObj, { representation: 'date' }); // 'yyyy-MM-dd'
 };
 
 
@@ -163,35 +193,38 @@ export async function saveTravelFormData(formData: CombinedTravelData, initialDa
   console.log("Successfully saved voyage data, ID:", voyageId);
 
   // --- 2. Save each 'voyageur' record ---
-  const voyageursData = formData.travelers.map((traveler: TravelerInfo) => ({
-    voyage_id: voyageId,
-    prenom: traveler.prenom,
-    nom: traveler.nom,
-    civ_idx: traveler.civIdx,
-    date_naissance: formatDateOnlyIsoSafe(traveler.dateNaissance), // Format as yyyy-MM-dd
-    est_enfant: traveler.estEnfant === 'child', // Store as boolean
-    email: traveler.email,
-    tel: traveler.tel,
-    adresse_ligne1: traveler.adresse.ligne1,
-    adresse_ligne2: traveler.adresse.ligne2,
-    adresse_code_postal: traveler.adresse.codePostal,
-    adresse_ville: traveler.adresse.ville,
-    adresse_pays: traveler.adresse.pays,
-    passeport_numero: traveler.passeport.numero,
-    passeport_pays: traveler.passeport.pays,
-    passeport_date_delivrance: formatDateOnlyIsoSafe(traveler.passeport.dateDelivrance), // Format as yyyy-MM-dd
-    passeport_date_expiration: formatDateOnlyIsoSafe(traveler.passeport.dateExpiration), // Format as yyyy-MM-dd
-    passeport_visa: traveler.passeport.visa,
-    assurance_annulation: traveler.assurance.shantiAnnulation,
-    assurance_complementaire: traveler.assurance.shantiComplementaire,
-    assurance_multirisque: traveler.assurance.shantiMultirisque,
-    assurance_refusee: traveler.assurance.refused,
-    assurance_autre_compagnie: traveler.assurance.autre?.compagnie,
-    assurance_autre_contrat: traveler.assurance.autre?.contrat,
-    assurance_autre_telephone: traveler.assurance.autre?.telephone,
-    assurance_remarques: traveler.assurance.remarques,
-    gdpr_consent: traveler.assurance.gdprConsent,
-  }));
+  // Ensure traveler.assurance.autre exists before accessing its properties
+    const voyageursData = formData.travelers.map((traveler: TravelerInfo) => ({
+      voyage_id: voyageId,
+      prenom: traveler.prenom,
+      nom: traveler.nom,
+      civ_idx: traveler.civIdx,
+      date_naissance: formatDateOnlyIsoSafe(traveler.dateNaissance), // Format as yyyy-MM-dd
+      est_enfant: traveler.estEnfant === 'child', // Store as boolean
+      email: traveler.email,
+      tel: traveler.tel,
+      adresse_ligne1: traveler.adresse.ligne1,
+      adresse_ligne2: traveler.adresse.ligne2,
+      adresse_code_postal: traveler.adresse.codePostal,
+      adresse_ville: traveler.adresse.ville,
+      adresse_pays: traveler.adresse.pays,
+      passeport_numero: traveler.passeport.numero,
+      passeport_pays: traveler.passeport.pays,
+      passeport_date_delivrance: formatDateOnlyIsoSafe(traveler.passeport.dateDelivrance), // Format as yyyy-MM-dd
+      passeport_date_expiration: formatDateOnlyIsoSafe(traveler.passeport.dateExpiration), // Format as yyyy-MM-dd
+      passeport_visa: traveler.passeport.visa,
+      assurance_annulation: traveler.assurance.shantiAnnulation,
+      assurance_complementaire: traveler.assurance.shantiComplementaire,
+      assurance_multirisque: traveler.assurance.shantiMultirisque,
+      assurance_refusee: traveler.assurance.refused,
+      // Safely access 'autre' properties
+      assurance_autre_compagnie: traveler.assurance.autre?.compagnie ?? null,
+      assurance_autre_contrat: traveler.assurance.autre?.contrat ?? null,
+      assurance_autre_telephone: traveler.assurance.autre?.telephone ?? null,
+      assurance_remarques: traveler.assurance.remarques,
+      gdpr_consent: traveler.assurance.gdprConsent,
+    }));
+
 
   console.log("Voyageurs data to insert:", voyageursData);
 
@@ -204,7 +237,9 @@ export async function saveTravelFormData(formData: CombinedTravelData, initialDa
   if (voyageursError) {
     console.error('Error saving voyageurs data to Supabase:', voyageursError);
     // Optionally attempt to delete the created 'voyage' record for consistency
-    // await supabase.from('voyage').delete().match({ id: voyageId });
+     console.log(`Attempting to delete voyage record ${voyageId} due to voyager save error.`);
+     await supabase.from('voyage').delete().match({ id: voyageId });
+     console.log(`Voyage record ${voyageId} deletion attempt finished.`);
     // Provide more specific error feedback if possible
      if (voyageursError?.message.includes('violates foreign key constraint')) {
         console.error("Foreign key violation on voyageur table. Check if voyage_id is correct.");
@@ -218,5 +253,3 @@ export async function saveTravelFormData(formData: CombinedTravelData, initialDa
 
   return { voyageId }; // Return the ID of the main voyage record
 }
-
-    

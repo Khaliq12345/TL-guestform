@@ -16,11 +16,13 @@ const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({ initialFormData }) 
     prenom,
     nom,
     referenceVoyage,
-    emailExpert, // Destructure emailExpert
+    emailExpert,
     nombreVoyageurs,
     nombreEnfants,
     dateArrivee,
     dateDepart,
+    depart_fixe, // Destructure new fields
+    prix_total_voyage, // Destructure new fields
   } = initialFormData;
 
   const formatDateSafe = (date: Date | undefined): string => {
@@ -35,11 +37,19 @@ const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({ initialFormData }) 
     }
   };
 
+  // Format the price
+  const formatPrice = (price: number | undefined): string => {
+     if (price === undefined || price === null || isNaN(price)) {
+       return 'N/A';
+     }
+     return `${price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}`; // Format as Euro currency
+   };
+
 
   return (
     <Card className="mb-6 border border-border shadow-md rounded-lg">
       <CardHeader className="bg-muted/50 p-4 rounded-t-lg">
-        <CardTitle className="text-lg font-semibold">Votre voyage</CardTitle> {/* Updated title */}
+        <CardTitle className="text-lg font-semibold">Votre voyage</CardTitle>
       </CardHeader>
       <CardContent className="p-6 grid gap-2 text-sm">
         <p>
@@ -49,13 +59,13 @@ const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({ initialFormData }) 
           <strong>Référence de réservation :</strong> {referenceVoyage}
         </p>
         <p>
-          <strong>Email de l'expert voyage :</strong> {emailExpert} {/* Display emailExpert */}
+          <strong>Email de l'expert voyage :</strong> {emailExpert}
         </p>
         <p>
-          <strong>Nombre total de voyageurs :</strong> {nombreVoyageurs} {/* Updated label */}
+          <strong>Nombre total de voyageurs :</strong> {nombreVoyageurs}
         </p>
         <p>
-          <strong>Dont :</strong> {nombreEnfants || 0} enfant(s) {/* Changed enfants to enfant(s) */}
+          <strong>Dont :</strong> {nombreEnfants || 0} enfant(s)
         </p>
         <p>
           <strong>Date d'arrivée prévue :</strong> {formatDateSafe(dateArrivee)}
@@ -63,10 +73,15 @@ const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({ initialFormData }) 
         <p>
           <strong>Date de départ prévue :</strong> {formatDateSafe(dateDepart)}
         </p>
+         <p>
+           <strong>Départ fixe :</strong> {depart_fixe ? 'Oui' : 'Non'} {/* Display depart_fixe */}
+         </p>
+         <p>
+           <strong>Prix total du voyage :</strong> {formatPrice(prix_total_voyage)} {/* Display formatted price */}
+         </p>
       </CardContent>
     </Card>
   );
 };
 
 export default OrderSummaryCard;
-

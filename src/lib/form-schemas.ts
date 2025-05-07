@@ -34,6 +34,13 @@ export const initialFormSchema = z.object({
     required_error: 'Veuillez sélectionner une date de départ.',
      invalid_type_error: "Ce n'est pas une date !",
   }),
+  depart_fixe: z.boolean().default(false), // Added depart_fixe field
+  prix_total_voyage: z.preprocess( // Added prix_total_voyage field
+      (val) => (val === '' ? undefined : Number(val)),
+      z.number({ required_error: 'Le prix total est requis.', invalid_type_error: 'Doit être un nombre' }).min(0, {
+        message: 'Le prix ne peut pas être négatif.',
+      })
+  ),
 }).refine((data) => data.dateDepart >= data.dateArrivee, {
   message: 'La date de départ ne peut pas être antérieure à la date d\'arrivée.',
   path: ['dateDepart'], // Set the error path to the dateDepart field
@@ -62,10 +69,19 @@ export const passportSchema = z.object({
     dateDelivrance: z.date({ required_error: 'Veuillez sélectionner une date de délivrance.' }),
     dateExpiration: z.date({ required_error: 'Veuillez sélectionner une date d\'expiration.' }),
     visa: z.string().optional(),
-}).refine((data) => data.dateExpiration > data.dateDelivrance, {
-    message: 'La date d\'expiration doit être postérieure à la date de délivrance.',
-    path: ['dateExpiration'],
-});
+}).refine((data) => {
+     // Ensure both dates are valid Date objects before comparing
+     const issueDate = data.dateDelivrance instanceof Date && !isNaN(data.dateDelivrance.getTime()) ? data.dateDelivrance : null;
+     const expiryDate = data.dateExpiration instanceof Date && !isNaN(data.dateExpiration.getTime()) ? data.dateExpiration : null;
+     if (!issueDate || !expiryDate) {
+        // Allow validation to pass if dates are not yet valid, other rules will catch them
+         return true;
+     }
+    return expiryDate > issueDate;
+ }, {
+     message: 'La date d\'expiration doit être postérieure à la date de délivrance.',
+     path: ['dateExpiration'],
+ });
 
 
 export const otherInsuranceSchema = z.object({
@@ -85,7 +101,9 @@ export const insuranceSchema = z.object({
   }).refine(data => {
     // If refused is true, then the other fields in 'autre' become required
     if (data.refused) {
-      return data.autre?.compagnie && data.autre?.contrat && data.autre?.telephone;
+      return data.autre?.compagnie && data.autre.compagnie.trim() !== '' &&
+             data.autre?.contrat && data.autre.contrat.trim() !== '' &&
+             data.autre?.telephone && data.autre.telephone.trim() !== '';
     }
     return true; // Otherwise, no specific requirement based on 'refused'
   }, {
@@ -117,7 +135,7 @@ export const emergencyContactSchema = z.object({
 
 export const termsAndConditionsSchema = z.object({
   cgvAcceptees: z.boolean().default(false).refine(val => val === true, { message: 'Vous devez accepter les conditions générales de vente.' }),
-  contratAccepte: z.boolean().default(false).refine(val => val === true, { message: 'Vous devez accepter le contrat de voyage.' }),
+  contratAccepte: z.boolean().default(false).refine(val => val === true, { message: 'Vous devez accepter le contrat de vente.' }),
 });
 
 export const travelFormSchema = z.object({
@@ -141,16 +159,22 @@ export type TermsAndConditionsInfo = z.infer<typeof termsAndConditionsSchema>;
 export type CombinedTravelData = TravelFormValues & InitialFormData & {
     // Ensure dates within travelers are potentially Date objects for HTML generator
     // but might be strings if coming directly from RHF/JSON
-    travelers: Array<Omit<TravelerInfo, 'passeport' | 'dateNaissance'> & {
+    travelers: Array<Omit<TravelerInfo, 'passeport' | 'dateNaissance' | 'adresse' | 'assurance'> & {
         dateNaissance?: Date | string; // Allow string for flexibility
-        passeport: Omit<TravelerInfo['passeport'], 'dateDelivrance' | 'dateExpiration'> & {
+        adresse: AddressInfo; // Keep original type
+        passeport: Omit<PassportInfo, 'dateDelivrance' | 'dateExpiration'> & {
             dateDelivrance?: Date | string; // Allow string
             dateExpiration?: Date | string; // Allow string
-        }
-        assurance: TravelerInfo['assurance'];
+        };
+        assurance: Omit<InsuranceInfo, 'autre'> & { // Keep original type, ensure 'autre' is handled
+            autre?: {
+                compagnie?: string | null; // Ensure optionality matches DB/schema
+                contrat?: string | null;
+                telephone?: string | null;
+            }
+        };
     }>;
     dateArrivee?: Date | string; // Allow string
     dateDepart?: Date | string; // Allow string
+    // depart_fixe and prix_total_voyage are already in InitialFormData
 };
-
-    
