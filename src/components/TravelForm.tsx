@@ -7,7 +7,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import type { InitialFormData, travelFormSchema, TravelFormValues, TravelerInfo, CombinedTravelData as CombinedTravelDataType } from '@/lib/form-schemas'; // Import schemas and types
+// Import travelFormSchema as value, others as types
+import { travelFormSchema } from '@/lib/form-schemas';
+import type { InitialFormData, TravelFormValues, TravelerInfo, CombinedTravelData as CombinedTravelDataType } from '@/lib/form-schemas';
 import TravelerInfoSection from './TravelerInfoSection';
 import EmergencyContactSection from './EmergencyContactSection';
 import TermsAndConditionsSection from './TermsAndConditionsSection';
