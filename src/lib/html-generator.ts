@@ -133,8 +133,8 @@ export function generateTravelFormHtml(data: CombinedTravelData): string {
           <p><strong>Nombre total de voyageurs :</strong> ${escapeHtml(data.nombreVoyageurs)} (dont ${escapeHtml(data.nombreEnfants || 0)} enfant(s))</p>
           <p><strong>Date d'arrivée :</strong> ${formatDate(data.dateArrivee, 'dd/MM/yyyy')}</p>
           <p><strong>Date de départ :</strong> ${formatDate(data.dateDepart, 'dd/MM/yyyy')}</p>
-           <p><strong>Départ fixe :</strong> ${formatBoolean(data.depart_fixe)}</p> {/* Added depart_fixe */}
-           <p><strong>Prix total du voyage :</strong> ${formatPriceHtml(data.prix_total_voyage)}</p> {/* Added prix_total_voyage */}
+           <p><strong>Départ fixe :</strong> ${formatBoolean(data.depart_fixe)}</p>
+           <p><strong>Prix total du voyage :</strong> ${formatPriceHtml(data.prix_total_voyage)}</p>
         </div>
 
         <div class="section travelers">
