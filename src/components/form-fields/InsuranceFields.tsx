@@ -18,10 +18,9 @@ interface InsuranceFieldsProps {
 const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
   // Watch the 'refused' checkbox state for conditional rendering
   const isRefused = form.watch(`travelers.${index}.assurance.refused`);
+  const basePath = `travelers.${index}.assurance`;
 
   const handleInsuranceOptionChange = (fieldName: keyof TravelFormValues['travelers'][number]['assurance'], checked: boolean | string) => {
-    const basePath = `travelers.${index}.assurance`;
-
     if (checked) {
       // Uncheck other insurance options
       if (fieldName !== 'shantiAnnulation') form.setValue(`${basePath}.shantiAnnulation`, false);
@@ -33,8 +32,19 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
     form.setValue(`${basePath}.${fieldName}`, checked as boolean);
 
     // If 'refused' is checked, trigger validation for 'autre' fields
-    if (fieldName === 'refused' && checked) {
-      form.trigger(`${basePath}`);
+    if (fieldName === 'refused') {
+      if (checked) {
+        form.trigger(`${basePath}`);
+      } else {
+        // If 'refused' is unchecked, clear the 'autre' fields
+        form.setValue(`${basePath}.autre.compagnie`, '');
+        form.setValue(`${basePath}.autre.contrat`, '');
+        form.setValue(`${basePath}.autre.telephone`, '');
+        // Optionally, clear errors for these fields if they were previously triggered
+        form.clearErrors(`${basePath}.autre.compagnie`);
+        form.clearErrors(`${basePath}.autre.contrat`);
+        form.clearErrors(`${basePath}.autre.telephone`);
+      }
     }
   };
 
@@ -48,7 +58,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
       <CardContent className="p-4 grid gap-4">
         <FormField
           control={form.control}
-          name={`travelers.${index}.assurance.shantiAnnulation`}
+          name={`${basePath}.shantiAnnulation`}
           render={({ field }) => (
             <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm bg-background">
               <div className="space-y-0.5">
@@ -63,7 +73,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
                   onCheckedChange={(checked) => {
                     handleInsuranceOptionChange('shantiAnnulation', checked);
                   }}
-                  disabled={isRefused && field.name !== `travelers.${index}.assurance.refused`}
+                  disabled={isRefused && field.name !== `${basePath}.refused`}
                 />
               </FormControl>
             </FormItem>
@@ -71,7 +81,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
         />
         <FormField
           control={form.control}
-          name={`travelers.${index}.assurance.shantiComplementaire`}
+          name={`${basePath}.shantiComplementaire`}
           render={({ field }) => (
              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm bg-background">
                <div className="space-y-0.5">
@@ -86,7 +96,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
                   onCheckedChange={(checked) => {
                     handleInsuranceOptionChange('shantiComplementaire', checked);
                   }}
-                   disabled={isRefused && field.name !== `travelers.${index}.assurance.refused`}
+                   disabled={isRefused && field.name !== `${basePath}.refused`}
                 />
               </FormControl>
             </FormItem>
@@ -94,7 +104,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
         />
         <FormField
           control={form.control}
-          name={`travelers.${index}.assurance.shantiMultirisque`}
+          name={`${basePath}.shantiMultirisque`}
           render={({ field }) => (
              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm bg-background">
                <div className="space-y-0.5">
@@ -109,7 +119,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
                    onCheckedChange={(checked) => {
                     handleInsuranceOptionChange('shantiMultirisque', checked);
                    }}
-                   disabled={isRefused && field.name !== `travelers.${index}.assurance.refused`}
+                   disabled={isRefused && field.name !== `${basePath}.refused`}
                 />
               </FormControl>
             </FormItem>
@@ -117,7 +127,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
         />
         <FormField
           control={form.control}
-          name={`travelers.${index}.assurance.refused`}
+          name={`${basePath}.refused`}
           render={({ field }) => (
             <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm bg-background">
               <div className="space-y-0.5">
@@ -133,10 +143,10 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
                     handleInsuranceOptionChange('refused', checked);
                      // If refusing, uncheck other options specifically here
                      if (checked) {
-                         form.setValue(`travelers.${index}.assurance.shantiAnnulation`, false);
-                         form.setValue(`travelers.${index}.assurance.shantiComplementaire`, false);
-                         form.setValue(`travelers.${index}.assurance.shantiMultirisque`, false);
-                         form.trigger(`travelers.${index}.assurance`); // Trigger validation
+                         form.setValue(`${basePath}.shantiAnnulation`, false);
+                         form.setValue(`${basePath}.shantiComplementaire`, false);
+                         form.setValue(`${basePath}.shantiMultirisque`, false);
+                         form.trigger(`${basePath}`); // Trigger validation
                      }
                    }}
                 />
@@ -151,7 +161,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
              <p className="md:col-span-2 text-sm text-destructive font-medium">Veuillez fournir les détails de votre assurance alternative :</p>
             <FormField
               control={form.control}
-              name={`travelers.${index}.assurance.autre.compagnie`}
+              name={`${basePath}.autre.compagnie`}
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Compagnie*</FormLabel>
@@ -164,7 +174,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
             />
             <FormField
               control={form.control}
-              name={`travelers.${index}.assurance.autre.contrat`}
+              name={`${basePath}.autre.contrat`}
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Numéro de contrat*</FormLabel>
@@ -177,7 +187,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
             />
             <FormField
               control={form.control}
-              name={`travelers.${index}.assurance.autre.telephone`}
+              name={`${basePath}.autre.telephone`}
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Tel.*</FormLabel>
@@ -194,7 +204,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
         {/* Remarks Field - always visible */}
          <FormField
              control={form.control}
-             name={`travelers.${index}.assurance.remarques`} // Adjusted name to be under assurance for grouping
+             name={`${basePath}.remarques`} // Adjusted name to be under assurance for grouping
              render={({ field }) => (
                <FormItem className="mt-4">
                  <FormLabel>Remarques et demandes particulières</FormLabel>
@@ -223,7 +233,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
          {/* GDPR Data Deletion Checkbox */}
           <FormField
             control={form.control}
-            name={`travelers.${index}.assurance.gdprConsent`} // Corrected name to be under assurance
+            name={`${basePath}.gdprConsent`} // Corrected name to be under assurance
             render={({ field }) => (
               <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4 bg-background">
                 <FormControl>
@@ -252,4 +262,3 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
 };
 
 export default InsuranceFields;
-
