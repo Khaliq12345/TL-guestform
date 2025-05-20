@@ -58,7 +58,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialDataId, initialFormData,
     prenom: '',
     nom: '',
     civIdx: '1', // Default to Mr.
-    dateNaissance: new Date(new Date().setFullYear(new Date().getFullYear() - 30)), // Default to 30 years ago
+    dateNaissance: undefined, // Removed default date
     estEnfant: 'adult', // Default to adult
     email: '',
     tel: '',
@@ -72,8 +72,8 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialDataId, initialFormData,
     passeport: {
       numero: '',
       pays: '',
-      dateDelivrance: new Date(new Date().setFullYear(new Date().getFullYear() - 2)), // Default issue date 2 years ago
-      dateExpiration: new Date(new Date().setFullYear(new Date().getFullYear() + 8)), // Default expiry 8 years from now
+      dateDelivrance: undefined, 
+      dateExpiration: undefined,
       visa: '',
     },
     assurance: {
