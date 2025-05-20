@@ -2,11 +2,11 @@
 'use client';
 
 import React from 'react';
-import { UseFormReturn } from 'react-hook-form';
+import type { UseFormReturn } from 'react-hook-form';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'; // Import CardDescription if needed
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Checkbox } from '@/components/ui/checkbox';
-import { TravelFormValues } from '@/lib/form-schemas'; // Import the main form values type
+import type { TravelFormValues } from '@/lib/form-schemas'; // Import the main form values type
 
 interface TermsAndConditionsSectionProps {
   form: UseFormReturn<TravelFormValues>; // Use the main form type
@@ -56,7 +56,7 @@ const TermsAndConditionsSection: React.FC<TermsAndConditionsSectionProps> = ({ f
                </FormControl>
                <div className="space-y-1 leading-none">
                  <FormLabel id={`contract-label-${field.name}`}>
-                   J’accepte le contrat de vente.*
+                   J’accepte le contrat de voyage.*
                  </FormLabel>
                  {/* Description removed */}
                  <FormMessage />
