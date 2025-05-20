@@ -116,9 +116,11 @@ function TravelDetailsContent() {
             <AlertTitle>Erreur</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
+           {/* Removed button:
            <button onClick={handleGoBack} className="mt-4 px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary/90">
              Retour à l'accueil
            </button>
+           */}
         </div>
       );
     }
@@ -143,9 +145,11 @@ function TravelDetailsContent() {
                 Les informations pour ce voyage ont déjà été complétées et soumises. Si vous pensez qu'il s'agit d'une erreur, veuillez contacter le support.
               </AlertDescription>
             </Alert>
+             {/* Removed button:
              <button onClick={handleGoBack} className="mt-4 px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary/90">
                Retour à l'accueil
              </button>
+             */}
           </div>
         );
       }
@@ -164,9 +168,11 @@ function TravelDetailsContent() {
                />
             </div>
            <p className="mt-4">Aucune donnée de voyage trouvée ou ID manquant.</p>
+            {/* Removed button:
             <button onClick={handleGoBack} className="mt-4 px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary/90">
               Retour à l'accueil
             </button>
+            */}
         </div>
       );
     }
