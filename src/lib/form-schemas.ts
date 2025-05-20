@@ -135,7 +135,7 @@ export const emergencyContactSchema = z.object({
 
 export const termsAndConditionsSchema = z.object({
   cgvAcceptees: z.boolean().default(false).refine(val => val === true, { message: 'Vous devez accepter les conditions générales de vente.' }),
-  contratAccepte: z.boolean().default(false).refine(val => val === true, { message: 'Vous devez accepter le contrat de vente.' }),
+  contratAccepte: z.boolean().default(false).refine(val => val === true, { message: 'Vous devez accepter le contrat de voyage.' }),
 });
 
 export const travelFormSchema = z.object({
@@ -178,3 +178,4 @@ export type CombinedTravelData = TravelFormValues & InitialFormData & {
     dateDepart?: Date | string; // Allow string
     // depart_fixe and prix_total_voyage are already in InitialFormData
 };
+
