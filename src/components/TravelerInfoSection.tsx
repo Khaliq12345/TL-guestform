@@ -65,12 +65,12 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
 
          form.setValue(`travelers.${index}.${section}`, clonedData as any, { shouldValidate: true, shouldDirty: true }); // Use 'any' for type safety with conditional conversion
          toast({
-             title: "Données copiées", // Updated to sentence case
+             title: "Données copiées",
              description: `Les informations de ${sectionName} du voyageur 1 ont été copiées pour le voyageur ${index + 1}.`,
          });
      } else {
          toast({
-            title: "Erreur de copie", // Updated to sentence case
+            title: "Erreur de copie",
             description: `Impossible de trouver les données source pour ${sectionName}. Assurez-vous que le voyageur 1 a rempli cette section.`,
             variant: "destructive",
           });
@@ -135,12 +135,7 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
                {showPassport ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                {showPassport ? 'Masquer le passeport' : 'Afficher le passeport'}
              </Button>
-             {index > 0 && numberOfTravelers > 1 && (
-                <Button type="button" variant="secondary" size="sm" onClick={() => copyData('passeport')} className="flex items-center gap-2">
-                  <Copy className="h-4 w-4" />
-                  Copier le passeport du voyageur 1
-                </Button>
-              )}
+             {/* The 'Copier le passeport du voyageur 1' button has been removed */}
            </div>
            {showPassport && <div id={`passport-fields-${index}`}><PassportFields form={form} index={index} /></div>}
         </div>
