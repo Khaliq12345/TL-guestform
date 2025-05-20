@@ -120,7 +120,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
               name="nombreVoyageurs"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nombre total de voyageurs*</FormLabel>
+                  <FormLabel>Nombre <span className="font-bold">total</span> de voyageurs*</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
@@ -275,8 +275,6 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
                 )}
               />
             </div>
-
-            {/* New Fields */}
              <FormField
                 control={form.control}
                 name="depart_fixe"
@@ -301,7 +299,6 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
                   </FormItem>
                 )}
               />
-
              <FormField
                control={form.control}
                name="prix_total_voyage"
@@ -311,7 +308,6 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
                    <FormControl>
                      <Input
                        type="number"
-                       placeholder="8412.00"
                        step="0.01" // Allow decimals
                        min="0"
                        {...field}
@@ -326,8 +322,6 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
                  </FormItem>
                )}
              />
-
-
             <Button type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
