@@ -1,5 +1,5 @@
 
-import type { InitialFormData as InitialFormDataType, FullTravelFormData } from '@/lib/form-schemas';
+import type { InitialFormData as InitialFormDataType, CombinedTravelData as FullTravelFormData } from '@/lib/form-schemas';
 
 // Re-exporting the types for potential external use if needed
 export type InitialFormData = InitialFormDataType;
@@ -10,17 +10,19 @@ interface WebhookServicePayload {
   html: string; // The generated HTML content
   mailGuest: string; // Email of the main traveler
   mailExpert: string; // Email of the travel expert
+  tripId: string; // Added tripId
 }
 
 /**
  * Sends the collected data and generated HTML to a webhook.
- * @param payload The data payload including HTML, guest email, and expert email.
+ * @param payload The data payload including HTML, guest email, expert email, and tripId.
  * @returns A promise that resolves with the webhook response.
  */
 async function sendToWebhook(payload: WebhookServicePayload): Promise<any> {
   console.log("HTML envoyé : ", payload.html.substring(0, 200) + "..."); // Log truncated HTML for brevity
   console.log("Mail invité :", payload.mailGuest);
   console.log("Mail expert :", payload.mailExpert);
+  console.log("Trip ID :", payload.tripId); // Log tripId
 
   // TODO: Replace with your actual webhook URL. Consider storing it in environment variables.
   const webhookUrl = process.env.NEXT_PUBLIC_WEBHOOK_URL || 'https://shanti.app.n8n.cloud/webhook/formguest'; // Use provided webhook URL
@@ -82,7 +84,7 @@ async function sendToWebhook(payload: WebhookServicePayload): Promise<any> {
 
 /**
  * Orchestrates the form submission process: generating HTML and sending data to the webhook.
- * @param payload The webhook payload containing HTML, guest email, and expert email.
+ * @param payload The webhook payload containing HTML, guest email, expert email, and tripId.
  * @returns A promise that resolves with the webhook response.
  */
 export async function submitTravelForm(payload: WebhookServicePayload): Promise<any> {

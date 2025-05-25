@@ -35,11 +35,12 @@ interface InternalPayload {
   htmlContent: string;
 }
 
-// Define the structure expected by the webhook service
+// Define the structure expected by the webhook service (matches src/services/travel-form.ts)
 interface WebhookServicePayload {
   html: string;
   mailGuest: string;
   mailExpert: string;
+  tripId: string; // Added tripId
 }
 
 
@@ -326,7 +327,8 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialDataId, initialFormData,
          const webhookPayload: WebhookServicePayload = {
              html: internalPayload.htmlContent,
              mailGuest: mailGuest,
-             mailExpert: emailExpert // Use emailExpert from initialFormData
+             mailExpert: emailExpert, // Use emailExpert from initialFormData
+             tripId: saveResult.voyageId, // Add the voyageId as tripId
          };
 
          console.log("Sending data to webhook:", webhookPayload);
