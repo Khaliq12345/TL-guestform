@@ -159,7 +159,7 @@ const formatDateOnlyIsoSafe = (date: Date | string | undefined | null): string |
 export async function isTripAlreadySubmitted(initialDataId: string): Promise<boolean> {
     console.log(`Checking if trip is already submitted for initial_data_id: ${initialDataId}`);
     const { count, error } = await supabase
-      .from('trip')
+      .from('trips') // Renamed from 'trip' to 'trips'
       .select('id', { count: 'exact', head: true })
       .eq('initial_data_id', initialDataId);
   
@@ -196,7 +196,7 @@ export async function saveTravelFormData(formData: CombinedTravelData, initialDa
   console.log("Trip data to insert:", tripData);
 
   const { data: tripResult, error: tripError } = await supabase
-    .from('trip')
+    .from('trips') // Renamed from 'trip' to 'trips'
     .insert([tripData])
     .select('id')
     .single();
@@ -247,14 +247,14 @@ export async function saveTravelFormData(formData: CombinedTravelData, initialDa
 
 
   const { data: travelersResult, error: travelersError } = await supabase
-    .from('traveler')
+    .from('travelers') // Renamed from 'traveler' to 'travelers'
     .insert(travelersData)
      .select();
 
   if (travelersError) {
     console.error('Error saving travelers data to Supabase:', travelersError);
      console.log(`Attempting to delete trip record ${tripId} due to traveler save error.`);
-     await supabase.from('trip').delete().match({ id: tripId });
+     await supabase.from('trips').delete().match({ id: tripId }); // Renamed from 'trip' to 'trips'
      console.log(`Trip record ${tripId} deletion attempt finished.`);
      if (travelersError?.message.includes('violates foreign key constraint')) {
         console.error("Foreign key violation on traveler table. Check if trip_id is correct.");
