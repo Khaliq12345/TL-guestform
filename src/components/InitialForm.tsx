@@ -38,6 +38,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
       prenom: '',
       nom: '',
       referenceVoyage: '',
+      nom_du_voyage: '',
       emailExpert: '',
       nombreVoyageurs: 1,
       nombreEnfants: 0,
@@ -97,6 +98,19 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
                   <FormLabel>Référence de réservation*</FormLabel>
                   <FormControl>
                     <Input placeholder="Référence" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="nom_du_voyage"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nom du voyage*</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Nom du voyage" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -275,6 +289,29 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
                 )}
               />
             </div>
+            <FormField
+               control={form.control}
+               name="prix_total_voyage"
+               render={({ field }) => (
+                 <FormItem>
+                   <FormLabel>Prix total du voyage* (€)</FormLabel>
+                   <FormControl>
+                     <Input
+                       type="number"
+                       step="0.01" // Allow decimals
+                       min="0"
+                       {...field}
+                       value={field.value ?? ''}
+                       onChange={(e) => {
+                         const value = e.target.value === '' ? '' : parseFloat(e.target.value);
+                         field.onChange(value === '' ? undefined : value);
+                       }}
+                     />
+                   </FormControl>
+                   <FormMessage />
+                 </FormItem>
+               )}
+             />
              <FormField
                 control={form.control}
                 name="depart_fixe"
@@ -299,29 +336,6 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
                   </FormItem>
                 )}
               />
-             <FormField
-               control={form.control}
-               name="prix_total_voyage"
-               render={({ field }) => (
-                 <FormItem>
-                   <FormLabel>Prix total du voyage* (€)</FormLabel>
-                   <FormControl>
-                     <Input
-                       type="number"
-                       step="0.01" // Allow decimals
-                       min="0"
-                       {...field}
-                       value={field.value ?? ''}
-                       onChange={(e) => {
-                         const value = e.target.value === '' ? '' : parseFloat(e.target.value);
-                         field.onChange(value === '' ? undefined : value);
-                       }}
-                     />
-                   </FormControl>
-                   <FormMessage />
-                 </FormItem>
-               )}
-             />
             <Button type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>

@@ -15,6 +15,7 @@ export async function saveInitialFormData(formData: InitialFormData): Promise<{ 
     first_name: formData.prenom,
     last_name: formData.nom,
     trip_reference: formData.referenceVoyage,
+    trip_title: formData.nom_du_voyage,
     expert_email: formData.emailExpert,
     number_of_travelers: formData.nombreVoyageurs,
     number_of_children: formData.nombreEnfants ?? 0,
@@ -61,7 +62,7 @@ export async function saveInitialFormData(formData: InitialFormData): Promise<{ 
 export async function getInitialFormDataById(id: string): Promise<InitialFormData | null> {
   const { data: dbData, error } = await supabase
     .from('initial_travel_data')
-    .select('first_name, last_name, trip_reference, expert_email, number_of_travelers, number_of_children, arrival_date, departure_date, fixed_departure, total_trip_price')
+    .select('first_name, last_name, trip_reference, trip_title, expert_email, number_of_travelers, number_of_children, arrival_date, departure_date, fixed_departure, total_trip_price')
     .eq('id', id)
     .single();
 
@@ -102,6 +103,7 @@ export async function getInitialFormDataById(id: string): Promise<InitialFormDat
     prenom: dbData.first_name ?? '',
     nom: dbData.last_name ?? '',
     referenceVoyage: dbData.trip_reference ?? '',
+    nom_du_voyage: dbData.trip_title ?? '',
     emailExpert: dbData.expert_email ?? '',
     nombreVoyageurs: typeof dbData.number_of_travelers === 'number' ? dbData.number_of_travelers : parseInt(String(dbData.number_of_travelers || '1'), 10),
     nombreEnfants: typeof dbData.number_of_children === 'number' ? dbData.number_of_children : parseInt(String(dbData.number_of_children || '0'), 10),
@@ -268,4 +270,3 @@ export async function saveTravelFormData(formData: CombinedTravelData, initialDa
 
   return { voyageId: tripId };
 }
-

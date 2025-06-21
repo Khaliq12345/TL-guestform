@@ -11,6 +11,9 @@ export const initialFormSchema = z.object({
   referenceVoyage: z.string().min(3, {
     message: 'La référence doit contenir au moins 3 caractères.',
   }),
+  nom_du_voyage: z.string().min(2, {
+    message: 'Le nom du voyage doit contenir au moins 2 caractères.',
+  }),
   emailExpert: z.string().email({
     message: 'Adresse email invalide.',
   }),
@@ -178,4 +181,3 @@ export type CombinedTravelData = TravelFormValues & InitialFormData & {
     dateDepart?: Date | string; // Allow string
     // depart_fixe and prix_total_voyage are already in InitialFormData
 };
-
