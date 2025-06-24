@@ -9,7 +9,7 @@ function Redirector() {
   const id = searchParams.get('id');
 
   useEffect(() => {
-    const destination = id ? `/from/travel-details?id=${id}` : '/from/travel-details';
+    const destination = id ? `/form/travel-details?id=${id}` : '/form/travel-details';
     router.replace(destination);
   }, [router, id]);
 
