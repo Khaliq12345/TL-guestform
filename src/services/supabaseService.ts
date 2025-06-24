@@ -10,6 +10,10 @@ import { parseISO, formatISO, isValid } from 'date-fns';
  * @returns A promise that resolves with the ID of the saved record or null if an error occurs.
  */
 export async function saveInitialFormData(formData: InitialFormData): Promise<{ id: string } | null> {
+  if (!supabase) {
+    console.error("Supabase client not initialized. Cannot save initial data.");
+    return null;
+  }
   // Ensure dates are in ISO string format for Supabase
   const dataToSave = {
     first_name: formData.prenom,
@@ -60,6 +64,10 @@ export async function saveInitialFormData(formData: InitialFormData): Promise<{ 
  * @returns A promise that resolves with the initial form data or null if not found or an error occurs.
  */
 export async function getInitialFormDataById(id: string): Promise<InitialFormData | null> {
+  if (!supabase) {
+    console.error("Supabase client not initialized. Cannot fetch initial data.");
+    return null;
+  }
   const { data: dbData, error } = await supabase
     .from('initial_travel_data')
     .select('first_name, last_name, trip_reference, trip_title, expert_email, number_of_travelers, number_of_children, arrival_date, departure_date, fixed_departure, total_trip_price')
@@ -159,6 +167,10 @@ const formatDateOnlyIsoSafe = (date: Date | string | undefined | null): string |
  * @returns A promise that resolves to true if a trip is found, false otherwise.
  */
 export async function isTripAlreadySubmitted(initialDataId: string): Promise<boolean> {
+    if (!supabase) {
+        console.error("Supabase client not initialized. Cannot check submission status.");
+        return false; // Safest default
+    }
     console.log(`Checking if trip is already submitted for initial_data_id: ${initialDataId}`);
     const { count, error } = await supabase
       .from('trips') // Renamed from 'trip' to 'trips'
@@ -183,6 +195,10 @@ export async function isTripAlreadySubmitted(initialDataId: string): Promise<boo
  * @returns A promise that resolves with the ID of the created trip record or null if an error occurs.
  */
 export async function saveTravelFormData(formData: CombinedTravelData, initialDataId: string): Promise<{ voyageId: string } | null> {
+  if (!supabase) {
+    console.error("Supabase client not initialized. Cannot save travel data.");
+    return null;
+  }
   console.log("Attempting to save detailed travel data for initialDataId:", initialDataId);
   const tripData = {
     initial_data_id: initialDataId,
