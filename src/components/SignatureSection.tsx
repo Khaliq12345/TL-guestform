@@ -37,7 +37,7 @@ const SignatureSection: React.FC<SignatureSectionProps> = ({ form, dictionary: d
         </p>
         <FormField
           control={form.control}
-          name="iamNom"
+          name="signature"
           render={({ field }) => (
             <FormItem>
               <FormLabel>{d.fullNameLabel}</FormLabel>

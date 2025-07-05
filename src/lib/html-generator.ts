@@ -42,41 +42,41 @@ const formatPriceHtml = (price: number | undefined | null): string => {
 const generateTravelerHtml = (traveler: TravelerInfo, index: number, d: Dictionary['htmlGenerator'], dateLocale: Locale): string => `
   <div class="traveler-section">
     <h2>${d.travelerTitle.replace('{index}', (index + 1).toString())}</h2>
-    <p><strong>${d.name}</strong> ${escapeHtml(traveler.prenom)} ${escapeHtml(traveler.nom)}</p>
-    <p><strong>${d.salutation}</strong> ${traveler.civIdx === '1' ? 'M.' : 'Mme.'}</p>
-    <p><strong>${d.dob}</strong> ${formatDate(traveler.dateNaissance, dateLocale)}</p>
-    <p><strong>${d.ageCategory}</strong> ${traveler.estEnfant === 'child' ? 'Enfant' : 'Adulte'}</p>
+    <p><strong>${d.name}</strong> ${escapeHtml(traveler.firstName)} ${escapeHtml(traveler.lastName)}</p>
+    <p><strong>${d.salutation}</strong> ${traveler.salutation === '1' ? 'M.' : 'Mme.'}</p>
+    <p><strong>${d.dob}</strong> ${formatDate(traveler.dateOfBirth, dateLocale)}</p>
+    <p><strong>${d.ageCategory}</strong> ${traveler.ageCategory === 'child' ? 'Enfant' : 'Adulte'}</p>
     <p><strong>${d.email}</strong> ${escapeHtml(traveler.email)}</p>
-    <p><strong>${d.phone}</strong> ${escapeHtml(traveler.tel)}</p>
-    <p><strong>${d.gdprConsent}</strong> ${formatBoolean(traveler.assurance.gdprConsent)}</p>
+    <p><strong>${d.phone}</strong> ${escapeHtml(traveler.phone)}</p>
+    <p><strong>${d.gdprConsent}</strong> ${formatBoolean(traveler.insurance.gdprConsent)}</p>
 
     <h3>${d.address}</h3>
-    <p>${escapeHtml(traveler.adresse.ligne1)}</p>
-    ${traveler.adresse.ligne2 ? `<p>${escapeHtml(traveler.adresse.ligne2)}</p>` : ''}
-    <p>${escapeHtml(traveler.adresse.codePostal)} ${escapeHtml(traveler.adresse.ville)}</p>
-    <p>${escapeHtml(traveler.adresse.pays)}</p>
+    <p>${escapeHtml(traveler.address.addressLine1)}</p>
+    ${traveler.address.addressLine2 ? `<p>${escapeHtml(traveler.address.addressLine2)}</p>` : ''}
+    <p>${escapeHtml(traveler.address.postalCode)} ${escapeHtml(traveler.address.city)}</p>
+    <p>${escapeHtml(traveler.address.country)}</p>
 
     <h3>${d.passport}</h3>
-    <p><strong>${d.passportNumber}</strong> ${escapeHtml(traveler.passeport.numero)}</p>
-    <p><strong>${d.issuingCountry}</strong> ${escapeHtml(traveler.passeport.pays)}</p>
-    <p><strong>${d.issueDate}</strong> ${formatDate(traveler.passeport.dateDelivrance, dateLocale)}</p>
-    <p><strong>${d.expiryDate}</strong> ${formatDate(traveler.passeport.dateExpiration, dateLocale)}</p>
-    ${traveler.passeport.visa ? `<p><strong>${d.visa}</strong> ${escapeHtml(traveler.passeport.visa)}</p>` : ''}
+    <p><strong>${d.passportNumber}</strong> ${escapeHtml(traveler.passport.number)}</p>
+    <p><strong>${d.issuingCountry}</strong> ${escapeHtml(traveler.passport.issuingCountry)}</p>
+    <p><strong>${d.issueDate}</strong> ${formatDate(traveler.passport.issueDate, dateLocale)}</p>
+    <p><strong>${d.expiryDate}</strong> ${formatDate(traveler.passport.expiryDate, dateLocale)}</p>
+    ${traveler.passport.visa ? `<p><strong>${d.visa}</strong> ${escapeHtml(traveler.passport.visa)}</p>` : ''}
 
     <h3>${d.insurance}</h3>
-    <p><strong>${d.cancellation}</strong> ${formatBoolean(traveler.assurance.shantiAnnulation)}</p>
-    <p><strong>${d.supplemental}</strong> ${formatBoolean(traveler.assurance.shantiComplementaire)}</p>
-    <p><strong>${d.comprehensive}</strong> ${formatBoolean(traveler.assurance.shantiMultirisque)}</p>
-    <p><strong>${d.declined}</strong> ${formatBoolean(traveler.assurance.refused)}</p>
-    ${traveler.assurance.refused && traveler.assurance.autre ? `
+    <p><strong>${d.cancellation}</strong> ${formatBoolean(traveler.insurance.cancellation)}</p>
+    <p><strong>${d.supplemental}</strong> ${formatBoolean(traveler.insurance.supplemental)}</p>
+    <p><strong>${d.comprehensive}</strong> ${formatBoolean(traveler.insurance.comprehensive)}</p>
+    <p><strong>${d.declined}</strong> ${formatBoolean(traveler.insurance.declined)}</p>
+    ${traveler.insurance.declined && traveler.insurance.alternative ? `
       <h4>${d.alternativeInsuranceDetails}</h4>
-      <p><strong>${d.company}</strong> ${escapeHtml(traveler.assurance.autre.compagnie)}</p>
-      <p><strong>${d.contract}</strong> ${escapeHtml(traveler.assurance.autre.contrat)}</p>
-      <p><strong>${d.phone}</strong> ${escapeHtml(traveler.assurance.autre.telephone)}</p>
+      <p><strong>${d.company}</strong> ${escapeHtml(traveler.insurance.alternative.company)}</p>
+      <p><strong>${d.contract}</strong> ${escapeHtml(traveler.insurance.alternative.policyNumber)}</p>
+      <p><strong>${d.phone}</strong> ${escapeHtml(traveler.insurance.alternative.phone)}</p>
     ` : ''}
-     ${traveler.assurance.remarques ? `
+     ${traveler.insurance.remarks ? `
         <h4>${d.remarksAndRequests}</h4>
-        <p>${escapeHtml(traveler.assurance.remarques)}</p>
+        <p>${escapeHtml(traveler.insurance.remarks)}</p>
      ` : ''}
   </div>
 `;
@@ -138,19 +138,19 @@ export function generateTravelFormHtml(data: CombinedTravelData, dictionary: Dic
 
         <div class="section emergency-contact">
           <h2>${d.emergencyContactTitle}</h2>
-          <p><strong>${d.name}</strong> ${escapeHtml(data.urgence.prenom)} ${escapeHtml(data.urgence.nom)}</p>
-          <p><strong>${d.email}</strong> ${escapeHtml(data.urgence.email)}</p>
-          <p><strong>${d.phone}</strong> ${escapeHtml(data.urgence.telephone)}</p>
+          <p><strong>${d.name}</strong> ${escapeHtml(data.emergencyContact.firstName)} ${escapeHtml(data.emergencyContact.lastName)}</p>
+          <p><strong>${d.email}</strong> ${escapeHtml(data.emergencyContact.email)}</p>
+          <p><strong>${d.phone}</strong> ${escapeHtml(data.emergencyContact.phone)}</p>
         </div>
 
         <div class="section terms">
           <h2>${d.termsTitle}</h2>
-          <p><strong>${d.cgvAccepted}</strong> ${formatBoolean(data.conditions.cgvAcceptees)}</p>
-          <p><strong>${d.contractAccepted}</strong> ${formatBoolean(data.conditions.contratAccepte)}</p>
+          <p><strong>${d.cgvAccepted}</strong> ${formatBoolean(data.conditions.cgvAccepted)}</p>
+          <p><strong>${d.contractAccepted}</strong> ${formatBoolean(data.conditions.contractAccepted)}</p>
         </div>
 
         <div class="signature">
-          <p><strong>${d.signedBy}</strong> ${escapeHtml(data.iamNom)}</p>
+          <p><strong>${d.signedBy}</strong> ${escapeHtml(data.signature)}</p>
           <p><strong>${d.submissionDate}</strong> ${formatDate(new Date(), dateLocale, 'PPP p')}</p>
         </div>
 

@@ -48,7 +48,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index, dictiona
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <FormField
         control={form.control}
-        name={`travelers.${index}.prenom`}
+        name={`travelers.${index}.firstName`}
         render={({ field }) => (
           <FormItem>
             <FormLabel>{d.firstNameLabel}</FormLabel>
@@ -61,7 +61,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index, dictiona
       />
       <FormField
         control={form.control}
-        name={`travelers.${index}.nom`}
+        name={`travelers.${index}.lastName`}
         render={({ field }) => (
           <FormItem>
             <FormLabel>{d.lastNameLabel}</FormLabel>
@@ -74,7 +74,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index, dictiona
       />
       <FormField
         control={form.control}
-        name={`travelers.${index}.civIdx`}
+        name={`travelers.${index}.salutation`}
         render={({ field }) => (
           <FormItem>
             <FormLabel>{d.salutationLabel}</FormLabel>
@@ -95,7 +95,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index, dictiona
       />
       <FormField
         control={form.control}
-        name={`travelers.${index}.dateNaissance`}
+        name={`travelers.${index}.dateOfBirth`}
         render={({ field }) => (
           <FormItem className="flex flex-col">
             <FormLabel>{d.dobLabel}</FormLabel>
@@ -138,7 +138,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index, dictiona
       />
        <FormField
          control={form.control}
-         name={`travelers.${index}.estEnfant`}
+         name={`travelers.${index}.ageCategory`}
          render={({ field }) => (
            <FormItem className="space-y-3">
              <FormLabel>{d.ageCategoryLabel}</FormLabel>
@@ -185,7 +185,7 @@ const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index, dictiona
       />
       <FormField
         control={form.control}
-        name={`travelers.${index}.tel`}
+        name={`travelers.${index}.phone`}
         render={({ field }) => (
           <FormItem>
             <FormLabel>{d.phoneLabel}</FormLabel>

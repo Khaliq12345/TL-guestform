@@ -173,7 +173,7 @@ export async function isTripAlreadySubmitted(initialDataId: string): Promise<boo
     }
     console.log(`Checking if trip is already submitted for initial_data_id: ${initialDataId}`);
     const { count, error } = await supabase
-      .from('trips') // Renamed from 'trip' to 'trips'
+      .from('trips')
       .select('id', { count: 'exact', head: true })
       .eq('initial_data_id', initialDataId);
   
@@ -194,7 +194,7 @@ export async function isTripAlreadySubmitted(initialDataId: string): Promise<boo
  * @param initialDataId The ID of the corresponding record in initial_travel_data.
  * @returns A promise that resolves with the ID of the created trip record or null if an error occurs.
  */
-export async function saveTravelFormData(formData: CombinedTravelData, initialDataId: string): Promise<{ voyageId: string } | null> {
+export async function saveTravelFormData(formData: CombinedTravelData, initialDataId: string): Promise<{ tripId: string } | null> {
   if (!supabase) {
     console.error("Supabase client not initialized. Cannot save travel data.");
     return null;
@@ -202,19 +202,19 @@ export async function saveTravelFormData(formData: CombinedTravelData, initialDa
   console.log("Attempting to save detailed travel data for initialDataId:", initialDataId);
   const tripData = {
     initial_data_id: initialDataId,
-    emergency_first_name: formData.urgence.prenom,
-    emergency_last_name: formData.urgence.nom,
-    emergency_email: formData.urgence.email,
-    emergency_phone_number: formData.urgence.telephone,
-    terms_accepted: formData.conditions.cgvAcceptees,
-    contract_accepted: formData.conditions.contratAccepte,
-    iam_nom: formData.iamNom,
+    emergency_first_name: formData.emergencyContact.firstName,
+    emergency_last_name: formData.emergencyContact.lastName,
+    emergency_email: formData.emergencyContact.email,
+    emergency_phone_number: formData.emergencyContact.phone,
+    terms_accepted: formData.conditions.cgvAccepted,
+    contract_accepted: formData.conditions.contractAccepted,
+    iam_nom: formData.signature,
   };
 
   console.log("Trip data to insert:", tripData);
 
   const { data: tripResult, error: tripError } = await supabase
-    .from('trips') // Renamed from 'trip' to 'trips'
+    .from('trips')
     .insert([tripData])
     .select('id')
     .single();
@@ -232,32 +232,32 @@ export async function saveTravelFormData(formData: CombinedTravelData, initialDa
 
     const travelersData = formData.travelers.map((traveler: TravelerInfo) => ({
       trip_id: tripId,
-      first_name: traveler.prenom,
-      last_name: traveler.nom,
-      civility: traveler.civIdx,
-      birth_date: formatDateOnlyIsoSafe(traveler.dateNaissance),
-      is_child: traveler.estEnfant === 'child',
+      first_name: traveler.firstName,
+      last_name: traveler.lastName,
+      civility: traveler.salutation,
+      birth_date: formatDateOnlyIsoSafe(traveler.dateOfBirth),
+      is_child: traveler.ageCategory === 'child',
       email: traveler.email,
-      phone_number: traveler.tel,
-      address_line1: traveler.adresse.ligne1,
-      address_line2: traveler.adresse.ligne2,
-      postal_code: traveler.adresse.codePostal,
-      city: traveler.adresse.ville,
-      country: traveler.adresse.pays,
-      passport_number: traveler.passeport.numero,
-      passport_country: traveler.passeport.pays,
-      passport_issued_date: formatDateOnlyIsoSafe(traveler.passeport.dateDelivrance),
-      passport_expiration_date: formatDateOnlyIsoSafe(traveler.passeport.dateExpiration),
-      passport_visa: traveler.passeport.visa,
-      cancellation_insurance: traveler.assurance.shantiAnnulation,
-      supplemental_insurance: traveler.assurance.shantiComplementaire,
-      comprehensive_insurance: traveler.assurance.shantiMultirisque,
-      insurance_declined: traveler.assurance.refused,
-      other_insurance_company: traveler.assurance.autre?.compagnie ?? null,
-      other_insurance_policy_number: traveler.assurance.autre?.contrat ?? null,
-      other_insurance_phone_number: traveler.assurance.autre?.telephone ?? null,
-      insurance_notes: traveler.assurance.remarques,
-      gdpr_consent: traveler.assurance.gdprConsent,
+      phone_number: traveler.phone,
+      address_line1: traveler.address.addressLine1,
+      address_line2: traveler.address.addressLine2,
+      postal_code: traveler.address.postalCode,
+      city: traveler.address.city,
+      country: traveler.address.country,
+      passport_number: traveler.passport.number,
+      passport_country: traveler.passport.issuingCountry,
+      passport_issued_date: formatDateOnlyIsoSafe(traveler.passport.issueDate),
+      passport_expiration_date: formatDateOnlyIsoSafe(traveler.passport.expiryDate),
+      passport_visa: traveler.passport.visa,
+      cancellation_insurance: traveler.insurance.cancellation,
+      supplemental_insurance: traveler.insurance.supplemental,
+      comprehensive_insurance: traveler.insurance.comprehensive,
+      insurance_declined: traveler.insurance.declined,
+      other_insurance_company: traveler.insurance.alternative?.company ?? null,
+      other_insurance_policy_number: traveler.insurance.alternative?.policyNumber ?? null,
+      other_insurance_phone_number: traveler.insurance.alternative?.phone ?? null,
+      insurance_notes: traveler.insurance.remarks,
+      gdpr_consent: traveler.insurance.gdprConsent,
     }));
 
 
@@ -265,14 +265,14 @@ export async function saveTravelFormData(formData: CombinedTravelData, initialDa
 
 
   const { data: travelersResult, error: travelersError } = await supabase
-    .from('travelers') // Renamed from 'traveler' to 'travelers'
+    .from('travelers')
     .insert(travelersData)
      .select();
 
   if (travelersError) {
     console.error('Error saving travelers data to Supabase:', travelersError);
      console.log(`Attempting to delete trip record ${tripId} due to traveler save error.`);
-     await supabase.from('trips').delete().match({ id: tripId }); // Renamed from 'trip' to 'trips'
+     await supabase.from('trips').delete().match({ id: tripId });
      console.log(`Trip record ${tripId} deletion attempt finished.`);
      if (travelersError?.message.includes('violates foreign key constraint')) {
         console.error("Foreign key violation on traveler table. Check if trip_id is correct.");
@@ -284,5 +284,5 @@ export async function saveTravelFormData(formData: CombinedTravelData, initialDa
 
   console.log(`Successfully saved ${travelersResult?.length ?? 0} travelers for trip ID: ${tripId}`);
 
-  return { voyageId: tripId };
+  return { tripId: tripId };
 }

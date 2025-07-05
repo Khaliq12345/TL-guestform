@@ -24,7 +24,7 @@ const AddressFields: React.FC<AddressFieldsProps> = ({ form, index, dictionary: 
       <CardContent className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
         <FormField
           control={form.control}
-          name={`travelers.${index}.adresse.ligne1`}
+          name={`travelers.${index}.address.addressLine1`}
           render={({ field }) => (
             <FormItem className="md:col-span-2">
               <FormLabel>{d.address1Label}</FormLabel>
@@ -37,7 +37,7 @@ const AddressFields: React.FC<AddressFieldsProps> = ({ form, index, dictionary: 
         />
         <FormField
           control={form.control}
-          name={`travelers.${index}.adresse.ligne2`}
+          name={`travelers.${index}.address.addressLine2`}
           render={({ field }) => (
             <FormItem className="md:col-span-2">
               <FormLabel>{d.address2Label}</FormLabel>
@@ -50,7 +50,7 @@ const AddressFields: React.FC<AddressFieldsProps> = ({ form, index, dictionary: 
         />
         <FormField
           control={form.control}
-          name={`travelers.${index}.adresse.codePostal`}
+          name={`travelers.${index}.address.postalCode`}
           render={({ field }) => (
             <FormItem>
               <FormLabel>{d.postalCodeLabel}</FormLabel>
@@ -63,7 +63,7 @@ const AddressFields: React.FC<AddressFieldsProps> = ({ form, index, dictionary: 
         />
         <FormField
           control={form.control}
-          name={`travelers.${index}.adresse.ville`}
+          name={`travelers.${index}.address.city`}
           render={({ field }) => (
             <FormItem>
               <FormLabel>{d.cityLabel}</FormLabel>
@@ -76,7 +76,7 @@ const AddressFields: React.FC<AddressFieldsProps> = ({ form, index, dictionary: 
         />
         <FormField
           control={form.control}
-          name={`travelers.${index}.adresse.pays`}
+          name={`travelers.${index}.address.country`}
           render={({ field }) => (
             <FormItem className="md:col-span-2">
               <FormLabel>{d.countryLabel}</FormLabel>

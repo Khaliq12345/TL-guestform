@@ -30,36 +30,36 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
   
   const d = dictionary.travelerInfoSection;
 
-  const toggleSectionVisibility = (section: 'adresse' | 'passeport' | 'assurance') => {
+  const toggleSectionVisibility = (section: 'address' | 'passport' | 'insurance') => {
     switch (section) {
-      case 'adresse':
+      case 'address':
         setShowAddress(!showAddress);
         break;
-      case 'passeport':
+      case 'passport':
         setShowPassport(!showPassport);
         break;
-      case 'assurance':
+      case 'insurance':
         setShowInsurance(!showInsurance);
         break;
     }
   };
 
-  const copyData = (section: 'adresse' | 'passeport' | 'assurance') => {
+  const copyData = (section: 'address' | 'passport' | 'insurance') => {
      if (index === 0) return;
 
      const sourceData = form.getValues(`travelers.0.${section}`);
-     const sectionName = section === 'adresse' ? 'address' : section;
+     const sectionName = section;
 
      if (sourceData) {
          let clonedData = JSON.parse(JSON.stringify(sourceData));
 
-         if (section === 'passeport') {
+         if (section === 'passport') {
             const passportData = clonedData as PassportInfo;
-             if (typeof passportData.dateDelivrance === 'string') {
-                 passportData.dateDelivrance = new Date(passportData.dateDelivrance);
+             if (typeof passportData.issueDate === 'string') {
+                 passportData.issueDate = new Date(passportData.issueDate);
              }
-             if (typeof passportData.dateExpiration === 'string') {
-                passportData.dateExpiration = new Date(passportData.dateExpiration);
+             if (typeof passportData.expiryDate === 'string') {
+                passportData.expiryDate = new Date(passportData.expiryDate);
              }
              clonedData = passportData;
          }
@@ -96,7 +96,7 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
                 type="button"
                 variant="ghost"
                 size="sm"
-                onClick={() => toggleSectionVisibility('adresse')}
+                onClick={() => toggleSectionVisibility('address')}
                 className={cn(
                     "flex items-center gap-2 text-primary hover:bg-primary/10 hover:text-primary"
                 )}
@@ -107,7 +107,7 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
               {showAddress ? d.hideAddress : d.showAddress}
             </Button>
              {index > 0 && numberOfTravelers > 1 && (
-               <Button type="button" variant="secondary" size="sm" onClick={() => copyData('adresse')} className="flex items-center gap-2">
+               <Button type="button" variant="secondary" size="sm" onClick={() => copyData('address')} className="flex items-center gap-2">
                  <Copy className="h-4 w-4" />
                  {d.copyAddress}
                </Button>
@@ -122,7 +122,7 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
                 type="button"
                 variant="ghost"
                 size="sm"
-                onClick={() => toggleSectionVisibility('passeport')}
+                onClick={() => toggleSectionVisibility('passport')}
                 className={cn(
                     "flex items-center gap-2 text-primary hover:bg-primary/10 hover:text-primary"
                  )}
@@ -142,7 +142,7 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
                 type="button"
                 variant="ghost"
                 size="sm"
-                onClick={() => toggleSectionVisibility('assurance')}
+                onClick={() => toggleSectionVisibility('insurance')}
                  className={cn(
                     "flex items-center gap-2 text-primary hover:bg-primary/10 hover:text-primary"
                  )}
@@ -153,7 +153,7 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
               {showInsurance ? d.hideInsurance : d.showInsurance}
             </Button>
              {index > 0 && numberOfTravelers > 1 && (
-               <Button type="button" variant="secondary" size="sm" onClick={() => copyData('assurance')} className="flex items-center gap-2">
+               <Button type="button" variant="secondary" size="sm" onClick={() => copyData('insurance')} className="flex items-center gap-2">
                  <Copy className="h-4 w-4" />
                  {d.copyInsurance}
                </Button>

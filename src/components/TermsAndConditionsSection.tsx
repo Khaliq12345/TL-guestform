@@ -23,7 +23,7 @@ const TermsAndConditionsSection: React.FC<TermsAndConditionsSectionProps> = ({ f
       <CardContent className="p-6 grid gap-4">
         <FormField
           control={form.control}
-          name="conditions.cgvAcceptees"
+          name="conditions.cgvAccepted"
           render={({ field }) => (
              <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4 bg-background">
                <FormControl>
@@ -44,7 +44,7 @@ const TermsAndConditionsSection: React.FC<TermsAndConditionsSectionProps> = ({ f
         />
         <FormField
           control={form.control}
-          name="conditions.contratAccepte"
+          name="conditions.contractAccepted"
           render={({ field }) => (
              <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4 bg-background">
                <FormControl>

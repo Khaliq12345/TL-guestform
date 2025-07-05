@@ -24,7 +24,7 @@ const EmergencyContactSection: React.FC<EmergencyContactSectionProps> = ({ form,
       <CardContent className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
         <FormField
           control={form.control}
-          name="urgence.prenom"
+          name="emergencyContact.firstName"
           render={({ field }) => (
             <FormItem>
               <FormLabel>{d.firstNameLabel}</FormLabel>
@@ -37,7 +37,7 @@ const EmergencyContactSection: React.FC<EmergencyContactSectionProps> = ({ form,
         />
         <FormField
           control={form.control}
-          name="urgence.nom"
+          name="emergencyContact.lastName"
           render={({ field }) => (
             <FormItem>
               <FormLabel>{d.lastNameLabel}</FormLabel>
@@ -50,7 +50,7 @@ const EmergencyContactSection: React.FC<EmergencyContactSectionProps> = ({ form,
         />
         <FormField
           control={form.control}
-          name="urgence.email"
+          name="emergencyContact.email"
           render={({ field }) => (
             <FormItem>
               <FormLabel>{d.emailLabel}</FormLabel>
@@ -63,7 +63,7 @@ const EmergencyContactSection: React.FC<EmergencyContactSectionProps> = ({ form,
         />
         <FormField
           control={form.control}
-          name="urgence.telephone"
+          name="emergencyContact.phone"
           render={({ field }) => (
             <FormItem>
               <FormLabel>{d.phoneLabel}</FormLabel>

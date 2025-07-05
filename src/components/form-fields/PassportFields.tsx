@@ -36,7 +36,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index, dictionary
     const lang = params.lang as string;
     const dateLocale = locales[lang] || fr;
     
-    const watchedIssueDate = form.watch(`travelers.${index}.passeport.dateDelivrance`);
+    const watchedIssueDate = form.watch(`travelers.${index}.passport.issueDate`);
 
     const getValidDate = (dateInput: Date | string | undefined | null): Date | null => {
         if (dateInput instanceof Date && isValid(dateInput)) {
@@ -69,7 +69,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index, dictionary
       <CardContent className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
         <FormField
           control={form.control}
-          name={`travelers.${index}.passeport.numero`}
+          name={`travelers.${index}.passport.number`}
           render={({ field }) => (
             <FormItem>
               <FormLabel>{d.passportNumberLabel}</FormLabel>
@@ -82,7 +82,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index, dictionary
         />
         <FormField
           control={form.control}
-          name={`travelers.${index}.passeport.pays`}
+          name={`travelers.${index}.passport.issuingCountry`}
           render={({ field }) => (
             <FormItem>
               <FormLabel>{d.issuingCountryLabel}</FormLabel>
@@ -95,7 +95,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index, dictionary
         />
         <FormField
           control={form.control}
-          name={`travelers.${index}.passeport.dateDelivrance`}
+          name={`travelers.${index}.passport.issueDate`}
           render={({ field }) => (
             <FormItem className="flex flex-col">
               <FormLabel>{d.issueDateLabel}</FormLabel>
@@ -124,7 +124,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index, dictionary
                     selected={getValidDate(field.value) ?? undefined}
                     onSelect={(date) => {
                         field.onChange(date);
-                        form.trigger(`travelers.${index}.passeport.dateExpiration`);
+                        form.trigger(`travelers.${index}.passport.expiryDate`);
                     }}
                     captionLayout="dropdown-buttons"
                     fromYear={new Date().getFullYear() - 15}
@@ -141,7 +141,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index, dictionary
         />
         <FormField
           control={form.control}
-          name={`travelers.${index}.passeport.dateExpiration`}
+          name={`travelers.${index}.passport.expiryDate`}
           render={({ field }) => (
             <FormItem className="flex flex-col">
               <FormLabel>{d.expiryDateLabel}</FormLabel>
@@ -174,7 +174,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index, dictionary
                            field.onChange(date);
                          } else {
                            field.onChange(date);
-                           form.clearErrors(`travelers.${index}.passeport.dateExpiration`);
+                           form.clearErrors(`travelers.${index}.passport.expiryDate`);
                          }
                        }}
                        captionLayout="dropdown-buttons"
@@ -192,7 +192,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index, dictionary
         />
         <FormField
           control={form.control}
-          name={`travelers.${index}.passeport.visa`}
+          name={`travelers.${index}.passport.visa`}
           render={({ field }) => (
             <FormItem className="md:col-span-2">
               <FormLabel>{d.visaNumberLabel}</FormLabel>
