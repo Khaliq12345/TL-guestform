@@ -5,26 +5,30 @@ import React, { useState } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Copy, Eye, EyeOff } from 'lucide-react'; // Import icons
+import { Copy, Eye, EyeOff } from 'lucide-react';
 import BasicInfoFields from './form-fields/BasicInfoFields';
 import AddressFields from './form-fields/AddressFields';
 import PassportFields from './form-fields/PassportFields';
 import InsuranceFields from './form-fields/InsuranceFields';
-import type { TravelFormValues, AddressInfo, PassportInfo, InsuranceInfo } from '@/lib/form-schemas'; // Import the main form values type
-import { useToast } from "@/hooks/use-toast"; // Import useToast
+import type { TravelFormValues, AddressInfo, PassportInfo, InsuranceInfo } from '@/lib/form-schemas';
+import { useToast } from "@/hooks/use-toast";
 import { cn } from '@/lib/utils';
+import { Dictionary } from '@/lib/get-dictionary';
 
 interface TravelerInfoSectionProps {
   index: number;
-  form: UseFormReturn<TravelFormValues>; // Use the main form type
+  form: UseFormReturn<TravelFormValues>;
   numberOfTravelers: number;
+  dictionary: Dictionary;
 }
 
-const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, numberOfTravelers }) => {
-  const [showAddress, setShowAddress] = useState(index === 0); // Show first traveler's address by default
-  const [showPassport, setShowPassport] = useState(index === 0); // Show first traveler's passport by default
-  const [showInsurance, setShowInsurance] = useState(index === 0); // Show first traveler's insurance by default
-  const { toast } = useToast(); // Initialize toast
+const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, numberOfTravelers, dictionary }) => {
+  const [showAddress, setShowAddress] = useState(index === 0);
+  const [showPassport, setShowPassport] = useState(index === 0);
+  const [showInsurance, setShowInsurance] = useState(index === 0);
+  const { toast } = useToast();
+  
+  const d = dictionary.travelerInfoSection;
 
   const toggleSectionVisibility = (section: 'adresse' | 'passeport' | 'assurance') => {
     switch (section) {
@@ -41,59 +45,53 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
   };
 
   const copyData = (section: 'adresse' | 'passeport' | 'assurance') => {
-     if (index === 0) return; // Cannot copy from self
+     if (index === 0) return;
 
      const sourceData = form.getValues(`travelers.0.${section}`);
-     const sectionName = section === 'adresse' ? 'l\'adresse' : section === 'passeport' ? 'passeport' : 'l\'assurance';
+     const sectionName = section === 'adresse' ? 'address' : section;
 
      if (sourceData) {
-         // Deep clone source data to avoid potential reference issues
          let clonedData = JSON.parse(JSON.stringify(sourceData));
 
-         // If copying passport, ensure dates are Date objects
          if (section === 'passeport') {
-            const passportData = clonedData as PassportInfo; // Type assertion
-             // Convert string dates back to Date objects if they were stringified
+            const passportData = clonedData as PassportInfo;
              if (typeof passportData.dateDelivrance === 'string') {
                  passportData.dateDelivrance = new Date(passportData.dateDelivrance);
              }
              if (typeof passportData.dateExpiration === 'string') {
                 passportData.dateExpiration = new Date(passportData.dateExpiration);
              }
-             clonedData = passportData; // Update clonedData with corrected types
+             clonedData = passportData;
          }
 
-         form.setValue(`travelers.${index}.${section}`, clonedData as any, { shouldValidate: true, shouldDirty: true }); // Use 'any' for type safety with conditional conversion
+         form.setValue(`travelers.${index}.${section}`, clonedData as any, { shouldValidate: true, shouldDirty: true });
          toast({
-             title: "Données copiées",
-             description: `Les informations de ${sectionName} du voyageur 1 ont été copiées pour le voyageur ${index + 1}.`,
+             title: d.copySuccessTitle,
+             description: d.copySuccessDescription.replace('{section}', sectionName).replace('{index}', (index + 1).toString()),
          });
      } else {
          toast({
-            title: "Erreur de copie",
-            description: `Impossible de trouver les données source pour ${sectionName}. Assurez-vous que le voyageur 1 a rempli cette section.`,
+            title: d.copyErrorTitle,
+            description: d.copyErrorDescription.replace('{section}', sectionName),
             variant: "destructive",
           });
          console.error(`Source data for travelers.0.${section} not found or is empty.`);
      }
    };
 
-
   return (
     <Card key={index} className="mb-6 border border-border shadow-md rounded-lg">
       <CardHeader className="bg-muted/50 p-4 rounded-t-lg">
-        <CardTitle className="text-lg font-semibold">Voyageur {index + 1}</CardTitle>
+        <CardTitle className="text-lg font-semibold">{d.title.replace('{index}', (index + 1).toString())}</CardTitle>
         <CardDescription>
-          Entrez les détails pour le voyageur {index + 1}.
+          {d.description.replace('{index}', (index + 1).toString())}
         </CardDescription>
       </CardHeader>
       <CardContent className="p-6 grid gap-6">
-        {/* Basic Info */}
-        <BasicInfoFields form={form} index={index} />
+        <BasicInfoFields form={form} index={index} dictionary={dictionary.basicInfoFields} />
 
-        {/* Address Section Toggle & Fields */}
         <div className="space-y-4 border-t pt-4 mt-4">
-           <div className="flex justify-between items-center flex-wrap gap-2"> {/* Added flex-wrap and gap */}
+           <div className="flex justify-between items-center flex-wrap gap-2">
             <Button
                 type="button"
                 variant="ghost"
@@ -102,25 +100,24 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
                 className={cn(
                     "flex items-center gap-2 text-primary hover:bg-primary/10 hover:text-primary"
                 )}
-                aria-expanded={showAddress} // Add aria-expanded
-                aria-controls={`address-fields-${index}`} // Add aria-controls
+                aria-expanded={showAddress}
+                aria-controls={`address-fields-${index}`}
              >
               {showAddress ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              {showAddress ? 'Masquer l\'adresse' : 'Afficher l\'adresse'}
+              {showAddress ? d.hideAddress : d.showAddress}
             </Button>
              {index > 0 && numberOfTravelers > 1 && (
                <Button type="button" variant="secondary" size="sm" onClick={() => copyData('adresse')} className="flex items-center gap-2">
                  <Copy className="h-4 w-4" />
-                 Copier l'adresse du voyageur 1
+                 {d.copyAddress}
                </Button>
              )}
            </div>
-           {showAddress && <div id={`address-fields-${index}`}><AddressFields form={form} index={index} /></div>}
+           {showAddress && <div id={`address-fields-${index}`}><AddressFields form={form} index={index} dictionary={dictionary.addressFields} /></div>}
         </div>
 
-        {/* Passport Section Toggle & Fields */}
         <div className="space-y-4 border-t pt-4">
-           <div className="flex justify-between items-center flex-wrap gap-2"> {/* Added flex-wrap and gap */}
+           <div className="flex justify-between items-center flex-wrap gap-2">
              <Button
                 type="button"
                 variant="ghost"
@@ -129,20 +126,18 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
                 className={cn(
                     "flex items-center gap-2 text-primary hover:bg-primary/10 hover:text-primary"
                  )}
-                 aria-expanded={showPassport} // Add aria-expanded
-                 aria-controls={`passport-fields-${index}`} // Add aria-controls
+                 aria-expanded={showPassport}
+                 aria-controls={`passport-fields-${index}`}
               >
                {showPassport ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-               {showPassport ? 'Masquer le passeport' : 'Afficher le passeport'}
+               {showPassport ? d.hidePassport : d.showPassport}
              </Button>
-             {/* The 'Copier le passeport du voyageur 1' button has been removed */}
            </div>
-           {showPassport && <div id={`passport-fields-${index}`}><PassportFields form={form} index={index} /></div>}
+           {showPassport && <div id={`passport-fields-${index}`}><PassportFields form={form} index={index} dictionary={dictionary.passportFields} /></div>}
         </div>
 
-        {/* Insurance Section Toggle & Fields */}
         <div className="space-y-4 border-t pt-4">
-           <div className="flex justify-between items-center flex-wrap gap-2"> {/* Added flex-wrap and gap */}
+           <div className="flex justify-between items-center flex-wrap gap-2">
             <Button
                 type="button"
                 variant="ghost"
@@ -151,20 +146,20 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
                  className={cn(
                     "flex items-center gap-2 text-primary hover:bg-primary/10 hover:text-primary"
                  )}
-                 aria-expanded={showInsurance} // Add aria-expanded
-                 aria-controls={`insurance-fields-${index}`} // Add aria-controls
+                 aria-expanded={showInsurance}
+                 aria-controls={`insurance-fields-${index}`}
               >
               {showInsurance ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              {showInsurance ? 'Masquer l\'assurance' : 'Afficher l\'assurance'}
+              {showInsurance ? d.hideInsurance : d.showInsurance}
             </Button>
              {index > 0 && numberOfTravelers > 1 && (
                <Button type="button" variant="secondary" size="sm" onClick={() => copyData('assurance')} className="flex items-center gap-2">
                  <Copy className="h-4 w-4" />
-                 Copier l'assurance du voyageur 1
+                 {d.copyInsurance}
                </Button>
              )}
            </div>
-           {showInsurance && <div id={`insurance-fields-${index}`}><InsuranceFields form={form} index={index} /></div>}
+           {showInsurance && <div id={`insurance-fields-${index}`}><InsuranceFields form={form} index={index} dictionary={dictionary.insuranceFields} /></div>}
         </div>
       </CardContent>
     </Card>

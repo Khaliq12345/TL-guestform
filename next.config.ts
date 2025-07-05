@@ -2,6 +2,10 @@
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
+  i18n: {
+    locales: ["en", "de", "fr"],
+    defaultLocale: "fr",
+  },
   /* config options here */
   typescript: {
     ignoreBuildErrors: true,

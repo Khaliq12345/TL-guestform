@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
-import { Checkbox } from '@/components/ui/checkbox'; // Import Checkbox
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Form,
   FormControl,
@@ -14,24 +14,33 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-  FormDescription, // Import FormDescription
+  FormDescription,
 } from '@/components/ui/form';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
-import { fr } from 'date-fns/locale'; // Import French locale for date formatting
+import { fr, enUS, de } from 'date-fns/locale';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { InitialFormData } from '@/lib/form-schemas';
 import { initialFormSchema } from '@/lib/form-schemas';
 import { useForm } from 'react-hook-form';
 import { CalendarIcon, Loader2 } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Dictionary } from '@/lib/get-dictionary';
+import { useParams } from 'next/navigation';
 
 interface InitialFormProps {
   onSubmit: (data: InitialFormData) => void;
-  isSubmitting: boolean; // New prop for loading state
+  isSubmitting: boolean;
+  dictionary: Dictionary['initialForm'];
 }
 
-const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => {
+const locales: { [key: string]: Locale } = { fr, en: enUS, de };
+
+const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting, dictionary: d }) => {
+  const params = useParams();
+  const lang = params.lang as string;
+  const dateLocale = locales[lang] || fr;
+
   const form = useForm<InitialFormData>({
     resolver: zodResolver(initialFormSchema),
     defaultValues: {
@@ -44,8 +53,8 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
       nombreEnfants: 0,
       dateArrivee: undefined,
       dateDepart: undefined,
-      depart_fixe: false, // Default value for depart_fixe
-      prix_total_voyage: undefined, // Default value for prix_total_voyage
+      depart_fixe: false,
+      prix_total_voyage: undefined,
     },
     mode: 'onChange',
   });
@@ -57,21 +66,20 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
   return (
     <Card className="w-[90%] md:w-[600px] shadow-lg rounded-lg">
       <CardHeader>
-        <CardTitle>Informations de voyage</CardTitle>
-        <CardDescription>Entrez les détails de base du voyage pour continuer.</CardDescription>
+        <CardTitle>{d.title}</CardTitle>
+        <CardDescription>{d.description}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="grid gap-4">
-            {/* Existing Fields */}
             <FormField
               control={form.control}
               name="prenom"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Prénom*</FormLabel>
+                  <FormLabel>{d.firstNameLabel}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Prénom" {...field} />
+                    <Input placeholder={d.firstNamePlaceholder} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -82,9 +90,9 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
               name="nom"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nom*</FormLabel>
+                  <FormLabel>{d.lastNameLabel}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Nom" {...field} />
+                    <Input placeholder={d.lastNamePlaceholder} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -95,9 +103,9 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
               name="referenceVoyage"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Référence de réservation*</FormLabel>
+                  <FormLabel>{d.bookingRefLabel}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Référence" {...field} />
+                    <Input placeholder={d.bookingRefPlaceholder} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -108,9 +116,9 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
               name="nom_du_voyage"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nom du voyage*</FormLabel>
+                  <FormLabel>{d.tripNameLabel}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Nom du voyage" {...field} />
+                    <Input placeholder={d.tripNamePlaceholder} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -121,9 +129,9 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
                 name="emailExpert"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email de l'expert voyage*</FormLabel>
+                    <FormLabel>{d.expertEmailLabel}</FormLabel>
                     <FormControl>
-                      <Input type="email" placeholder="expert@exemple.com" {...field} />
+                      <Input type="email" placeholder={d.expertEmailPlaceholder} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -134,7 +142,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
               name="nombreVoyageurs"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nombre <span className="font-bold">total</span> de voyageurs*</FormLabel>
+                  <FormLabel>{d.totalTravelersLabel}</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
@@ -158,7 +166,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
               name="nombreEnfants"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nombre d'enfants*</FormLabel>
+                  <FormLabel>{d.childrenCountLabel}</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
@@ -192,7 +200,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
                 name="dateArrivee"
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
-                    <FormLabel>Date d'arrivée*</FormLabel>
+                    <FormLabel>{d.arrivalDateLabel}</FormLabel>
                     <Popover>
                       <PopoverTrigger asChild>
                         <FormControl>
@@ -204,9 +212,9 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
                             )}
                           >
                             {field.value ? (
-                              format(field.value, 'PPP', { locale: fr })
+                              format(field.value, 'PPP', { locale: dateLocale })
                             ) : (
-                              <span>Choisir une date</span>
+                              <span>{d.chooseDate}</span>
                             )}
                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                           </Button>
@@ -222,7 +230,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
                           }}
                           disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                           initialFocus
-                          locale={fr}
+                          locale={dateLocale}
                           captionLayout="dropdown-buttons"
                           fromYear={new Date().getFullYear()}
                           toYear={new Date().getFullYear() + 10}
@@ -238,7 +246,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
                 name="dateDepart"
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
-                    <FormLabel>Date de départ*</FormLabel>
+                    <FormLabel>{d.departureDateLabel}</FormLabel>
                     <Popover>
                       <PopoverTrigger asChild>
                         <FormControl>
@@ -250,9 +258,9 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
                             )}
                           >
                             {field.value ? (
-                              format(field.value, 'PPP', { locale: fr })
+                              format(field.value, 'PPP', { locale: dateLocale })
                             ) : (
-                              <span>Choisir une date</span>
+                              <span>{d.chooseDate}</span>
                             )}
                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                           </Button>
@@ -277,7 +285,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
                              }
                           }
                           initialFocus
-                          locale={fr}
+                          locale={dateLocale}
                           captionLayout="dropdown-buttons"
                           fromYear={form.getValues('dateArrivee')?.getFullYear() ?? new Date().getFullYear()}
                           toYear={new Date().getFullYear() + 10}
@@ -294,11 +302,11 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
                name="prix_total_voyage"
                render={({ field }) => (
                  <FormItem>
-                   <FormLabel>Prix total du voyage* (€)</FormLabel>
+                   <FormLabel>{d.totalPriceLabel}</FormLabel>
                    <FormControl>
                      <Input
                        type="number"
-                       step="0.01" // Allow decimals
+                       step="0.01"
                        min="0"
                        {...field}
                        value={field.value ?? ''}
@@ -326,10 +334,10 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
                     </FormControl>
                     <div className="space-y-1 leading-none">
                       <FormLabel htmlFor="depart_fixe">
-                        Départ fixe ?
+                        {d.fixedDepartureLabel}
                       </FormLabel>
                       <FormDescription>
-                        Cochez si les dates de départ sont fixes.
+                        {d.fixedDepartureDescription}
                       </FormDescription>
                     </div>
                      <FormMessage />
@@ -340,9 +348,9 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
               {isSubmitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Sauvegarde...
+                  {d.saving}
                 </>
-              ) : 'Suivant'}
+              ) : d.next}
             </Button>
           </form>
         </Form>

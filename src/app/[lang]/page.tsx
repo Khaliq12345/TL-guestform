@@ -1,13 +1,20 @@
+
 'use client';
 import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useParams } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
+import { Locale } from '../../../i18n-config';
 
 export default function HomePageRedirect() {
   const router = useRouter();
+  const params = useParams();
+  const lang = params.lang as Locale;
+
   useEffect(() => {
-    router.replace('/form');
-  }, [router]);
+    if (lang) {
+      router.replace(`/${lang}/form`);
+    }
+  }, [router, lang]);
 
   return (
     <div className="flex h-screen w-full items-center justify-center bg-secondary">

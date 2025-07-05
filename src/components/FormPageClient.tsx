@@ -13,23 +13,27 @@ import { Copy, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { saveInitialFormData } from '@/services/supabaseService'; // Import Supabase service
+import { Dictionary } from '@/lib/get-dictionary';
+import { Locale } from '../../i18n-config';
 
-export default function Home() {
+export default function FormPageClient({ dictionary, lang }: { dictionary: Dictionary, lang: Locale }) {
   const router = useRouter();
   const { toast } = useToast();
   const [generatedUrl, setGeneratedUrl] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false); // Loading state for Supabase submission
+
+  const d = dictionary.formPage;
 
   const onSubmitInitialForm = async (data: InitialFormData) => {
     setIsSubmitting(true);
     try {
       const result = await saveInitialFormData(data);
       if (result && result.id) {
-        const url = `${window.location.origin}/form/travel-details?id=${result.id}`;
+        const url = `/${lang}/form/travel-details?id=${result.id}`;
         setGeneratedUrl(url);
         toast({
-          title: "Lien généré",
-          description: "Les informations initiales ont été sauvegardées.",
+          title: d.generatedUrlTitle,
+          description: d.generatedUrlSuccess,
           variant: "default",
         });
       } else {
@@ -38,8 +42,8 @@ export default function Home() {
     } catch (error) {
       console.error("Erreur lors de la sauvegarde des données initiales :", error);
       toast({
-        title: "Erreur",
-        description: (error instanceof Error && error.message) || "Impossible de sauvegarder les données initiales. Veuillez réessayer.",
+        title: d.errorTitle,
+        description: (error instanceof Error && error.message) || d.errorSaving,
         variant: "destructive",
       });
       setGeneratedUrl(null); // Ensure no URL is shown on error
@@ -50,19 +54,20 @@ export default function Home() {
 
   const copyToClipboard = () => {
     if (generatedUrl) {
-      navigator.clipboard.writeText(generatedUrl)
+      const fullUrl = `${window.location.origin}${generatedUrl}`;
+      navigator.clipboard.writeText(fullUrl)
         .then(() => {
           toast({
-            title: "Copié !",
-            description: "URL copiée dans le presse-papiers.",
+            title: d.copied,
+            description: d.urlCopied,
             variant: "default",
           });
         })
         .catch(err => {
           console.error('Échec de la copie de l\'URL: ', err);
            toast({
-              title: "Erreur",
-              description: "Échec de la copie de l'URL.",
+              title: d.errorTitle,
+              description: d.copyFailed,
               variant: "destructive",
            });
         });
@@ -89,28 +94,28 @@ export default function Home() {
        </div>
 
       {!generatedUrl ? (
-        <InitialForm onSubmit={onSubmitInitialForm} isSubmitting={isSubmitting} />
+        <InitialForm onSubmit={onSubmitInitialForm} isSubmitting={isSubmitting} dictionary={dictionary.initialForm} />
       ) : (
         <Card className="w-[90%] md:w-[600px] shadow-lg rounded-lg">
            <CardHeader>
-             <CardTitle>Lien guest</CardTitle>
-             <CardDescription>Partagez ce lien avec les voyageurs ou accédez directement au formulaire détaillé.</CardDescription>
+             <CardTitle>{d.guestLink}</CardTitle>
+             <CardDescription>{d.guestLinkDescription}</CardDescription>
            </CardHeader>
            <CardContent className="grid gap-4">
               <div className="space-y-2">
-                <Label htmlFor="generated-url">URL générée</Label>
+                <Label htmlFor="generated-url">{d.generatedUrlLabel}</Label>
                 <div className="flex gap-2">
-                   <Input id="generated-url" type="text" value={generatedUrl} readOnly className="flex-grow" />
-                   <Button variant="outline" size="icon" onClick={copyToClipboard} aria-label="Copier l'URL">
+                   <Input id="generated-url" type="text" value={`${window.location.origin}${generatedUrl}`} readOnly className="flex-grow" />
+                   <Button variant="outline" size="icon" onClick={copyToClipboard} aria-label={d.copyUrlButton}>
                      <Copy className="h-4 w-4" />
                    </Button>
                  </div>
               </div>
                <Button onClick={proceedToDetails} className="w-full">
-                 Accéder au formulaire détaillé
+                 {d.proceedToDetails}
                </Button>
                <Button variant="outline" onClick={() => setGeneratedUrl(null)} className="w-full">
-                 Retour
+                 {d.back}
                </Button>
            </CardContent>
          </Card>

@@ -6,18 +6,20 @@ import { UseFormReturn } from 'react-hook-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { TravelFormValues } from '@/lib/form-schemas'; // Import the main form values type
+import { TravelFormValues } from '@/lib/form-schemas';
+import { Dictionary } from '@/lib/get-dictionary';
 
 interface EmergencyContactSectionProps {
-  form: UseFormReturn<TravelFormValues>; // Use the main form type
+  form: UseFormReturn<TravelFormValues>;
+  dictionary: Dictionary['emergencyContact'];
 }
 
-const EmergencyContactSection: React.FC<EmergencyContactSectionProps> = ({ form }) => {
+const EmergencyContactSection: React.FC<EmergencyContactSectionProps> = ({ form, dictionary: d }) => {
   return (
     <Card className="mb-6 border border-border shadow-md rounded-lg">
       <CardHeader className="bg-muted/50 p-4 rounded-t-lg">
-        <CardTitle className="text-lg font-semibold">Contact d'urgence</CardTitle> {/* Updated to sentence case */}
-        <CardDescription>Personne à contacter en cas d'urgence pendant le voyage.</CardDescription>
+        <CardTitle className="text-lg font-semibold">{d.title}</CardTitle>
+        <CardDescription>{d.description}</CardDescription>
       </CardHeader>
       <CardContent className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
         <FormField
@@ -25,9 +27,9 @@ const EmergencyContactSection: React.FC<EmergencyContactSectionProps> = ({ form 
           name="urgence.prenom"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Prénom*</FormLabel> {/* Already sentence case */}
+              <FormLabel>{d.firstNameLabel}</FormLabel>
               <FormControl>
-                <Input placeholder="Prénom du contact d'urgence" {...field} />
+                <Input placeholder={d.firstNamePlaceholder} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -38,9 +40,9 @@ const EmergencyContactSection: React.FC<EmergencyContactSectionProps> = ({ form 
           name="urgence.nom"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Nom*</FormLabel> {/* Already sentence case */}
+              <FormLabel>{d.lastNameLabel}</FormLabel>
               <FormControl>
-                <Input placeholder="Nom du contact d'urgence" {...field} />
+                <Input placeholder={d.lastNamePlaceholder} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -51,9 +53,9 @@ const EmergencyContactSection: React.FC<EmergencyContactSectionProps> = ({ form 
           name="urgence.email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Adresse email*</FormLabel> {/* Updated to sentence case */}
+              <FormLabel>{d.emailLabel}</FormLabel>
               <FormControl>
-                <Input type="email" placeholder="contact.urgence@exemple.com" {...field} />
+                <Input type="email" placeholder={d.emailPlaceholder} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -64,9 +66,9 @@ const EmergencyContactSection: React.FC<EmergencyContactSectionProps> = ({ form 
           name="urgence.telephone"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Numéro de téléphone 24/7*</FormLabel> {/* Updated to sentence case */}
+              <FormLabel>{d.phoneLabel}</FormLabel>
               <FormControl>
-                <Input type="tel" placeholder="Numéro de téléphone joignable" {...field} />
+                <Input type="tel" placeholder={d.phonePlaceholder} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
