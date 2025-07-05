@@ -43,7 +43,7 @@ interface WebhookServicePayload {
 }
 
 const TravelForm: React.FC<TravelFormProps> = ({ initialDataId, initialFormData, onGoBack, dictionary }) => {
-  const { nombreVoyageurs, nombreEnfants, emailExpert } = initialFormData;
+  const { numberOfTravelers, numberOfChildren, expertEmail } = initialFormData;
   const { toast } = useToast();
   const router = useRouter();
 
@@ -91,16 +91,16 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialDataId, initialFormData,
     },
   };
 
-  const numAdults = nombreVoyageurs - (nombreEnfants || 0);
+  const numAdults = numberOfTravelers - (numberOfChildren || 0);
 
-  const defaultTravelers = Array.from({ length: nombreVoyageurs }, (_, index) => {
+  const defaultTravelers = Array.from({ length: numberOfTravelers }, (_, index) => {
     const isAdult = index < numAdults;
     const travelerData = {
       ...defaultTraveler,
       estEnfant: isAdult ? 'adult' : 'child',
     };
     if (index === 0) {
-      return { ...travelerData, prenom: initialFormData.prenom || '', nom: initialFormData.nom || '', estEnfant: 'adult' };
+      return { ...travelerData, prenom: initialFormData.firstName || '', nom: initialFormData.lastName || '', estEnfant: 'adult' };
     }
     return travelerData;
   });
@@ -125,8 +125,8 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialDataId, initialFormData,
   });
 
   React.useEffect(() => {
-    form.setValue('iamNom', `${initialFormData.prenom || ''} ${initialFormData.nom || ''}`);
-  }, [initialFormData.prenom, initialFormData.nom, form]);
+    form.setValue('iamNom', `${initialFormData.firstName || ''} ${initialFormData.lastName || ''}`);
+  }, [initialFormData.firstName, initialFormData.lastName, form]);
 
     const getValidDate = (date: any): Date | undefined => {
         if (date instanceof Date && isValid(date)) {
@@ -157,8 +157,8 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialDataId, initialFormData,
     const submissionData: CombinedTravelDataType = {
         ...initialFormData,
         ...values,
-        dateArrivee: getValidDate(initialFormData.dateArrivee),
-        dateDepart: getValidDate(initialFormData.dateDepart),
+        arrivalDate: getValidDate(initialFormData.arrivalDate),
+        departureDate: getValidDate(initialFormData.departureDate),
         travelers: values.travelers.map(traveler => ({
             ...traveler,
             dateNaissance: getValidDate(traveler.dateNaissance),
@@ -421,8 +421,8 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialDataId, initialFormData,
 
             <FormProvider {...form}>
               <form onSubmit={form.handleSubmit(handleValidSubmit, handleInvalidSubmit)} className="grid gap-6">
-                {Array.from({ length: nombreVoyageurs }).map((_, index) => (
-                  <TravelerInfoSection key={index} index={index} form={form} numberOfTravelers={nombreVoyageurs} dictionary={dictionary} />
+                {Array.from({ length: numberOfTravelers }).map((_, index) => (
+                  <TravelerInfoSection key={index} index={index} form={form} numberOfTravelers={numberOfTravelers} dictionary={dictionary} />
                 ))}
 
                 <EmergencyContactSection form={form} dictionary={dictionary.emergencyContact} />

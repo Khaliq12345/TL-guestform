@@ -120,15 +120,15 @@ export function generateTravelFormHtml(data: CombinedTravelData, dictionary: Dic
         <h1>${d.summaryTitle}</h1>
 
         <div class="section order-summary">
-          <h2>${d.yourTrip.replace('{tripName}', escapeHtml(data.nom_du_voyage))}</h2>
-          <p><strong>${d.mainTraveler}</strong> ${escapeHtml(data.prenom)} ${escapeHtml(data.nom)}</p>
-          <p><strong>${d.bookingRef}</strong> ${escapeHtml(data.referenceVoyage)}</p>
-          <p><strong>${d.expertEmail}</strong> ${escapeHtml(data.emailExpert)}</p>
-          <p><strong>${d.totalTravelers.replace('{count}', escapeHtml(data.nombreVoyageurs)).replace('{childrenCount}', escapeHtml(data.nombreEnfants || 0))}</strong></p>
-          <p><strong>${d.arrivalDate}</strong> ${formatDate(data.dateArrivee, dateLocale, 'dd/MM/yyyy')}</p>
-          <p><strong>${d.departureDate}</strong> ${formatDate(data.dateDepart, dateLocale, 'dd/MM/yyyy')}</p>
-           <p><strong>${d.fixedDeparture}</strong> ${formatBoolean(data.depart_fixe)}</p>
-           <p><strong>${d.totalPrice}</strong> ${formatPriceHtml(data.prix_total_voyage)}</p>
+          <h2>${d.yourTrip.replace('{tripName}', escapeHtml(data.tripName))}</h2>
+          <p><strong>${d.mainTraveler}</strong> ${escapeHtml(data.firstName)} ${escapeHtml(data.lastName)}</p>
+          <p><strong>${d.bookingRef}</strong> ${escapeHtml(data.bookingReference)}</p>
+          <p><strong>${d.expertEmail}</strong> ${escapeHtml(data.expertEmail)}</p>
+          <p><strong>${d.totalTravelers.replace('{count}', escapeHtml(data.numberOfTravelers)).replace('{childrenCount}', escapeHtml(data.numberOfChildren || 0))}</strong></p>
+          <p><strong>${d.arrivalDate}</strong> ${formatDate(data.arrivalDate, dateLocale, 'dd/MM/yyyy')}</p>
+          <p><strong>${d.departureDate}</strong> ${formatDate(data.departureDate, dateLocale, 'dd/MM/yyyy')}</p>
+           <p><strong>${d.fixedDeparture}</strong> ${formatBoolean(data.fixedDeparture)}</p>
+           <p><strong>${d.totalPrice}</strong> ${formatPriceHtml(data.totalTripPrice)}</p>
         </div>
 
         <div class="section travelers">

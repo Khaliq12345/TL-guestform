@@ -2,54 +2,54 @@
 import * as z from 'zod';
 
 export const initialFormSchema = z.object({
-  prenom: z.string().min(2, {
+  firstName: z.string().min(2, {
     message: 'Le prénom doit contenir au moins 2 caractères.',
   }),
-  nom: z.string().min(2, {
+  lastName: z.string().min(2, {
     message: 'Le nom doit contenir au moins 2 caractères.',
   }),
-  referenceVoyage: z.string().min(3, {
+  bookingReference: z.string().min(3, {
     message: 'La référence doit contenir au moins 3 caractères.',
   }),
-  nom_du_voyage: z.string().min(2, {
+  tripName: z.string().min(2, {
     message: 'Le nom du voyage doit contenir au moins 2 caractères.',
   }),
-  emailExpert: z.string().email({
+  expertEmail: z.string().email({
     message: 'Adresse email invalide.',
   }),
-   nombreVoyageurs: z.preprocess(
+   numberOfTravelers: z.preprocess(
      (val) => (val === '' ? undefined : Number(val)),
      z.number({ invalid_type_error: 'Doit être un nombre' }).int().min(1, {
        message: 'Le nombre de voyageurs doit être d\'au moins 1.',
      })
    ),
-   nombreEnfants: z.preprocess(
+   numberOfChildren: z.preprocess(
      (val) => (val === '' ? 0 : Number(val)), // Default to 0 if empty string
      z.number({ invalid_type_error: 'Doit être un nombre' }).int().min(0, {
        message: 'Le nombre d\'enfants doit être d\'au moins 0.',
      })
    ),
-  dateArrivee: z.date({
+  arrivalDate: z.date({
     required_error: 'Veuillez sélectionner une date d\'arrivée.',
     invalid_type_error: "Ce n'est pas une date !",
   }),
-  dateDepart: z.date({
+  departureDate: z.date({
     required_error: 'Veuillez sélectionner une date de départ.',
      invalid_type_error: "Ce n'est pas une date !",
   }),
-  depart_fixe: z.boolean().default(false), // Added depart_fixe field
-  prix_total_voyage: z.preprocess( // Added prix_total_voyage field
+  fixedDeparture: z.boolean().default(false), // Added depart_fixe field
+  totalTripPrice: z.preprocess( // Added prix_total_voyage field
       (val) => (val === '' ? undefined : Number(val)),
       z.number({ required_error: 'Le prix total est requis.', invalid_type_error: 'Doit être un nombre' }).min(0, {
         message: 'Le prix ne peut pas être négatif.',
       })
   ),
-}).refine((data) => data.dateDepart >= data.dateArrivee, {
+}).refine((data) => data.departureDate >= data.arrivalDate, {
   message: 'La date de départ ne peut pas être antérieure à la date d\'arrivée.',
-  path: ['dateDepart'], // Set the error path to the dateDepart field
-}).refine((data) => (data.nombreEnfants === undefined || data.nombreVoyageurs === undefined) || data.nombreEnfants < data.nombreVoyageurs, { // Ensure values are defined before comparing
+  path: ['departureDate'], // Set the error path to the dateDepart field
+}).refine((data) => (data.numberOfChildren === undefined || data.numberOfTravelers === undefined) || data.numberOfChildren < data.numberOfTravelers, { // Ensure values are defined before comparing
     message: "Le nombre d'enfants doit être inférieur au nombre total de voyageurs.",
-    path: ["nombreEnfants"],
+    path: ["numberOfChildren"],
 });
 
 
@@ -177,7 +177,6 @@ export type CombinedTravelData = TravelFormValues & InitialFormData & {
             }
         };
     }>;
-    dateArrivee?: Date | string; // Allow string
-    dateDepart?: Date | string; // Allow string
-    // depart_fixe and prix_total_voyage are already in InitialFormData
+    arrivalDate?: Date | string; // Allow string
+    departureDate?: Date | string; // Allow string
 };

@@ -16,17 +16,17 @@ export async function saveInitialFormData(formData: InitialFormData): Promise<{ 
   }
   // Ensure dates are in ISO string format for Supabase
   const dataToSave = {
-    first_name: formData.prenom,
-    last_name: formData.nom,
-    trip_reference: formData.referenceVoyage,
-    trip_title: formData.nom_du_voyage,
-    expert_email: formData.emailExpert,
-    number_of_travelers: formData.nombreVoyageurs,
-    number_of_children: formData.nombreEnfants ?? 0,
-    arrival_date: formData.dateArrivee ? formatISO(formData.dateArrivee, { representation: 'date' }) : null,
-    departure_date: formData.dateDepart ? formatISO(formData.dateDepart, { representation: 'date' }) : null,
-    fixed_departure: formData.depart_fixe,
-    total_trip_price: formData.prix_total_voyage,
+    first_name: formData.firstName,
+    last_name: formData.lastName,
+    trip_reference: formData.bookingReference,
+    trip_title: formData.tripName,
+    expert_email: formData.expertEmail,
+    number_of_travelers: formData.numberOfTravelers,
+    number_of_children: formData.numberOfChildren ?? 0,
+    arrival_date: formData.arrivalDate ? formatISO(formData.arrivalDate, { representation: 'date' }) : null,
+    departure_date: formData.departureDate ? formatISO(formData.departureDate, { representation: 'date' }) : null,
+    fixed_departure: formData.fixedDeparture,
+    total_trip_price: formData.totalTripPrice,
   };
 
   // Debug: Log the data being sent
@@ -108,17 +108,17 @@ export async function getInitialFormDataById(id: string): Promise<InitialFormDat
   }
 
   const formData: Partial<InitialFormData> = {
-    prenom: dbData.first_name ?? '',
-    nom: dbData.last_name ?? '',
-    referenceVoyage: dbData.trip_reference ?? '',
-    nom_du_voyage: dbData.trip_title ?? '',
-    emailExpert: dbData.expert_email ?? '',
-    nombreVoyageurs: typeof dbData.number_of_travelers === 'number' ? dbData.number_of_travelers : parseInt(String(dbData.number_of_travelers || '1'), 10),
-    nombreEnfants: typeof dbData.number_of_children === 'number' ? dbData.number_of_children : parseInt(String(dbData.number_of_children || '0'), 10),
-    dateArrivee: arrivalDate,
-    dateDepart: departureDate,
-    depart_fixe: typeof dbData.fixed_departure === 'boolean' ? dbData.fixed_departure : false,
-    prix_total_voyage: typeof dbData.total_trip_price === 'number' ? dbData.total_trip_price : parseFloat(String(dbData.total_trip_price || '0')),
+    firstName: dbData.first_name ?? '',
+    lastName: dbData.last_name ?? '',
+    bookingReference: dbData.trip_reference ?? '',
+    tripName: dbData.trip_title ?? '',
+    expertEmail: dbData.expert_email ?? '',
+    numberOfTravelers: typeof dbData.number_of_travelers === 'number' ? dbData.number_of_travelers : parseInt(String(dbData.number_of_travelers || '1'), 10),
+    numberOfChildren: typeof dbData.number_of_children === 'number' ? dbData.number_of_children : parseInt(String(dbData.number_of_children || '0'), 10),
+    arrivalDate: arrivalDate,
+    departureDate: departureDate,
+    fixedDeparture: typeof dbData.fixed_departure === 'boolean' ? dbData.fixed_departure : false,
+    totalTripPrice: typeof dbData.total_trip_price === 'number' ? dbData.total_trip_price : parseFloat(String(dbData.total_trip_price || '0')),
   };
 
    const validationResult = initialFormSchema.safeParse(formData);

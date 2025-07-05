@@ -44,17 +44,17 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting, dicti
   const form = useForm<InitialFormData>({
     resolver: zodResolver(initialFormSchema),
     defaultValues: {
-      prenom: '',
-      nom: '',
-      referenceVoyage: '',
-      nom_du_voyage: '',
-      emailExpert: '',
-      nombreVoyageurs: 1,
-      nombreEnfants: 0,
-      dateArrivee: undefined,
-      dateDepart: undefined,
-      depart_fixe: false,
-      prix_total_voyage: undefined,
+      firstName: '',
+      lastName: '',
+      bookingReference: '',
+      tripName: '',
+      expertEmail: '',
+      numberOfTravelers: 1,
+      numberOfChildren: 0,
+      arrivalDate: undefined,
+      departureDate: undefined,
+      fixedDeparture: false,
+      totalTripPrice: undefined,
     },
     mode: 'onChange',
   });
@@ -74,7 +74,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting, dicti
           <form onSubmit={form.handleSubmit(handleSubmit)} className="grid gap-4">
             <FormField
               control={form.control}
-              name="prenom"
+              name="firstName"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{d.firstNameLabel}</FormLabel>
@@ -87,7 +87,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting, dicti
             />
             <FormField
               control={form.control}
-              name="nom"
+              name="lastName"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{d.lastNameLabel}</FormLabel>
@@ -100,7 +100,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting, dicti
             />
             <FormField
               control={form.control}
-              name="referenceVoyage"
+              name="bookingReference"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{d.bookingRefLabel}</FormLabel>
@@ -113,7 +113,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting, dicti
             />
             <FormField
               control={form.control}
-              name="nom_du_voyage"
+              name="tripName"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{d.tripNameLabel}</FormLabel>
@@ -126,7 +126,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting, dicti
             />
              <FormField
                 control={form.control}
-                name="emailExpert"
+                name="expertEmail"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{d.expertEmailLabel}</FormLabel>
@@ -139,7 +139,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting, dicti
               />
             <FormField
               control={form.control}
-              name="nombreVoyageurs"
+              name="numberOfTravelers"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{d.totalTravelersLabel}</FormLabel>
@@ -153,7 +153,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting, dicti
                       onChange={(e) => {
                         const value = parseInt(e.target.value, 10);
                         field.onChange(isNaN(value) ? '' : value);
-                        form.trigger('nombreEnfants');
+                        form.trigger('numberOfChildren');
                       }}
                     />
                   </FormControl>
@@ -163,7 +163,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting, dicti
             />
             <FormField
               control={form.control}
-              name="nombreEnfants"
+              name="numberOfChildren"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{d.childrenCountLabel}</FormLabel>
@@ -176,12 +176,12 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting, dicti
                       value={field.value ?? ''}
                       onChange={(e) => {
                         const value = parseInt(e.target.value, 10);
-                        const totalTravelers = form.getValues('nombreVoyageurs');
+                        const totalTravelers = form.getValues('numberOfTravelers');
                          if (isNaN(value)) {
                            field.onChange('');
                          } else if (value >= 0 && value < totalTravelers) {
                            field.onChange(value);
-                           form.clearErrors('nombreEnfants');
+                           form.clearErrors('numberOfChildren');
                          } else if (value >= totalTravelers) {
                              field.onChange(value);
                          } else {
@@ -197,7 +197,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting, dicti
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
-                name="dateArrivee"
+                name="arrivalDate"
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
                     <FormLabel>{d.arrivalDateLabel}</FormLabel>
@@ -226,7 +226,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting, dicti
                           selected={field.value}
                           onSelect={(date) => {
                               field.onChange(date);
-                              form.trigger('dateDepart');
+                              form.trigger('departureDate');
                           }}
                           disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                           initialFocus
@@ -243,7 +243,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting, dicti
               />
               <FormField
                 control={form.control}
-                name="dateDepart"
+                name="departureDate"
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
                     <FormLabel>{d.departureDateLabel}</FormLabel>
@@ -271,23 +271,23 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting, dicti
                           mode="single"
                           selected={field.value}
                           onSelect={(date) => {
-                             const arrivalDate = form.getValues('dateArrivee');
+                             const arrivalDate = form.getValues('arrivalDate');
                              if (arrivalDate && date && date < arrivalDate) {
                                 field.onChange(date);
                               } else {
                                  field.onChange(date);
-                                 form.clearErrors('dateDepart');
+                                 form.clearErrors('departureDate');
                               }
                           }}
                           disabled={(date) => {
-                                const arrivalDate = form.getValues('dateArrivee');
+                                const arrivalDate = form.getValues('arrivalDate');
                                 return arrivalDate ? date < arrivalDate : date < new Date(new Date().setHours(0, 0, 0, 0));
                              }
                           }
                           initialFocus
                           locale={dateLocale}
                           captionLayout="dropdown-buttons"
-                          fromYear={form.getValues('dateArrivee')?.getFullYear() ?? new Date().getFullYear()}
+                          fromYear={form.getValues('arrivalDate')?.getFullYear() ?? new Date().getFullYear()}
                           toYear={new Date().getFullYear() + 10}
                         />
                       </PopoverContent>
@@ -299,7 +299,7 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting, dicti
             </div>
             <FormField
                control={form.control}
-               name="prix_total_voyage"
+               name="totalTripPrice"
                render={({ field }) => (
                  <FormItem>
                    <FormLabel>{d.totalPriceLabel}</FormLabel>
@@ -322,18 +322,18 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting, dicti
              />
              <FormField
                 control={form.control}
-                name="depart_fixe"
+                name="fixedDeparture"
                 render={({ field }) => (
                   <FormItem className="flex flex-row items-center space-x-3 space-y-0 rounded-md border p-4">
                     <FormControl>
                       <Checkbox
                         checked={field.value}
                         onCheckedChange={field.onChange}
-                        id="depart_fixe"
+                        id="fixedDeparture"
                       />
                     </FormControl>
                     <div className="space-y-1 leading-none">
-                      <FormLabel htmlFor="depart_fixe">
+                      <FormLabel htmlFor="fixedDeparture">
                         {d.fixedDepartureLabel}
                       </FormLabel>
                       <FormDescription>

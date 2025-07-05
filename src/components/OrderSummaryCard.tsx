@@ -22,17 +22,17 @@ const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({ initialFormData, di
   const dateLocale = locales[lang] || fr;
 
   const {
-    prenom,
-    nom,
-    referenceVoyage,
-    nom_du_voyage,
-    emailExpert,
-    nombreVoyageurs,
-    nombreEnfants,
-    dateArrivee,
-    dateDepart,
-    depart_fixe,
-    prix_total_voyage,
+    firstName,
+    lastName,
+    bookingReference,
+    tripName,
+    expertEmail,
+    numberOfTravelers,
+    numberOfChildren,
+    arrivalDate,
+    departureDate,
+    fixedDeparture,
+    totalTripPrice,
   } = initialFormData;
 
   const formatDateSafe = (date: Date | undefined): string => {
@@ -57,35 +57,35 @@ const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({ initialFormData, di
   return (
     <Card className="mb-6 border border-border shadow-md rounded-lg">
       <CardHeader className="bg-muted/50 p-4 rounded-t-lg">
-        <CardTitle className="text-lg font-semibold">{d.title.replace('{tripName}', nom_du_voyage)}</CardTitle>
+        <CardTitle className="text-lg font-semibold">{d.title.replace('{tripName}', tripName)}</CardTitle>
       </CardHeader>
       <CardContent className="p-6 grid gap-2 text-sm">
         <p>
-          <strong>{d.mainTraveler}</strong> {prenom} {nom}
+          <strong>{d.mainTraveler}</strong> {firstName} {lastName}
         </p>
         <p>
-          <strong>{d.bookingRef}</strong> {referenceVoyage}
+          <strong>{d.bookingRef}</strong> {bookingReference}
         </p>
         <p>
-          <strong>{d.expertEmail}</strong> {emailExpert}
+          <strong>{d.expertEmail}</strong> {expertEmail}
         </p>
         <p>
-          <strong>{d.totalTravelers}</strong> {nombreVoyageurs}
+          <strong>{d.totalTravelers}</strong> {numberOfTravelers}
         </p>
         <p>
-          <strong>{d.including}</strong> {nombreEnfants || 0} {d.children}
+          <strong>{d.including}</strong> {numberOfChildren || 0} {d.children}
         </p>
         <p>
-          <strong>{d.arrivalDate}</strong> {formatDateSafe(dateArrivee)}
+          <strong>{d.arrivalDate}</strong> {formatDateSafe(arrivalDate)}
         </p>
         <p>
-          <strong>{d.departureDate}</strong> {formatDateSafe(dateDepart)}
+          <strong>{d.departureDate}</strong> {formatDateSafe(departureDate)}
         </p>
          <p>
-           <strong>{d.fixedDeparture}</strong> {depart_fixe ? d.yes : d.no}
+           <strong>{d.fixedDeparture}</strong> {fixedDeparture ? d.yes : d.no}
          </p>
          <p>
-           <strong>{d.totalPrice}</strong> {formatPrice(prix_total_voyage)}
+           <strong>{d.totalPrice}</strong> {formatPrice(totalTripPrice)}
          </p>
       </CardContent>
     </Card>
