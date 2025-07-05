@@ -10,14 +10,13 @@ import { AlertCircle, Loader2, Info } from 'lucide-react';
 import Image from 'next/image';
 import { getInitialFormDataById, isTripAlreadySubmitted } from '@/services/supabaseService'; 
 import { Locale } from '../../i18n-config';
-import { Dictionary } from '@/lib/get-dictionary';
+import { useDictionary } from '@/context/DictionaryProvider';
 
 interface TravelDetailsPageClientProps {
     lang: Locale;
-    dictionary: Dictionary;
 }
 
-export default function TravelDetailsPageClient({ lang, dictionary }: TravelDetailsPageClientProps) {
+export default function TravelDetailsPageClient({ lang }: TravelDetailsPageClientProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [initialDataId, setInitialDataId] = useState<string | null>(null);
@@ -26,6 +25,7 @@ export default function TravelDetailsPageClient({ lang, dictionary }: TravelDeta
   const [isLoading, setIsLoading] = useState(true);
   const [isCheckingRegistration, setIsCheckingRegistration] = useState(false); 
   const [isAlreadyRegistered, setIsAlreadyRegistered] = useState(false); 
+  const dictionary = useDictionary();
 
   const d = dictionary.travelDetailsPage;
 
@@ -180,7 +180,7 @@ export default function TravelDetailsPageClient({ lang, dictionary }: TravelDeta
             priority
           />
         </div>
-        <TravelForm initialDataId={initialDataId} initialFormData={initialFormData} onGoBack={handleGoBack} dictionary={dictionary} />
+        <TravelForm initialDataId={initialDataId} initialFormData={initialFormData} onGoBack={handleGoBack} lang={lang} />
       </div>
     );
   };

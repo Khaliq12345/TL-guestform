@@ -9,17 +9,17 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription as CardDescriptionComponent } from '@/components/ui/card';
 import type { TravelFormValues } from '@/lib/form-schemas';
-import { Dictionary } from '@/lib/get-dictionary';
+import { useDictionary } from '@/context/DictionaryProvider';
 
 interface InsuranceFieldsProps {
   form: UseFormReturn<TravelFormValues>;
   index: number;
-  dictionary: Dictionary['insuranceFields'];
 }
 
-const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index, dictionary: d }) => {
+const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ form, index }) => {
   const isDeclined = form.watch(`travelers.${index}.insurance.declined`);
   const basePath = `travelers.${index}.insurance`;
+  const { insuranceFields: d } = useDictionary();
 
   const handleInsuranceOptionChange = (fieldName: keyof TravelFormValues['travelers'][number]['insurance'], checked: boolean | string) => {
     if (checked) {

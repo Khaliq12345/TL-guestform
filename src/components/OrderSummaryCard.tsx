@@ -7,19 +7,19 @@ import { InitialFormData } from '@/lib/form-schemas';
 import { format } from 'date-fns';
 import { fr, enUS, de } from 'date-fns/locale';
 import { useParams } from 'next/navigation';
-import { Dictionary } from '@/lib/get-dictionary';
+import { useDictionary } from '@/context/DictionaryProvider';
 
 interface OrderSummaryCardProps {
   initialFormData: InitialFormData;
-  dictionary: Dictionary['orderSummary'];
 }
 
 const locales: { [key: string]: Locale } = { fr, en: enUS, de };
 
-const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({ initialFormData, dictionary: d }) => {
+const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({ initialFormData }) => {
   const params = useParams();
   const lang = params.lang as string;
   const dateLocale = locales[lang] || fr;
+  const { orderSummary: d } = useDictionary();
 
   const {
     firstName,

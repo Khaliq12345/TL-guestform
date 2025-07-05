@@ -7,14 +7,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Checkbox } from '@/components/ui/checkbox';
 import type { TravelFormValues } from '@/lib/form-schemas';
-import { Dictionary } from '@/lib/get-dictionary';
+import { useDictionary } from '@/context/DictionaryProvider';
 
 interface TermsAndConditionsSectionProps {
   form: UseFormReturn<TravelFormValues>;
-  dictionary: Dictionary['terms'];
 }
 
-const TermsAndConditionsSection: React.FC<TermsAndConditionsSectionProps> = ({ form, dictionary: d }) => {
+const TermsAndConditionsSection: React.FC<TermsAndConditionsSectionProps> = ({ form }) => {
+  const { terms: d } = useDictionary();
   return (
     <Card className="mb-6 border border-border shadow-md rounded-lg">
       <CardHeader className="bg-muted/50 p-4 rounded-t-lg">

@@ -20,21 +20,21 @@ import { CalendarIcon } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { TravelFormValues } from '@/lib/form-schemas';
-import { Dictionary } from '@/lib/get-dictionary';
 import { useParams } from 'next/navigation';
+import { useDictionary } from '@/context/DictionaryProvider';
 
 interface PassportFieldsProps {
   form: UseFormReturn<TravelFormValues>;
   index: number;
-  dictionary: Dictionary['passportFields'];
 }
 
 const locales: { [key: string]: Locale } = { fr, en: enUS, de };
 
-const PassportFields: React.FC<PassportFieldsProps> = ({ form, index, dictionary: d }) => {
+const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
     const params = useParams();
     const lang = params.lang as string;
     const dateLocale = locales[lang] || fr;
+    const { passportFields: d } = useDictionary();
     
     const watchedIssueDate = form.watch(`travelers.${index}.passport.issueDate`);
 

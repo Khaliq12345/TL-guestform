@@ -3,9 +3,10 @@ import { format } from 'date-fns';
 import { fr, enUS, de } from 'date-fns/locale';
 import type { CombinedTravelData, TravelerInfo } from '@/lib/form-schemas';
 import { Dictionary } from './get-dictionary';
-import { useParams } from 'next/navigation';
+import { Locale as LocType } from '../../i18n-config';
 
-const locales: { [key: string]: Locale } = { fr, en: enUS, de };
+
+const locales: { [key: string]: LocType } = { fr, en: enUS, de };
 
 const escapeHtml = (unsafe: string | number | boolean | undefined | null): string => {
   if (unsafe === undefined || unsafe === null) return '';
@@ -20,7 +21,7 @@ const escapeHtml = (unsafe: string | number | boolean | undefined | null): strin
 
 const formatBoolean = (value: boolean | undefined | null): string => (value ? 'Oui' : 'Non');
 
-const formatDate = (date: Date | string | undefined, locale: Locale, formatStr = 'PPP'): string => {
+const formatDate = (date: Date | string | undefined, locale: LocType, formatStr = 'PPP'): string => {
   if (!date) return 'N/A';
   try {
      const dateObj = typeof date === 'string' ? new Date(date) : date;
@@ -39,7 +40,7 @@ const formatPriceHtml = (price: number | undefined | null): string => {
    return `${price.toFixed(2).replace('.', ',')} €`;
  };
 
-const generateTravelerHtml = (traveler: TravelerInfo, index: number, d: Dictionary['htmlGenerator'], dateLocale: Locale): string => `
+const generateTravelerHtml = (traveler: TravelerInfo, index: number, d: Dictionary['htmlGenerator'], dateLocale: LocType): string => `
   <div class="traveler-section">
     <h2>${d.travelerTitle.replace('{index}', (index + 1).toString())}</h2>
     <p><strong>${d.name}</strong> ${escapeHtml(traveler.firstName)} ${escapeHtml(traveler.lastName)}</p>
@@ -81,8 +82,7 @@ const generateTravelerHtml = (traveler: TravelerInfo, index: number, d: Dictiona
   </div>
 `;
 
-export function generateTravelFormHtml(data: CombinedTravelData, dictionary: Dictionary): string {
-  const lang = useParams()?.lang as string || 'fr';
+export function generateTravelFormHtml(data: CombinedTravelData, dictionary: Dictionary, lang: LocType): string {
   const dateLocale = locales[lang] || fr;
   const d = dictionary.htmlGenerator;
 

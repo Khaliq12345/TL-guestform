@@ -13,14 +13,15 @@ import { Copy, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { saveInitialFormData } from '@/services/supabaseService'; // Import Supabase service
-import { Dictionary } from '@/lib/get-dictionary';
 import { Locale } from '../../i18n-config';
+import { useDictionary } from '@/context/DictionaryProvider';
 
-export default function FormPageClient({ dictionary, lang }: { dictionary: Dictionary, lang: Locale }) {
+export default function FormPageClient({ lang }: { lang: Locale }) {
   const router = useRouter();
   const { toast } = useToast();
   const [generatedUrl, setGeneratedUrl] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false); // Loading state for Supabase submission
+  const dictionary = useDictionary();
 
   const d = dictionary.formPage;
 
@@ -94,7 +95,7 @@ export default function FormPageClient({ dictionary, lang }: { dictionary: Dicti
        </div>
 
       {!generatedUrl ? (
-        <InitialForm onSubmit={onSubmitInitialForm} isSubmitting={isSubmitting} dictionary={dictionary.initialForm} />
+        <InitialForm onSubmit={onSubmitInitialForm} isSubmitting={isSubmitting} />
       ) : (
         <Card className="w-[90%] md:w-[600px] shadow-lg rounded-lg">
            <CardHeader>

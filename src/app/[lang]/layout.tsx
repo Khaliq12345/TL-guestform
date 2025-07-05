@@ -4,6 +4,8 @@ import {Geist, Geist_Mono} from 'next/font/google';
 import '../globals.css';
 import { Toaster } from '@/components/ui/toaster'; // Import Toaster
 import { Locale } from '../../../i18n-config';
+import { getDictionary } from '@/lib/get-dictionary';
+import { DictionaryProvider } from '@/context/DictionaryProvider';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -20,18 +22,21 @@ export const metadata: Metadata = {
   description: 'Formulaire de réservation de voyage en plusieurs étapes', // Already sentence case
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
   params
 }: Readonly<{
   children: React.ReactNode;
   params: { lang: Locale }
 }>) {
+  const dictionary = await getDictionary(params.lang);
   return (
     <html lang={params.lang}>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        {children}
-        <Toaster /> {/* Add Toaster here */}
+        <DictionaryProvider dictionary={dictionary}>
+          {children}
+          <Toaster /> {/* Add Toaster here */}
+        </DictionaryProvider>
       </body>
     </html>
   );

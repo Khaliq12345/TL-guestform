@@ -13,20 +13,20 @@ import InsuranceFields from './form-fields/InsuranceFields';
 import type { TravelFormValues, AddressInfo, PassportInfo, InsuranceInfo } from '@/lib/form-schemas';
 import { useToast } from "@/hooks/use-toast";
 import { cn } from '@/lib/utils';
-import { Dictionary } from '@/lib/get-dictionary';
+import { useDictionary } from '@/context/DictionaryProvider';
 
 interface TravelerInfoSectionProps {
   index: number;
   form: UseFormReturn<TravelFormValues>;
   numberOfTravelers: number;
-  dictionary: Dictionary;
 }
 
-const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, numberOfTravelers, dictionary }) => {
+const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, numberOfTravelers }) => {
   const [showAddress, setShowAddress] = useState(index === 0);
   const [showPassport, setShowPassport] = useState(index === 0);
   const [showInsurance, setShowInsurance] = useState(index === 0);
   const { toast } = useToast();
+  const dictionary = useDictionary();
   
   const d = dictionary.travelerInfoSection;
 
@@ -88,7 +88,7 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
         </CardDescription>
       </CardHeader>
       <CardContent className="p-6 grid gap-6">
-        <BasicInfoFields form={form} index={index} dictionary={dictionary.basicInfoFields} />
+        <BasicInfoFields form={form} index={index} />
 
         <div className="space-y-4 border-t pt-4 mt-4">
            <div className="flex justify-between items-center flex-wrap gap-2">
@@ -113,7 +113,7 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
                </Button>
              )}
            </div>
-           {showAddress && <div id={`address-fields-${index}`}><AddressFields form={form} index={index} dictionary={dictionary.addressFields} /></div>}
+           {showAddress && <div id={`address-fields-${index}`}><AddressFields form={form} index={index} /></div>}
         </div>
 
         <div className="space-y-4 border-t pt-4">
@@ -133,7 +133,7 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
                {showPassport ? d.hidePassport : d.showPassport}
              </Button>
            </div>
-           {showPassport && <div id={`passport-fields-${index}`}><PassportFields form={form} index={index} dictionary={dictionary.passportFields} /></div>}
+           {showPassport && <div id={`passport-fields-${index}`}><PassportFields form={form} index={index} /></div>}
         </div>
 
         <div className="space-y-4 border-t pt-4">
@@ -159,7 +159,7 @@ const TravelerInfoSection: React.FC<TravelerInfoSectionProps> = ({ index, form, 
                </Button>
              )}
            </div>
-           {showInsurance && <div id={`insurance-fields-${index}`}><InsuranceFields form={form} index={index} dictionary={dictionary.insuranceFields} /></div>}
+           {showInsurance && <div id={`insurance-fields-${index}`}><InsuranceFields form={form} index={index} /></div>}
         </div>
       </CardContent>
     </Card>

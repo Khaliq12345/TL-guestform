@@ -21,13 +21,14 @@ import { useRouter } from 'next/navigation';
 import { Loader2, CheckCircle, AlertCircle } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { isValid } from 'date-fns';
-import { Dictionary } from '@/lib/get-dictionary';
+import { useDictionary } from '@/context/DictionaryProvider';
+import { Locale } from '../../i18n-config';
 
 interface TravelFormProps {
   initialDataId: string;
   initialFormData: InitialFormData;
   onGoBack: () => void;
-  dictionary: Dictionary;
+  lang: Locale;
 }
 
 interface InternalPayload {
@@ -42,10 +43,11 @@ interface WebhookServicePayload {
   tripId: string;
 }
 
-const TravelForm: React.FC<TravelFormProps> = ({ initialDataId, initialFormData, onGoBack, dictionary }) => {
+const TravelForm: React.FC<TravelFormProps> = ({ initialDataId, initialFormData, onGoBack, lang }) => {
   const { numberOfTravelers, numberOfChildren, expertEmail } = initialFormData;
   const { toast } = useToast();
   const router = useRouter();
+  const dictionary = useDictionary();
 
   const [showPreview, setShowPreview] = useState(false);
   const [previewHtml, setPreviewHtml] = useState<string | null>(null);
@@ -173,7 +175,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialDataId, initialFormData,
         }))
     };
 
-    const generatedHtml = generateTravelFormHtml(submissionData, dictionary);
+    const generatedHtml = generateTravelFormHtml(submissionData, dictionary, lang);
     console.log('HTML generated for preview');
 
     const payload: InternalPayload = {
@@ -417,19 +419,19 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialDataId, initialFormData,
             </div>
         ) : (
           <>
-            <OrderSummaryCard initialFormData={initialFormData} dictionary={dictionary.orderSummary} />
+            <OrderSummaryCard initialFormData={initialFormData} />
 
             <FormProvider {...form}>
               <form onSubmit={form.handleSubmit(handleValidSubmit, handleInvalidSubmit)} className="grid gap-6">
                 {Array.from({ length: numberOfTravelers }).map((_, index) => (
-                  <TravelerInfoSection key={index} index={index} form={form} numberOfTravelers={numberOfTravelers} dictionary={dictionary} />
+                  <TravelerInfoSection key={index} index={index} form={form} numberOfTravelers={numberOfTravelers} />
                 ))}
 
-                <EmergencyContactSection form={form} dictionary={dictionary.emergencyContact} />
+                <EmergencyContactSection form={form} />
 
-                <SignatureSection form={form} dictionary={dictionary.signature} />
+                <SignatureSection form={form} />
 
-                <TermsAndConditionsSection form={form} dictionary={dictionary.terms} />
+                <TermsAndConditionsSection form={form} />
 
                 <div className="flex flex-col sm:flex-row justify-end items-center mt-6 pt-4 border-t border-border gap-4">
                    <Button

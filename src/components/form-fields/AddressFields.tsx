@@ -7,15 +7,15 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/comp
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { TravelFormValues } from '@/lib/form-schemas';
-import { Dictionary } from '@/lib/get-dictionary';
+import { useDictionary } from '@/context/DictionaryProvider';
 
 interface AddressFieldsProps {
   form: UseFormReturn<TravelFormValues>;
   index: number;
-  dictionary: Dictionary['addressFields'];
 }
 
-const AddressFields: React.FC<AddressFieldsProps> = ({ form, index, dictionary: d }) => {
+const AddressFields: React.FC<AddressFieldsProps> = ({ form, index }) => {
+  const { addressFields: d } = useDictionary();
   return (
     <Card className="border-border shadow-sm rounded-md">
        <CardHeader className="bg-muted/30 p-3 rounded-t-md">

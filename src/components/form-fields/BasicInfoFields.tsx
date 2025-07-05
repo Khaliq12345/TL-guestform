@@ -28,21 +28,21 @@ import { Calendar } from '@/components/ui/calendar';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { TravelFormValues } from '@/lib/form-schemas';
-import { Dictionary } from '@/lib/get-dictionary';
 import { useParams } from 'next/navigation';
+import { useDictionary } from '@/context/DictionaryProvider';
 
 interface BasicInfoFieldsProps {
   form: UseFormReturn<TravelFormValues>;
   index: number;
-  dictionary: Dictionary['basicInfoFields'];
 }
 
 const locales: { [key: string]: Locale } = { fr, en: enUS, de };
 
-const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index, dictionary: d }) => {
+const BasicInfoFields: React.FC<BasicInfoFieldsProps> = ({ form, index }) => {
     const params = useParams();
     const lang = params.lang as string;
     const dateLocale = locales[lang] || fr;
+    const { basicInfoFields: d } = useDictionary();
     
     return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

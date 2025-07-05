@@ -25,21 +25,21 @@ import { initialFormSchema } from '@/lib/form-schemas';
 import { useForm } from 'react-hook-form';
 import { CalendarIcon, Loader2 } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Dictionary } from '@/lib/get-dictionary';
 import { useParams } from 'next/navigation';
+import { useDictionary } from '@/context/DictionaryProvider';
 
 interface InitialFormProps {
   onSubmit: (data: InitialFormData) => void;
   isSubmitting: boolean;
-  dictionary: Dictionary['initialForm'];
 }
 
 const locales: { [key: string]: Locale } = { fr, en: enUS, de };
 
-const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting, dictionary: d }) => {
+const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => {
   const params = useParams();
   const lang = params.lang as string;
   const dateLocale = locales[lang] || fr;
+  const { initialForm: d } = useDictionary();
 
   const form = useForm<InitialFormData>({
     resolver: zodResolver(initialFormSchema),

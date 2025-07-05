@@ -32,7 +32,7 @@ export default async function TravelDetailsPage({
            </div>
       </div>
     }>
-      <TravelDetailsPageClient lang={lang} dictionary={dictionary} />
+      <TravelDetailsPageClient lang={lang} />
     </Suspense>
   );
 }

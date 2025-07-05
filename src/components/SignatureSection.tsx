@@ -7,14 +7,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { TravelFormValues } from '@/lib/form-schemas';
-import { Dictionary } from '@/lib/get-dictionary';
+import { useDictionary } from '@/context/DictionaryProvider';
 
 interface SignatureSectionProps {
   form: UseFormReturn<TravelFormValues>;
-  dictionary: Dictionary['signature'];
 }
 
-const SignatureSection: React.FC<SignatureSectionProps> = ({ form, dictionary: d }) => {
+const SignatureSection: React.FC<SignatureSectionProps> = ({ form }) => {
+  const { signature: d } = useDictionary();
   return (
     <Card className="mb-6 border border-border shadow-md rounded-lg">
       <CardHeader className="bg-muted/50 p-4 rounded-t-lg">

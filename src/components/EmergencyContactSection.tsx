@@ -7,14 +7,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { TravelFormValues } from '@/lib/form-schemas';
-import { Dictionary } from '@/lib/get-dictionary';
+import { useDictionary } from '@/context/DictionaryProvider';
 
 interface EmergencyContactSectionProps {
   form: UseFormReturn<TravelFormValues>;
-  dictionary: Dictionary['emergencyContact'];
 }
 
-const EmergencyContactSection: React.FC<EmergencyContactSectionProps> = ({ form, dictionary: d }) => {
+const EmergencyContactSection: React.FC<EmergencyContactSectionProps> = ({ form }) => {
+  const { emergencyContact: d } = useDictionary();
   return (
     <Card className="mb-6 border border-border shadow-md rounded-lg">
       <CardHeader className="bg-muted/50 p-4 rounded-t-lg">
