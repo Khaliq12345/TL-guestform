@@ -5,6 +5,37 @@ import { Locale } from '../../../../../i18n-config';
 import TravelDetailsPageClient from '@/components/TravelDetailsPageClient';
 import { Loader2 } from 'lucide-react';
 import Image from 'next/image';
+import type { Metadata } from 'next';
+import { getInitialFormDataById } from '@/services/supabaseService';
+
+type Props = {
+  params: { lang: Locale };
+  searchParams: { [key: string]: string | string[] | undefined };
+};
+
+export async function generateMetadata(
+  { searchParams }: Props
+): Promise<Metadata> {
+  const id = typeof searchParams.id === 'string' ? searchParams.id : undefined;
+
+  if (id) {
+    const initialData = await getInitialFormDataById(id);
+    if (initialData && initialData.tripName) {
+      const tripName = initialData.tripName;
+      return {
+        title: `Confirmation du voyage : ${tripName}`,
+        description: `${tripName} avec Shanti Travel`,
+      };
+    }
+  }
+
+  // Fallback metadata
+  return {
+    title: 'Confirmation du voyage',
+    description: 'Confirmez les détails de votre voyage avec Shanti Travel',
+  };
+}
+
 
 export default async function TravelDetailsPage({
   params: { lang },
