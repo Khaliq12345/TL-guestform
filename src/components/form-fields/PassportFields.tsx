@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -169,14 +168,7 @@ const PassportFields: React.FC<PassportFieldsProps> = ({ form, index }) => {
                    <Calendar
                       mode="single"
                       selected={getValidDate(field.value) ?? undefined}
-                       onSelect={(date) => {
-                         if (issueDate && date && date <= issueDate) {
-                           field.onChange(date);
-                         } else {
-                           field.onChange(date);
-                           form.clearErrors(`travelers.${index}.passport.expiryDate`);
-                         }
-                       }}
+                       onSelect={field.onChange}
                        captionLayout="dropdown-buttons"
                        fromYear={issueDate ? issueDate.getFullYear() : new Date().getFullYear()}
                        toYear={new Date().getFullYear() + 15}
