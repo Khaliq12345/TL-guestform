@@ -35,13 +35,14 @@ export function middleware(request: NextRequest) {
 
   // Redirect if there is no locale
   if (pathnameIsMissingLocale) {
-    const locale = getLocale(request)
+    const locale = "fr";
 
-    // e.g. incoming request is /products
-    // The new URL is now /en-US/products
-    return NextResponse.redirect(
-      new URL(`/${locale}${pathname}`, request.url)
-    )
+    // Clone the URL and modify the pathname to add the locale prefix.
+    // This preserves the search parameters.
+    const newUrl = request.nextUrl.clone()
+    newUrl.pathname = `/${locale}${pathname}`
+
+    return NextResponse.redirect(newUrl)
   }
 
   return NextResponse.next();
