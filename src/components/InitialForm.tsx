@@ -21,7 +21,7 @@ import { format } from 'date-fns';
 import { fr, enUS, de } from 'date-fns/locale';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { InitialFormData } from '@/lib/form-schemas';
-import { initialFormSchema } from '@/lib/form-schemas';
+import { generateInitialFormSchema } from '@/lib/form-schemas';
 import { useForm } from 'react-hook-form';
 import { CalendarIcon, Loader2 } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -39,7 +39,10 @@ const InitialForm: React.FC<InitialFormProps> = ({ onSubmit, isSubmitting }) => 
   const params = useParams();
   const lang = params.lang as string;
   const dateLocale = locales[lang] || fr;
-  const { initialForm: d } = useDictionary();
+  const dictionary = useDictionary();
+  const { initialForm: d, validation: v } = dictionary;
+
+  const initialFormSchema = generateInitialFormSchema(v);
 
   const form = useForm<InitialFormData>({
     resolver: zodResolver(initialFormSchema),

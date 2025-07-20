@@ -1,7 +1,8 @@
 
 import { supabase } from '@/lib/supabaseClient';
 import type { InitialFormData, CombinedTravelData, TravelerInfo } from '@/lib/form-schemas'; // Ensure CombinedTravelData is exported
-import { initialFormSchema } from '@/lib/form-schemas'; // Import initialFormSchema
+import { generateInitialFormSchema } from '@/lib/form-schemas'; // Import initialFormSchema generator
+import { getDictionary } from '@/lib/get-dictionary';
 import { parseISO, formatISO, isValid } from 'date-fns';
 
 /**
@@ -120,8 +121,12 @@ export async function getInitialFormDataById(id: string): Promise<InitialFormDat
     fixedDeparture: typeof dbData.fixed_departure === 'boolean' ? dbData.fixed_departure : false,
     totalTripPrice: typeof dbData.total_trip_price === 'number' ? dbData.total_trip_price : parseFloat(String(dbData.total_trip_price || '0')),
   };
-
+  
+   // Since this is a server function, we'll validate against the default (French) dictionary
+   const dictionary = await getDictionary('fr');
+   const initialFormSchema = generateInitialFormSchema(dictionary.validation);
    const validationResult = initialFormSchema.safeParse(formData);
+
    if (!validationResult.success) {
      console.error("Fetched data failed validation:", validationResult.error.flatten());
      // Return null or throw an error, depending on desired error handling strategy

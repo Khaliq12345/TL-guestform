@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { travelFormSchema } from '@/lib/form-schemas';
+import { generateTravelFormSchema } from '@/lib/form-schemas';
 import type { InitialFormData, TravelFormValues, TravelerInfo, CombinedTravelData as CombinedTravelDataType } from '@/lib/form-schemas';
 import TravelerInfoSection from './TravelerInfoSection';
 import EmergencyContactSection from './EmergencyContactSection';
@@ -55,6 +55,8 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialDataId, initialFormData,
   const [submissionStatus, setSubmissionStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
 
   const d = dictionary.travelForm;
+  const v = dictionary.validation;
+  const travelFormSchema = generateTravelFormSchema(v);
 
   const defaultTraveler: Omit<TravelerInfo, 'id'> = {
     firstName: '',
@@ -146,7 +148,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialDataId, initialFormData,
             try {
                 const parsed = new Date(date);
                  if (isValid(parsed)) {
-                    return parsed;
+                     return parsed;
                  }
             } catch {}
          }
