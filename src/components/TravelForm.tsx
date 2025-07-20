@@ -177,7 +177,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialDataId, initialFormData,
         }))
     };
 
-    const generatedHtml = generateTravelFormHtml(submissionData, dictionary, lang);
+    const generatedHtml = generateTravelFormHtml(submissionData, dictionary.htmlGenerator, lang);
     console.log('HTML generated for preview');
 
     const payload: InternalPayload = {

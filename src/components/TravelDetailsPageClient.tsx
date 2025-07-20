@@ -8,7 +8,8 @@ import TravelForm from '@/components/TravelForm';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle, Loader2, Info } from 'lucide-react'; 
 import Image from 'next/image';
-import { getInitialFormDataById, isTripAlreadySubmitted } from '@/services/supabaseService'; 
+import { isTripAlreadySubmitted } from '@/services/supabaseService'; 
+import { getInitialFormDataById } from '@/services/formDataService';
 import { Locale } from '../../i18n-config';
 import { useDictionary } from '@/context/DictionaryProvider';
 

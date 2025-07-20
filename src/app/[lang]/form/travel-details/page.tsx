@@ -6,7 +6,7 @@ import TravelDetailsPageClient from '@/components/TravelDetailsPageClient';
 import { Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import type { Metadata } from 'next';
-import { getInitialFormDataById } from '@/services/supabaseService';
+import { getInitialFormDataById } from '@/services/formDataService';
 
 type Props = {
   params: { lang: Locale };

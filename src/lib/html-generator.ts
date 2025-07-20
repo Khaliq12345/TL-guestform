@@ -2,8 +2,7 @@
 import { format } from 'date-fns';
 import { fr, enUS, de } from 'date-fns/locale';
 import type { CombinedTravelData, TravelerInfo } from '@/lib/form-schemas';
-import { Dictionary } from './get-dictionary';
-import { Locale as LocType } from '../../i18n-config';
+import type { Locale as LocType } from '../../i18n-config';
 
 
 const locales: { [key: string]: LocType } = { fr, en: enUS, de };
@@ -40,7 +39,55 @@ const formatPriceHtml = (price: number | undefined | null): string => {
    return `${price.toFixed(2).replace('.', ',')} €`;
  };
 
-const generateTravelerHtml = (traveler: TravelerInfo, index: number, d: Dictionary['htmlGenerator'], dateLocale: LocType): string => `
+// Define a specific type for the dictionary slice we need
+type HtmlGeneratorDictionary = {
+    title: string;
+    summaryTitle: string;
+    yourTrip: string;
+    mainTraveler: string;
+    bookingRef: string;
+    expertEmail: string;
+    totalTravelers: string;
+    arrivalDate: string;
+    departureDate: string;
+    fixedDeparture: string;
+    totalPrice: string;
+    travelersDetailsTitle: string;
+    travelerTitle: string;
+    name: string;
+    salutation: string;
+    dob: string;
+    ageCategory: string;
+    email: string;
+    phone: string;
+    gdprConsent: string;
+    address: string;
+    passport: string;
+    passportNumber: string;
+    issuingCountry: string;
+    issueDate: string;
+    expiryDate: string;
+    visa: string;
+    insurance: string;
+    cancellation: string;
+    supplemental: string;
+    comprehensive: string;
+    declined: string;
+    alternativeInsuranceDetails: string;
+    company: string;
+    contract: string;
+    remarksAndRequests: string;
+    emergencyContactTitle: string;
+    termsTitle: string;
+    cgvAccepted: string;
+    contractAccepted: string;
+    signatureTitle: string;
+    signedBy: string;
+    submissionDate: string;
+};
+
+
+const generateTravelerHtml = (traveler: TravelerInfo, index: number, d: HtmlGeneratorDictionary, dateLocale: LocType): string => `
   <div class="traveler-section">
     <h2>${d.travelerTitle.replace('{index}', (index + 1).toString())}</h2>
     <p><strong>${d.name}</strong> ${escapeHtml(traveler.firstName)} ${escapeHtml(traveler.lastName)}</p>
@@ -82,9 +129,9 @@ const generateTravelerHtml = (traveler: TravelerInfo, index: number, d: Dictiona
   </div>
 `;
 
-export function generateTravelFormHtml(data: CombinedTravelData, dictionary: Dictionary, lang: LocType): string {
+export function generateTravelFormHtml(data: CombinedTravelData, dictionary: HtmlGeneratorDictionary, lang: LocType): string {
   const dateLocale = locales[lang] || fr;
-  const d = dictionary.htmlGenerator;
+  const d = dictionary;
 
   const css = `
     body { font-family: sans-serif; line-height: 1.6; padding: 20px; color: #333; }
@@ -133,7 +180,7 @@ export function generateTravelFormHtml(data: CombinedTravelData, dictionary: Dic
 
         <div class="section travelers">
           <h1>${d.travelersDetailsTitle}</h1>
-          ${data.travelers.map((traveler, index) => generateTravelerHtml(traveler, index, d, dateLocale)).join('')}
+          ${data.travelers.map((traveler, index) => generateTravelerHtml(traveler as TravelerInfo, index, d, dateLocale)).join('')}
         </div>
 
         <div class="section emergency-contact">
