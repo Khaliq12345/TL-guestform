@@ -1,9 +1,10 @@
 
 import * as z from 'zod';
-import type { validation } from '@/dictionaries/fr.json';
 
-type ValidationDictionary = typeof validation;
-type SchemaGenerator<T> = (d: ValidationDictionary) => T;
+// Note: The direct import of the validation dictionary type has been removed to prevent
+// server-only module errors in client components. The generator functions now
+// expect a validation object of a compatible structure.
+type SchemaGenerator<T> = (d: any) => T;
 
 export const generateInitialFormSchema: SchemaGenerator<z.ZodObject<any>> = (d) => z.object({
   firstName: z.string().min(2, { message: d.firstNameMin }),
