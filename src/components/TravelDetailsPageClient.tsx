@@ -3,12 +3,12 @@
 
 import React, { useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import type { InitialFormData } from '@/lib/form-schemas';
+import type { InitialFormData, TravelFormValues } from '@/lib/form-schemas';
 import TravelForm from '@/components/TravelForm';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle, Loader2, Info } from 'lucide-react'; 
 import Image from 'next/image';
-import { isTripAlreadySubmitted } from '@/services/supabaseService'; 
+import { getTripByInitialId } from '@/services/supabaseService'; 
 import { getInitialFormDataById } from '@/services/formDataService';
 import { Locale } from '../../i18n-config';
 import { useDictionary } from '@/context/DictionaryProvider';
@@ -22,10 +22,12 @@ export default function TravelDetailsPageClient({ lang }: TravelDetailsPageClien
   const router = useRouter();
   const [initialDataId, setInitialDataId] = useState<string | null>(null);
   const [initialFormData, setInitialFormData] = useState<InitialFormData | null>(null);
+  const [draftData, setDraftData] = useState<Partial<TravelFormValues> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isCheckingRegistration, setIsCheckingRegistration] = useState(false); 
-  const [isAlreadyRegistered, setIsAlreadyRegistered] = useState(false); 
+  const [isAlreadyCompleted, setIsAlreadyCompleted] = useState(false);
+
   const dictionary = useDictionary();
 
   const d = dictionary.travelDetailsPage;
@@ -43,34 +45,35 @@ export default function TravelDetailsPageClient({ lang }: TravelDetailsPageClien
     const fetchAndCheckData = async () => {
       setIsLoading(true);
       setError(null);
-      setIsAlreadyRegistered(false);
+      setIsAlreadyCompleted(false);
+      setDraftData(null);
 
       try {
-        console.log(`Fetching initial data for ID: ${id}`);
         const data = await getInitialFormDataById(id);
-        console.log("Initial data fetched from Supabase:", data);
-
-        if (data) {
-          setInitialFormData(data);
-          
-          setIsCheckingRegistration(true);
-          console.log(`Checking registration status for initial_data_id: ${id}`);
-          const registered = await isTripAlreadySubmitted(id);
-          console.log(`Registration status for ID ${id}: ${registered}`);
-          setIsAlreadyRegistered(registered);
-          setIsCheckingRegistration(false);
-
-        } else {
+        if (!data) {
           setError(d.notFound.replace('{id}', id));
-          setInitialFormData(null);
+          setIsLoading(false);
+          return;
+        }
+        setInitialFormData(data);
+        
+        setIsCheckingRegistration(true);
+        const tripData = await getTripByInitialId(id);
+        setIsCheckingRegistration(false);
+
+        if (tripData) {
+          if (tripData.status === 'completed') {
+            setIsAlreadyCompleted(true);
+          } else if (tripData.status === 'inProgress' && tripData.formData) {
+            console.log("Draft data found, setting it for the form.");
+            setDraftData(tripData.formData);
+          }
         }
       } catch (e) {
         console.error('Erreur lors de la récupération ou de la vérification des données:', e);
         setError((e instanceof Error && e.message) || d.genericError);
-        setInitialFormData(null);
       } finally {
         setIsLoading(false);
-        setIsCheckingRegistration(false);
       }
     };
 
@@ -127,7 +130,7 @@ export default function TravelDetailsPageClient({ lang }: TravelDetailsPageClien
       );
     }
     
-    if (isAlreadyRegistered) {
+    if (isAlreadyCompleted) {
         return (
           <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-secondary">
             <div>
@@ -181,10 +184,18 @@ export default function TravelDetailsPageClient({ lang }: TravelDetailsPageClien
             priority
           />
         </div>
-        <TravelForm initialDataId={initialDataId} initialFormData={initialFormData} onGoBack={handleGoBack} lang={lang} />
+        <TravelForm 
+          initialDataId={initialDataId} 
+          initialFormData={initialFormData} 
+          draftData={draftData}
+          onGoBack={handleGoBack} 
+          lang={lang} 
+        />
       </div>
     );
   };
 
   return renderContent();
 }
+
+    

@@ -111,8 +111,12 @@
     "submitting": "Submitting...",
     "processing": "Processing...",
     "previewAndSubmit": "Preview and Submit",
-    "toastErrorTitle": "Validation Errors",
-    "toastErrorDescription": "and {count} other errors..."
+    "saveDraft": "Save Draft",
+    "savingDraft": "Saving...",
+    "draftSavedTitle": "Draft Saved",
+    "draftSavedDescription": "Your information has been saved. You can close this page and come back later.",
+    "draftSaveError": "Could not save the draft.",
+    "toastErrorTitle": "Validation Errors"
   },
   "travelerInfoSection": {
     "title": "Traveler {index}",
@@ -280,3 +284,5 @@
     "signatureMin": "Signature (full name) must be at least 2 characters."
   }
 }
+
+    

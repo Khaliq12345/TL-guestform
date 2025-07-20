@@ -110,7 +110,13 @@
     "confirmAndSubmit": "Confirmer et soumettre",
     "submitting": "Soumission...",
     "processing": "Traitement...",
-    "previewAndSubmit": "Prévisualiser et soumettre"
+    "previewAndSubmit": "Prévisualiser et soumettre",
+    "saveDraft": "Sauvegarder le brouillon",
+    "savingDraft": "Sauvegarde...",
+    "draftSavedTitle": "Brouillon sauvegardé",
+    "draftSavedDescription": "Vos informations ont été sauvegardées. Vous pouvez fermer cette page et y revenir plus tard.",
+    "draftSaveError": "Impossible de sauvegarder le brouillon.",
+    "toastErrorTitle": "Erreurs de validation"
   },
   "travelerInfoSection": {
     "title": "Voyageur {index}",
@@ -278,3 +284,5 @@
     "signatureMin": "La signature (nom complet) doit contenir au moins 2 caractères."
   }
 }
+
+    

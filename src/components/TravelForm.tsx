@@ -1,14 +1,14 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useForm, FormProvider, FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { generateTravelFormSchema } from '@/lib/form-schemas';
-import type { InitialFormData, TravelFormValues, TravelerInfo, CombinedTravelData as CombinedTravelDataType } from '@/lib/form-schemas';
+import type { InitialFormData, TravelFormValues, TravelerInfo, CombinedTravelData as CombinedTravelDataType, EmergencyContactInfo, TermsAndConditionsInfo } from '@/lib/form-schemas';
 import TravelerInfoSection from './TravelerInfoSection';
 import EmergencyContactSection from './EmergencyContactSection';
 import TermsAndConditionsSection from './TermsAndConditionsSection';
@@ -18,7 +18,7 @@ import { submitTravelForm } from '@/services/travel-form';
 import { saveTravelFormData } from '@/services/supabaseService';
 import { generateTravelFormHtml } from '@/lib/html-generator';
 import { useRouter } from 'next/navigation';
-import { Loader2, CheckCircle, AlertCircle } from 'lucide-react';
+import { Loader2, CheckCircle, AlertCircle, Save } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { isValid } from 'date-fns';
 import { useDictionary } from '@/context/DictionaryProvider';
@@ -27,6 +27,7 @@ import { Locale } from '../../i18n-config';
 interface TravelFormProps {
   initialDataId: string;
   initialFormData: InitialFormData;
+  draftData: Partial<TravelFormValues> | null;
   onGoBack: () => void;
   lang: Locale;
 }
@@ -43,7 +44,7 @@ interface WebhookServicePayload {
   tripId: string;
 }
 
-const TravelForm: React.FC<TravelFormProps> = ({ initialDataId, initialFormData, onGoBack, lang }) => {
+const TravelForm: React.FC<TravelFormProps> = ({ initialDataId, initialFormData, draftData, onGoBack, lang }) => {
   const { numberOfTravelers, numberOfChildren, expertEmail } = initialFormData;
   const { toast } = useToast();
   const router = useRouter();
@@ -53,10 +54,34 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialDataId, initialFormData,
   const [previewHtml, setPreviewHtml] = useState<string | null>(null);
   const [internalPayload, setInternalPayload] = useState<InternalPayload | null>(null);
   const [submissionStatus, setSubmissionStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [isSavingDraft, setIsSavingDraft] = useState(false);
 
   const d = dictionary.travelForm;
   const v = dictionary.validation;
   const travelFormSchema = generateTravelFormSchema(v);
+
+  const getValidDate = (date: any): Date | undefined => {
+      if (date instanceof Date && isValid(date)) {
+          return date;
+      }
+      if (typeof date === 'string') {
+          try {
+              const parsed = new Date(date);
+              if (isValid(parsed)) {
+                  return parsed;
+              }
+          } catch {}
+      }
+       if (typeof date === 'number') {
+          try {
+              const parsed = new Date(date);
+               if (isValid(parsed)) {
+                   return parsed;
+               }
+          } catch {}
+       }
+      return undefined;
+  };
 
   const defaultTraveler: Omit<TravelerInfo, 'id'> = {
     firstName: '',
@@ -97,86 +122,100 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialDataId, initialFormData,
 
   const numAdults = numberOfTravelers - (numberOfChildren || 0);
 
-  const defaultTravelers = Array.from({ length: numberOfTravelers }, (_, index) => {
-    const isAdult = index < numAdults;
-    const travelerData = {
-      ...defaultTraveler,
-      ageCategory: isAdult ? 'adult' : 'child',
-    };
-    if (index === 0) {
-      return { ...travelerData, firstName: initialFormData.firstName || '', lastName: initialFormData.lastName || '', ageCategory: 'adult' };
-    }
-    return travelerData;
-  });
+  const generateDefaultValues = (): TravelFormValues => {
+     const defaultTravelers = Array.from({ length: numberOfTravelers }, (_, index) => {
+        const isAdult = index < numAdults;
+        const draftTraveler = draftData?.travelers?.[index];
+
+        const travelerData = {
+          ...defaultTraveler,
+          firstName: (index === 0 && !draftTraveler) ? initialFormData.firstName || '' : '',
+          lastName: (index === 0 && !draftTraveler) ? initialFormData.lastName || '' : '',
+          ageCategory: isAdult ? 'adult' : 'child',
+          ...draftTraveler,
+          dateOfBirth: getValidDate(draftTraveler?.dateOfBirth),
+          passport: {
+            ...defaultTraveler.passport,
+            ...draftTraveler?.passport,
+            issueDate: getValidDate(draftTraveler?.passport?.issueDate),
+            expiryDate: getValidDate(draftTraveler?.passport?.expiryDate),
+          }
+        };
+
+        return travelerData;
+     });
+
+     return {
+       travelers: defaultTravelers,
+       emergencyContact: draftData?.emergencyContact || { firstName: '', lastName: '', email: '', phone: '' },
+       conditions: draftData?.conditions || { cgvAccepted: false, contractAccepted: false },
+       signature: draftData?.signature || `${initialFormData.firstName || ''} ${initialFormData.lastName || ''}`,
+     };
+  };
 
   const form = useForm<TravelFormValues>({
     resolver: zodResolver(travelFormSchema),
-    defaultValues: {
-      travelers: defaultTravelers,
-      emergencyContact: {
-        firstName: '',
-        lastName: '',
-        email: '',
-        phone: '',
-      },
-      conditions: {
-        cgvAccepted: false,
-        contractAccepted: false,
-      },
-      signature: '',
-    },
+    defaultValues: generateDefaultValues(),
     mode: 'onChange',
   });
 
-  React.useEffect(() => {
-    form.setValue('signature', `${initialFormData.firstName || ''} ${initialFormData.lastName || ''}`);
-  }, [initialFormData.firstName, initialFormData.lastName, form]);
+  useEffect(() => {
+    form.reset(generateDefaultValues());
+  }, [draftData, initialFormData, numberOfTravelers]);
 
-    const getValidDate = (date: any): Date | undefined => {
-        if (date instanceof Date && isValid(date)) {
-            return date;
-        }
-        if (typeof date === 'string') {
-            try {
-                const parsed = new Date(date);
-                if (isValid(parsed)) {
-                    return parsed;
-                }
-            } catch {}
-        }
-         if (typeof date === 'number') {
-            try {
-                const parsed = new Date(date);
-                 if (isValid(parsed)) {
-                     return parsed;
-                 }
-            } catch {}
-         }
-        return undefined;
+
+  const combineAllData = (values: TravelFormValues): CombinedTravelDataType => {
+    return {
+      ...initialFormData,
+      ...values,
+      arrivalDate: getValidDate(initialFormData.arrivalDate),
+      departureDate: getValidDate(initialFormData.departureDate),
+      travelers: values.travelers.map(traveler => ({
+          ...traveler,
+          dateOfBirth: getValidDate(traveler.dateOfBirth),
+          passport: {
+              ...traveler.passport,
+              issueDate: getValidDate(traveler.passport.issueDate),
+              expiryDate: getValidDate(traveler.passport.expiryDate),
+          },
+          insurance: {
+            ...traveler.insurance
+          }
+      }))
     };
+  };
+
+  const handleSaveDraft = async () => {
+    setIsSavingDraft(true);
+    const values = form.getValues();
+    const submissionData = combineAllData(values);
+
+    try {
+      const result = await saveTravelFormData(submissionData, initialDataId, 'inProgress');
+      if (result && result.tripId) {
+        toast({
+          title: d.draftSavedTitle,
+          description: d.draftSavedDescription,
+          variant: 'default'
+        });
+      } else {
+        throw new Error(d.draftSaveError);
+      }
+    } catch (error: any) {
+      console.error("Error saving draft:", error);
+      toast({
+        title: d.errorTitle,
+        description: error.message || d.draftSaveError,
+        variant: 'destructive'
+      });
+    } finally {
+      setIsSavingDraft(false);
+    }
+  };
 
   const handleValidSubmit = async (values: TravelFormValues) => {
-    console.log('Form submitted (preview):', values);
-
-    const submissionData: CombinedTravelDataType = {
-        ...initialFormData,
-        ...values,
-        arrivalDate: getValidDate(initialFormData.arrivalDate),
-        departureDate: getValidDate(initialFormData.departureDate),
-        travelers: values.travelers.map(traveler => ({
-            ...traveler,
-            dateOfBirth: getValidDate(traveler.dateOfBirth),
-            passport: {
-                ...traveler.passport,
-                issueDate: getValidDate(traveler.passport.issueDate),
-                expiryDate: getValidDate(traveler.passport.expiryDate),
-            },
-            insurance: {
-              ...traveler.insurance
-            }
-        }))
-    };
-
+    console.log('Form submitted for preview:', values);
+    const submissionData = combineAllData(values);
     const generatedHtml = generateTravelFormHtml(submissionData, dictionary.htmlGenerator, lang);
     console.log('HTML generated for preview');
 
@@ -289,7 +328,7 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialDataId, initialFormData,
 
      try {
         console.log("Calling saveTravelFormData with ID:", initialDataId, "and data:", internalPayload.formData);
-        const saveResult = await saveTravelFormData(internalPayload.formData, initialDataId);
+        const saveResult = await saveTravelFormData(internalPayload.formData, initialDataId, 'completed');
 
         if (!saveResult || !saveResult.tripId) {
              throw new Error("Failed to save detailed data in Supabase.");
@@ -435,12 +474,30 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialDataId, initialFormData,
 
                 <TermsAndConditionsSection form={form} />
 
-                <div className="flex flex-col sm:flex-row justify-end items-center mt-6 pt-4 border-t border-border gap-4">
+                <div className="flex flex-col sm:flex-row justify-between items-center mt-6 pt-4 border-t border-border gap-4">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={handleSaveDraft}
+                    disabled={isSavingDraft}
+                  >
+                    {isSavingDraft ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        {d.savingDraft}
+                      </>
+                    ) : (
+                      <>
+                        <Save className="mr-2 h-4 w-4" />
+                        {d.saveDraft}
+                      </>
+                    )}
+                  </Button>
                    <Button
                      type="submit"
                      variant="default"
                      className="bg-primary text-primary-foreground hover:bg-primary/90"
-                     disabled={form.formState.isSubmitting}
+                     disabled={form.formState.isSubmitting || isSavingDraft}
                    >
                        {form.formState.isSubmitting ? (
                             <>
@@ -460,3 +517,5 @@ const TravelForm: React.FC<TravelFormProps> = ({ initialDataId, initialFormData,
 };
 
 export default TravelForm;
+
+    

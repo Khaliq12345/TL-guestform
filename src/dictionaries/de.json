@@ -110,7 +110,13 @@
     "confirmAndSubmit": "Bestätigen und einreichen",
     "submitting": "Wird eingereicht...",
     "processing": "Verarbeitung...",
-    "previewAndSubmit": "Vorschau und einreichen"
+    "previewAndSubmit": "Vorschau und einreichen",
+    "saveDraft": "Entwurf speichern",
+    "savingDraft": "Speichern...",
+    "draftSavedTitle": "Entwurf gespeichert",
+    "draftSavedDescription": "Ihre Informationen wurden gespeichert. Sie können diese Seite schließen und später zurückkehren.",
+    "draftSaveError": "Entwurf konnte nicht gespeichert werden.",
+    "toastErrorTitle": "Validierungsfehler"
   },
   "travelerInfoSection": {
     "title": "Reisender {index}",
@@ -278,3 +284,5 @@
     "signatureMin": "Die Unterschrift (vollständiger Name) muss mindestens 2 Zeichen lang sein."
   }
 }
+
+    
