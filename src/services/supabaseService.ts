@@ -195,8 +195,20 @@ export async function saveTravelFormData(formData: CombinedTravelData, initialDa
     return null;
   }
   console.log(`Attempting to save/update detailed travel data for initialDataId: ${initialDataId} with status: ${status}`);
-  
-  const tripData = {
+
+  // Check if a trip already exists
+  const { data: existingTrip, error: fetchError } = await supabase
+    .from('trips')
+    .select('id')
+    .eq('initial_data_id', initialDataId)
+    .maybeSingle();
+
+  if (fetchError) {
+    console.error('Error fetching existing trip data:', fetchError);
+    return null;
+  }
+
+  const tripDataToSave = {
     initial_data_id: initialDataId,
     emergency_first_name: formData.emergencyContact.firstName,
     emergency_last_name: formData.emergencyContact.lastName,
@@ -208,21 +220,40 @@ export async function saveTravelFormData(formData: CombinedTravelData, initialDa
     status: status,
   };
 
-  const { data: tripResult, error: tripError } = await supabase
-    .from('trips')
-    .upsert(tripData, { onConflict: 'initial_data_id', ignoreDuplicates: false })
-    .select('id')
-    .single();
+  let tripId: string;
 
-  if (tripError || !tripResult) {
-    console.error('Error upserting trip data to Supabase:', tripError);
-    return null;
+  if (existingTrip) {
+    // UPDATE existing trip
+    tripId = existingTrip.id;
+    console.log(`Updating existing trip with ID: ${tripId}`);
+    const { error: updateError } = await supabase
+      .from('trips')
+      .update(tripDataToSave)
+      .eq('id', tripId);
+    
+    if (updateError) {
+      console.error('Error updating trip data:', updateError);
+      return null;
+    }
+  } else {
+    // INSERT new trip
+    console.log('No existing trip found. Inserting new trip.');
+    const { data: insertResult, error: insertError } = await supabase
+      .from('trips')
+      .insert(tripDataToSave)
+      .select('id')
+      .single();
+
+    if (insertError || !insertResult) {
+      console.error('Error inserting new trip data:', insertError);
+      return null;
+    }
+    tripId = insertResult.id;
   }
+  
+  console.log("Successfully saved trip data, ID:", tripId);
 
-  const tripId = tripResult.id;
-  console.log("Successfully upserted trip data, ID:", tripId);
-
-  // If there are existing travelers for this trip, delete them before inserting new ones to avoid duplicates.
+  // If there are existing travelers for this trip, delete them before inserting new ones.
   const { error: deleteError } = await supabase
     .from('travelers')
     .delete()
@@ -279,5 +310,3 @@ export async function saveTravelFormData(formData: CombinedTravelData, initialDa
 
   return { tripId: tripId };
 }
-
-    
