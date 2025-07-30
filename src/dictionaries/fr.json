@@ -92,7 +92,8 @@
   },
   "terms": {
     "title": "Conditions générales de vente",
-    "cgv": "Je déclare avoir pris connaissance des conditions générales de vente consultables en « cliquant ici » et les accepter sans réserve.*",
+    "cgv": "Je déclare avoir pris connaissance des conditions générales de vente consultables en {link} et les accepter sans réserve.*",
+    "linkText": "« cliquant ici »",
     "contract": "J’accepte le contrat de voyage.*"
   },
   "travelForm": {

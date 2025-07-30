@@ -92,7 +92,8 @@
   },
   "terms": {
     "title": "Allgemeine Verkaufsbedingungen",
-    "cgv": "Ich erkläre, die allgemeinen Verkaufsbedingungen, die durch „hier klicken“ einsehbar sind, zur Kenntnis genommen und ohne Vorbehalt akzeptiert zu haben.*",
+    "cgv": "Ich erkläre, die allgemeinen Verkaufsbedingungen, die durch {link} einsehbar sind, zur Kenntnis genommen und ohne Vorbehalt akzeptiert zu haben.*",
+    "linkText": "„hier klicken“",
     "contract": "Ich akzeptiere den Reisevertrag.*"
   },
   "travelForm": {
@@ -284,5 +285,3 @@
     "signatureMin": "Die Unterschrift (vollständiger Name) muss mindestens 2 Zeichen lang sein."
   }
 }
-
-    

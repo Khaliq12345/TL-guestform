@@ -15,6 +15,9 @@ interface TermsAndConditionsSectionProps {
 
 const TermsAndConditionsSection: React.FC<TermsAndConditionsSectionProps> = ({ form }) => {
   const { terms: d } = useDictionary();
+
+  const cgvParts = d.cgv.split('{link}');
+
   return (
     <Card className="mb-6 border border-border shadow-md rounded-lg">
       <CardHeader className="bg-muted/50 p-4 rounded-t-lg">
@@ -35,7 +38,11 @@ const TermsAndConditionsSection: React.FC<TermsAndConditionsSectionProps> = ({ f
                </FormControl>
                <div className="space-y-1 leading-none">
                  <FormLabel id={`terms-label-${field.name}`}>
-                   {d.cgv.split('« cliquant ici »')[0]}<a href="https://www.tierra-latina.com/conditions-generales-de-vente/" target="_blank" rel="noopener noreferrer" className="underline text-primary hover:text-primary/80">« cliquant ici »</a>{d.cgv.split('« cliquant ici »')[1]}
+                    {cgvParts[0]}
+                    <a href="https://www.tierra-latina.com/conditions-de-ventes" target="_blank" rel="noopener noreferrer" className="underline text-primary hover:text-primary/80">
+                        {d.linkText}
+                    </a>
+                    {cgvParts[1]}
                  </FormLabel>
                  <FormMessage />
                </div>

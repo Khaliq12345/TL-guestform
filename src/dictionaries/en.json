@@ -92,7 +92,8 @@
   },
   "terms": {
     "title": "General Terms and Conditions of Sale",
-    "cgv": "I declare that I have read the general terms and conditions of sale, which can be consulted by \"clicking here\", and I accept them without reservation.*",
+    "cgv": "I declare that I have read the general terms and conditions of sale, which can be consulted by {link}, and I accept them without reservation.*",
+    "linkText": "\"clicking here\"",
     "contract": "I accept the travel contract.*"
   },
   "travelForm": {
@@ -284,5 +285,3 @@
     "signatureMin": "Signature (full name) must be at least 2 characters."
   }
 }
-
-    

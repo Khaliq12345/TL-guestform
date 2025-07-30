@@ -26,7 +26,7 @@ const SignatureSection: React.FC<SignatureSectionProps> = ({ form }) => {
               {d.accessibilityText}
             </p>
             <p><strong>{d.airTransportTitle}</strong><br/>
-              {d.airTransportText} <a href="https://www.tierra-latina.com/conditions-de-ventes" target="_blank" rel="noopener noreferrer" className="underline text-primary hover:text-primary/80">https://www.tierra-latina.com/conditions-de-ventes</a>
+              {d.airTransportText} <a href="https://www.ecologie.gouv.fr/articles-reglementes-ou-interdits-en-avion-et-en-helicoptere" target="_blank" rel="noopener noreferrer" className="underline text-primary hover:text-primary/80">https://www.ecologie.gouv.fr/articles-reglementes-ou-interdits-en-avion-et-en-helicoptere</a>
             </p>
             <p><strong>{d.formalitiesTitle}</strong><br/>
               {d.formalitiesText}
