@@ -85,7 +85,7 @@ export default function FormPageClient({ lang }: { lang: Locale }) {
     <div className="flex flex-col items-center justify-center min-h-screen py-6 bg-secondary">
        <div >
          <Image
-            src="https://shanti-strapi-uploads.s3.eu-central-1.amazonaws.com/SHANTI_2_1_788f935331.png"
+            src="https://www.tierra-latina.com/wp-content/uploads/2018/02/Tierra_Latina_Logo_180.png"
             alt="Shanti Travel Logo"
             width={200}
             height={50}

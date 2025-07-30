@@ -19,12 +19,11 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'shanti-strapi-uploads.s3.eu-central-1.amazonaws.com',
+        hostname: 'www.tierra-latina.com',
         port: '',
         pathname: '/**',
       },
     ],
   },
 };
-
 export default nextConfig;

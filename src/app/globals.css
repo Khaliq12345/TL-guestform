@@ -16,20 +16,20 @@ body {
     --card-foreground: 240 10% 3.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 240 10% 3.9%;
-    --primary: 12 65% 63%; /* Primary color set */
+    --primary: 0 61% 19%; /* Primary color set */
     --primary-foreground: 0 0% 100%; /* White for contrast */
     --secondary: 220 14.3% 95.1%;
     --secondary-foreground: 240 5.9% 10%;
     --muted: 220 14.3% 95.1%;
     --muted-foreground: 220 8.9% 46.1%;
-    --accent: 12 65% 63%; /* Accent color updated to match primary */
+    --accent: 0 61% 19%; /* Accent color updated to match primary */
     --accent-foreground: 0 0% 100%; /* White for contrast on accent */
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
     --border: 220 13% 91%;
     --input: 220 13% 91%;
-    --ring: 12 65% 63%; /* Ring uses primary color */
-    --chart-1: 12 65% 63%; /* Chart uses primary color */
+    --ring: 0 61% 19%; /* Ring uses primary color */
+    --chart-1: 0 61% 19%; /* Chart uses primary color */
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
     --chart-4: 43 74% 66%;
@@ -37,12 +37,12 @@ body {
     --radius: 0.5rem;
     --sidebar-background: 220 29% 96%;
     --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 12 65% 63%; /* Sidebar uses primary color */
+    --sidebar-primary: 0 61% 19%; /* Sidebar uses primary color */
     --sidebar-primary-foreground: 0 0% 100%; /* White */
-    --sidebar-accent: 12 65% 63%; /* Sidebar accent matches primary */
+    --sidebar-accent: 0 61% 19%; /* Sidebar accent matches primary */
     --sidebar-accent-foreground: 0 0% 100%; /* White */
     --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 12 65% 63%; /* Sidebar ring uses primary color */
+    --sidebar-ring: 0 61% 19%; /* Sidebar ring uses primary color */
   }
   .dark {
     --background: 240 10% 3.9%;
@@ -51,32 +51,32 @@ body {
     --card-foreground: 220 29% 96%;
     --popover: 240 10% 3.9%;
     --popover-foreground: 220 29% 96%;
-    --primary: 12 65% 63%; /* Primary color set */
+    --primary: 0 61% 19%; /* Primary color set */
     --primary-foreground: 0 0% 100%; /* White for contrast */
     --secondary: 240 5.9% 10%;
     --secondary-foreground: 220 29% 96%;
     --muted: 240 5.9% 10%;
     --muted-foreground: 220 8.9% 46.1%;
-    --accent: 12 65% 63%; /* Accent color updated to match primary */
+    --accent: 0 61% 19%; /* Accent color updated to match primary */
     --accent-foreground: 0 0% 100%; /* White for contrast on accent */
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
     --border: 240 5.9% 10%;
     --input: 240 5.9% 10%;
-    --ring: 12 65% 63%; /* Ring uses primary color */
-    --chart-1: 12 65% 63%; /* Chart uses primary color */
+    --ring: 0 61% 19%; /* Ring uses primary color */
+    --chart-1: 0 61% 19%; /* Chart uses primary color */
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 220 29% 96%;
-    --sidebar-primary: 12 65% 63%; /* Sidebar uses primary color */
+    --sidebar-primary: 0 61% 19%; /* Sidebar uses primary color */
     --sidebar-primary-foreground: 0 0% 100%; /* White */
-    --sidebar-accent: 12 65% 63%; /* Sidebar accent matches primary */
+    --sidebar-accent: 0 61% 19%; /* Sidebar accent matches primary */
     --sidebar-accent-foreground: 0 0% 100%; /* White */
     --sidebar-border: 240 5.9% 10%;
-    --sidebar-ring: 12 65% 63%; /* Sidebar ring uses primary color */
+    --sidebar-ring: 0 61% 19%; /* Sidebar ring uses primary color */
   }
 }
 
