@@ -162,7 +162,7 @@ export function generateTravelFormHtml(data: CombinedTravelData, dictionary: Htm
     <body>
       <div class="container">
         <div class="logo">
-           <img src="https://www.tierra-latina.com/wp-content/uploads/2018/02/Tierra_Latina_Logo_180.png" alt="Shanti Travel Logo" />
+           <img src="https://www.tierra-latina.com/wp-content/uploads/2018/02/Tierra_Latina_Logo_180.png" alt="Tierra Latina Logo" />
         </div>
         <h1>${d.summaryTitle}</h1>
 

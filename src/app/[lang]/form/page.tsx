@@ -4,8 +4,8 @@ import FormPageClient from '@/components/FormPageClient';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Formulaire voyage Shanti Travel',
-  description: 'Formulaire voyage Shanti Travel',
+  title: 'Formulaire voyage Tierra Latina',
+  description: 'Formulaire voyage Tierra Latina',
 };
 
 export default async function FormPage({

@@ -86,10 +86,10 @@ export default function FormPageClient({ lang }: { lang: Locale }) {
        <div >
          <Image
             src="https://www.tierra-latina.com/wp-content/uploads/2018/02/Tierra_Latina_Logo_180.png"
-            alt="Shanti Travel Logo"
+            alt="Tierra Latina Logo"
             width={200}
             height={50}
-            data-ai-hint="shanti travel logo"
+            data-ai-hint="tierra latina logo"
             priority
          />
        </div>

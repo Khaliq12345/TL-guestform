@@ -35,7 +35,7 @@ const TermsAndConditionsSection: React.FC<TermsAndConditionsSectionProps> = ({ f
                </FormControl>
                <div className="space-y-1 leading-none">
                  <FormLabel id={`terms-label-${field.name}`}>
-                   {d.cgv.split('« cliquant ici »')[0]}<a href="https://www.shantitravel.com/fr/conditions-generales-de-vente" target="_blank" rel="noopener noreferrer" className="underline text-primary hover:text-primary/80">« cliquant ici »</a>{d.cgv.split('« cliquant ici »')[1]}
+                   {d.cgv.split('« cliquant ici »')[0]}<a href="https://www.tierra-latina.com/conditions-generales-de-vente/" target="_blank" rel="noopener noreferrer" className="underline text-primary hover:text-primary/80">« cliquant ici »</a>{d.cgv.split('« cliquant ici »')[1]}
                  </FormLabel>
                  <FormMessage />
                </div>

@@ -187,7 +187,7 @@
     "remarksLabel": "Remarques et demandes particulières",
     "remarksDescription": "(ex: repas, confort, allergies, conditions médicales)",
     "remarksPlaceholder": "Entrez ici toute demande spéciale ou remarque...",
-    "remarksNote": "Nous vous remercions de nous transmettre le plus tôt possible toute demande particulière vous concernant (repas spéciaux, confort particulier…). Toute demande non formulée au préalable ne pourra faire l'objet d'une réclamation; Shanti Travel vous reviendra pour vous confirmer la faisabilité de vos souhaits.",
+    "remarksNote": "Nous vous remercions de nous transmettre le plus tôt possible toute demande particulière vous concernant (repas spéciaux, confort particulier…). Toute demande non formulée au préalable ne pourra faire l'objet d'une réclamation; Tierra Latina vous reviendra pour vous confirmer la faisabilité de vos souhaits.",
     "gdprLabel": "Veuillez effacer les données liées à mes documents d'identité après la fin du voyage.*",
     "gdprDescription": "Si vous ne souhaitez pas que l'ensemble de vos données personnelles soient conservées par notre entreprise, vous pouvez demander la suppression de celles-ci à tout moment, conformément aux lois en vigueur sur la protection des données."
   },
@@ -284,5 +284,3 @@
     "signatureMin": "La signature (nom complet) doit contenir au moins 2 caractères."
   }
 }
-
-    
