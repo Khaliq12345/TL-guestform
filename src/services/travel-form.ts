@@ -50,7 +50,7 @@ async function sendToWebhook(payload: WebhookServicePayload): Promise<any> {
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(payload), // Send the structured payload
+      body: JSON.stringify({...payload,provider:"tierralatina"}), // Send the structured payload
     });
 
 
