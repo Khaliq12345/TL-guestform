@@ -31,7 +31,7 @@ const formatDate = (
   try {
     const dateObj = typeof date === "string" ? new Date(date) : date;
     if (isNaN(dateObj.getTime())) return "Date invalide";
-    return formatInTimeZone(dateObj, "UTC", formatStr, { locale });
+    return format(dateObj, formatStr);
   } catch (e) {
     console.error("Erreur de formatage de date:", e);
     return "Date invalide";

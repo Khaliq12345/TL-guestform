@@ -7,7 +7,6 @@ import { format } from "date-fns";
 import { fr, enUS, de } from "date-fns/locale";
 import { useParams } from "next/navigation";
 import { useDictionary } from "@/context/DictionaryProvider";
-import { formatInTimeZone } from "date-fns-tz";
 
 interface OrderSummaryCardProps {
   initialFormData: InitialFormData;
@@ -42,9 +41,7 @@ const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
       return "N/A";
     }
     try {
-      return formatInTimeZone(date, "UTC", "dd/MM/yyyy", {
-        locale: dateLocale,
-      });
+      return format(date, "dd/MM/yyyy");
     } catch (error) {
       console.error("Date formatting error:", error);
       return "Date Invalide";
