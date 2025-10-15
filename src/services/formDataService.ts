@@ -50,8 +50,9 @@ export async function getInitialFormDataById(
   ): Date | undefined => {
     if (!dateString) return undefined;
     try {
-      const parsed = parseISO(dateString);
-      return isValid(parsed) ? parsed : undefined;
+      // If the date is in format "YYYY-MM-DD"
+      const [year, month, day] = dateString.split("-").map(Number);
+      return new Date(year, month - 1, day); // new Date(year, monthIndex, day) → LOCAL date, no TZ shift
     } catch {
       return undefined;
     }
