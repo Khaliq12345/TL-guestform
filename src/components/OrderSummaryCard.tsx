@@ -36,17 +36,13 @@ const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
     totalTripPrice,
   } = initialFormData;
 
-  const formatDateSafe = (date: Date | undefined): string => {
-    console.log(date, "formatDateSafe");
-    if (!date || !(date instanceof Date) || isNaN(date.getTime())) {
-      return "N/A";
-    }
-    try {
-      return format(date, "dd/MM/yyyy");
-    } catch (error) {
-      console.error("Date formatting error:", error);
-      return "Date Invalide";
-    }
+  const formatDateSafe = (dateString: string | undefined): string => {
+    if (!dateString) return "N/A";
+    const [year, month, day] = dateString.split("-").map(Number);
+    return `${String(day).padStart(2, "0")}/${String(month).padStart(
+      2,
+      "0"
+    )}/${year}`;
   };
 
   const formatPrice = (price: number | undefined): string => {

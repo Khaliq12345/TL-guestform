@@ -58,17 +58,6 @@ export async function getInitialFormDataById(
     }
   };
 
-  const arrivalDate = parseDbDate(dbData.arrival_date);
-  const departureDate = parseDbDate(dbData.departure_date);
-
-  console.log(arrivalDate, "arrivalDate parseDbDate");
-  console.log(arrivalDate, "departureDate parseDbDate");
-  if (!arrivalDate || !departureDate) {
-    console.warn(
-      `Invalid date format fetched or missing for ID ${id}. Arrival: ${dbData.arrival_date}, Departure: ${dbData.departure_date}`
-    );
-  }
-
   const formData: Partial<InitialFormData> = {
     firstName: dbData.first_name ?? "",
     lastName: dbData.last_name ?? "",
@@ -83,8 +72,8 @@ export async function getInitialFormDataById(
       typeof dbData.number_of_children === "number"
         ? dbData.number_of_children
         : parseInt(String(dbData.number_of_children || "0"), 10),
-    arrivalDate: arrivalDate,
-    departureDate: departureDate,
+    arrivalDate: dbData.arrival_date,
+    departureDate: dbData.departure_date,
     fixedDeparture:
       typeof dbData.fixed_departure === "boolean"
         ? dbData.fixed_departure
@@ -94,20 +83,6 @@ export async function getInitialFormDataById(
         ? dbData.total_trip_price
         : parseFloat(String(dbData.total_trip_price || "0")),
   };
-  console.log(formData, formData, "supabase");
 
-  const dictionary = await getDictionary("fr"); // Using default lang for server-side validation
-  const initialFormSchema = generateInitialFormSchema(dictionary.validation);
-  const validationResult = initialFormSchema.safeParse(formData);
-
-  if (!validationResult.success) {
-    console.error(
-      "Fetched data failed validation:",
-      validationResult.error.flatten()
-    );
-    return null;
-  }
-
-  console.log(validationResult.data, "validationResult.data");
-  return validationResult.data as InitialFormData;
+  return formData as InitialFormData;
 }

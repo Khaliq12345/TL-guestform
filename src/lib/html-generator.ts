@@ -25,15 +25,24 @@ const formatBoolean = (value: boolean | undefined | null): string =>
 const formatDate = (
   date: Date | string | undefined,
   locale: LocType,
-  formatStr = "PPP"
+  formatStr = "PPP",
+  useUTC = true
 ): string => {
   if (!date) return "N/A";
+
   try {
     const dateObj = typeof date === "string" ? new Date(date) : date;
     if (isNaN(dateObj.getTime())) return "Date invalide";
-    return format(dateObj, formatStr);
+
+    if (useUTC) {
+      // Format in UTC time zone
+      return formatInTimeZone(dateObj, "UTC", formatStr, { locale: undefined });
+    }
+
+    // Format in local time zone
+    return format(dateObj, formatStr, { locale: undefined });
   } catch (e) {
-    console.error("Erreur de formatage de date:", e);
+    console.error("Date formatting error:", e);
     return "Date invalide";
   }
 };
