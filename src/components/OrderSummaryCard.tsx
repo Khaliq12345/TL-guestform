@@ -37,6 +37,7 @@ const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
   } = initialFormData;
 
   const formatDateSafe = (date: Date | undefined): string => {
+    console.log(date, "formatDateSafe");
     if (!date || !(date instanceof Date) || isNaN(date.getTime())) {
       return "N/A";
     }
