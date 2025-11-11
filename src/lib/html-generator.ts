@@ -22,25 +22,33 @@ const escapeHtml = (
 const formatBoolean = (value: boolean | undefined | null): string =>
   value ? "Oui" : "Non";
 
-const formatDate = (
-  date: Date | string | undefined,
-  locale: LocType,
-  formatStr = "PPP",
-  useUTC = true
-): string => {
+const formatDate = (date: Date | string | undefined): string => {
   if (!date) return "N/A";
 
   try {
     const dateObj = typeof date === "string" ? new Date(date) : date;
     if (isNaN(dateObj.getTime())) return "Date invalide";
 
-    if (useUTC) {
-      // Format in UTC time zone
-      return formatInTimeZone(dateObj, "UTC", formatStr, { locale: undefined });
-    }
+    const months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
+    ];
 
-    // Format in local time zone
-    return format(dateObj, formatStr, { locale: undefined });
+    const day = dateObj.getDate();
+    const month = months[dateObj.getMonth()];
+    const year = dateObj.getFullYear();
+
+    return `${day} ${month} ${year}`;
   } catch (e) {
     console.error("Date formatting error:", e);
     return "Date invalide";
@@ -115,10 +123,7 @@ const generateTravelerHtml = (
     <p><strong>${d.salutation}</strong> ${
   traveler.salutation === "1" ? "M." : "Mme."
 }</p>
-    <p><strong>${d.dob}</strong> ${formatDate(
-  traveler.dateOfBirth,
-  dateLocale
-)}</p>
+    <p><strong>${d.dob}</strong> ${formatDate(traveler.dateOfBirth)}</p>
     <p><strong>${d.ageCategory}</strong> ${
   traveler.ageCategory === "child" ? "Enfant" : "Adulte"
 }</p>
@@ -148,12 +153,10 @@ const generateTravelerHtml = (
   traveler.passport.issuingCountry
 )}</p>
     <p><strong>${d.issueDate}</strong> ${formatDate(
-  traveler.passport.issueDate,
-  dateLocale
+  traveler.passport.issueDate
 )}</p>
     <p><strong>${d.expiryDate}</strong> ${formatDate(
-  traveler.passport.expiryDate,
-  dateLocale
+  traveler.passport.expiryDate
 )}</p>
     ${
       traveler.passport.visa
@@ -265,14 +268,10 @@ export function generateTravelFormHtml(
               escapeHtml(data.numberOfChildren || 0)
             )}</strong></p>
           <p><strong>${d.arrivalDate}</strong> ${formatDate(
-    data.arrivalDate,
-    dateLocale,
-    "dd/MM/yyyy"
+    data.arrivalDate
   )}</p>
           <p><strong>${d.departureDate}</strong> ${formatDate(
-    data.departureDate,
-    dateLocale,
-    "dd/MM/yyyy"
+    data.departureDate
   )}</p>
            <p><strong>${d.fixedDeparture}</strong> ${formatBoolean(
     data.fixedDeparture
@@ -321,11 +320,7 @@ export function generateTravelFormHtml(
 
         <div class="signature">
           <p><strong>${d.signedBy}</strong> ${escapeHtml(data.signature)}</p>
-          <p><strong>${d.submissionDate}</strong> ${formatDate(
-    new Date(),
-    dateLocale,
-    "PPP p"
-  )}</p>
+          <p><strong>${d.submissionDate}</strong> ${formatDate(new Date())}</p>
         </div>
 
       </div>
